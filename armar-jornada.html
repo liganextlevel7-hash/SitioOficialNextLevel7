@@ -1212,11 +1212,14 @@ function formatHora12(hora24){
 }
 
 async function esperarImagenes(el){
-  const imgs = el.querySelectorAll('img');
-  await Promise.all(Array.from(imgs).map(img=> new Promise(resolve=>{
-    if(img.complete) resolve(); else { img.onload=resolve; img.onerror=resolve; }
-  })));
-  await new Promise(r=>setTimeout(r,150));
+  return Promise.all(Array.from(el.querySelectorAll('img'), async img => {
+    try {
+      await img.decode();
+      return true;
+    } catch {
+      return false;
+    }
+  }));
 }
 
 async function descargarCartelPNG(){
@@ -1398,6 +1401,8 @@ async function generarCedulaJornada(modo){
   let partidos=S.allMatches.filter(m=>esAgendado(m) && String(m.fecha||'').trim()===f);
   const nombreArchivo='cedula_fecha_'+f.replace(/\//g,'-');
   if(!partidos.length){ aviso.textContent = 'No hay encuentros programados en esa selección.'; return; }
+  aviso.textContent = 'Actualizando jugadores y fotos…';
+  await cargarJugadores();
   let avisoHistorial = '';
   aviso.textContent = 'Consultando árbitro y capitanes…';
   try {
@@ -1419,18 +1424,26 @@ async function generarCedulaJornada(modo){
   }
   partidos = cedulaOrdenarPartidos(partidos);
   const total = partidos.length;
-  const advertencia = avisoHistorial + (S.playersError ? ' ⚠️ No se pudo leer la hoja "Jugadores": los renglones salen en blanco.' : '');
+  const equiposSinJugadores = [...new Set(partidos.flatMap(m => [m.local, m.visita]))]
+    .filter(id => !S.players[String(id)]?.length)
+    .map(tname);
+  const avisoEquipos = !S.playersError && equiposSinJugadores.length
+    ? ' Sin jugadores en la hoja: ' + equiposSinJugadores.join(', ') + '.'
+    : '';
+  const advertencia = avisoHistorial + avisoEquipos + (S.playersError ? ' ⚠️ No se pudo leer la hoja "Jugadores": los renglones salen en blanco.' : '');
 
   try{
     if(modo === 'imprimir'){
       aviso.textContent = 'Preparando hojas...';
       const html = partidos.map((m,i)=>caHojaHTML(m,i,total)).join('');
-      await cfImprimir(html, CA_CSS);
-      aviso.textContent = `✅ ${total} hoja(s) carta vertical, un encuentro por hoja, listas para imprimir (también puedes elegir "Guardar como PDF").` + advertencia;
+      const fotosFallidas = await cfImprimir(html, CA_CSS, 'Cédulas arbitrales ' + f, aviso);
+      const avisoFotos = fotosFallidas ? ` No cargaron ${fotosFallidas} fotos de jugadores.` : '';
+      aviso.textContent = `✅ ${total} hoja(s) carta vertical, un encuentro por hoja, listas para imprimir (también puedes elegir "Guardar como PDF").` + advertencia + avisoFotos;
       return;
     }
 
     aviso.textContent = 'Generando PNG...';
+    let fotosFallidas = 0;
     const temp = document.createElement('div');
     temp.style.cssText = 'position:fixed;left:-9999px;top:0;';
     document.body.appendChild(temp);
@@ -1438,7 +1451,9 @@ async function generarCedulaJornada(modo){
       for(let i=0;i<total;i++){
         temp.innerHTML = `<style>${CF_CSS}${CA_CSS}</style>${caHojaHTML(partidos[i], i, total).replaceAll('<td class="cl-foto"><img ', '<td class="cl-foto"><img crossorigin="anonymous" ')}`;
         const hoja = temp.querySelector('.cl-hoja');
+        const fotos = [...hoja.querySelectorAll('.cl-foto img')];
         await esperarImagenes(hoja);
+        fotosFallidas += fotos.filter(img => !img.naturalWidth).length;
         const canvas = await html2canvas(hoja, { backgroundColor:'#ffffff', scale:3, useCORS:true });
         const link = document.createElement('a');
         const idPartido = partidos[i].id;
@@ -1448,7 +1463,7 @@ async function generarCedulaJornada(modo){
         await new Promise(r=>setTimeout(r,400));
       }
     } finally { document.body.removeChild(temp); }
-    aviso.textContent = `✅ Se generaron ${total} hoja(s) PNG, un encuentro por hoja.` + advertencia;
+    aviso.textContent = `✅ Se generaron ${total} hoja(s) PNG, un encuentro por hoja.` + advertencia + (fotosFallidas ? ` No cargaron ${fotosFallidas} fotos de jugadores.` : '');
   }catch(err){
     console.error(err);
     aviso.textContent = 'No se pudo generar la cédula.';
@@ -1627,19 +1642,31 @@ function cfDocHTML(partidos, conf, tipo, valor){
   </div>`;
 }
 
-async function cfImprimir(html, extraCss=''){
+async function cfImprimir(html, extraCss='', titulo='Confirmación de encuentros', aviso=null){
   const f = document.createElement('iframe');
-  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  f.style.cssText = 'position:fixed;left:-1200px;top:0;width:816px;height:1056px;border:0;';
   document.body.appendChild(f);
-  const d = f.contentWindow.document;
-  d.open();
-  d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Confirmación de encuentros</title><style>@page{size:letter;margin:10mm}html,body{margin:0;background:#fff}${CF_CSS}${extraCss}.cf-doc{width:auto!important;min-height:0!important}</style></head><body>${html}</body></html>`);
-  d.close();
-  await Promise.all([...d.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; })));
-  await new Promise(r => setTimeout(r, 200));
-  f.contentWindow.focus();
-  f.contentWindow.print();
-  setTimeout(() => { try{ f.remove(); }catch(e){} }, 60000);
+  try {
+    const ventana = f.contentWindow;
+    const d = ventana.document;
+    d.open();
+    d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>@page{size:letter;margin:10mm}html,body{margin:0;background:#fff}${CF_CSS}${extraCss}.cf-doc{width:auto!important;min-height:0!important}</style></head><body>${html}</body></html>`);
+    const fotos = [...d.querySelectorAll('.cl-foto img')];
+    d.close();
+    await esperarImagenes(d);
+    await d.fonts.ready;
+    const fotosFallidas = fotos.filter(img => !img.naturalWidth).length;
+    if(aviso && fotosFallidas){
+      aviso.textContent = `No cargaron ${fotosFallidas} fotos de jugadores. Revisa la vista previa antes de imprimir.`;
+    }
+    ventana.addEventListener('afterprint', () => f.remove(), {once:true});
+    ventana.focus();
+    ventana.print();
+    return fotosFallidas;
+  } catch (error) {
+    f.remove();
+    throw error;
+  }
 }
 
 async function cfReporte(modo){
