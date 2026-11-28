@@ -366,6 +366,7 @@ body{background:radial-gradient(ellipse at top,#203c17 0%,#0d190b 70%);color:#e9
 const SHEET_ID     = '1BhDkqSWYzkahtaG19_uO28no5FQbQkDeomjZoMWBYfE';
 const GID_EQUIPOS  = '1894947293';
 const GID_PARTIDOS = '1362473459';
+const GID_JUGADORES = '1940220650';
 
 // ── Reglas de datos: las MISMAS del reporte de 15 jornadas y del reporte por equipo ──
 // (así Armar Jornada y los reportes calculan con los mismos partidos)
@@ -403,18 +404,13 @@ async function fetchCSV(gid){
   if(!r.ok) throw new Error('No se pudo leer el Sheet (gid='+gid+'). Asegúrate de que sea público.');
   return parseCSV(await r.text());
 }
-async function fetchCSVHoja(nombreHoja){
-  const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(nombreHoja)}`);
-  if(!r.ok) throw new Error('No se pudo leer la hoja "'+nombreHoja+'".');
-  return parseCSV(await r.text());
-}
 function normTxt(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
 function pick(r, keys){ for(const k of keys){ if(r[k]!==undefined && String(r[k]).trim()!=='') return String(r[k]).trim(); } return ''; }
 
 async function cargarJugadores(){
   S.players = {}; S.playersError = false;
   try{
-    const filas = await fetchCSVHoja('Jugadores');
+    const filas = await fetchCSV(GID_JUGADORES);
     const porNombre = {};
     Object.values(S.teams).forEach(t=>{ porNombre[normTxt(t.nombre)] = String(t.id); });
     filas.forEach(r=>{
@@ -428,7 +424,7 @@ async function cargarJugadores(){
         numero: pick(r,['numero','número','n°','no','num']),
         posicion: pick(r,['posicion','posición']),
         apodo: pick(r,['apodo']),
-        foto: pick(r,['foto','foto_url','url_foto','foto url','url foto','foto del jugador','foto_jugador','imagen','photo'])
+        foto: pick(r,['foto','url_foto','foto_url','foto url','url foto','foto del jugador','foto_jugador','imagen','photo'])
       });
     });
     Object.values(S.players).forEach(l=>l.sort((a,b)=>{
