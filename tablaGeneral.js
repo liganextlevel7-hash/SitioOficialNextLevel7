@@ -174,6 +174,8 @@ function cerrarPopup() {
   if (overlay) overlay.classList.remove("active");
 }
 
+let movimientosTablaPendientes = Promise.resolve();
+
 async function cargarTablaCompleta() {
   await cargarCatalogoEquipos(); // primero traemos equipos/logos reales del Sheet
   const respuesta = await fetch(URL_ESTADISTICAS);
@@ -276,7 +278,7 @@ async function cargarTablaCompleta() {
       <tbody>${rows}</tbody>
     </table>
   </div>`;
-  mostrarCambiosTabla(equipos, ordenHoja).catch(error => {
+  movimientosTablaPendientes = mostrarCambiosTabla(equipos, ordenHoja).catch(error => {
     console.warn(error);
     estadoCambiosTabla("No se pudo cargar el historial de partidos.");
   });
@@ -314,6 +316,7 @@ async function descargarTablaPNG(){
   const btn = document.getElementById("btn-png-tabla");
   if(btn){ btn.disabled = true; btn.textContent = "Generando PNG..."; }
   try{
+    await movimientosTablaPendientes;
     const W = 3508, H = 2480; // A4 horizontal a 300 dpi
     const cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
@@ -407,7 +410,7 @@ async function descargarTablaPNG(){
       if(i < 8){ g.fillStyle = "#ffd700"; g.fillRect(px + 30, y, 8, rowH); }
 
       // Número de posición
-      const rx = px + 180;
+      const rx = px + (e.movimiento ? 155 : 180);
       g.beginPath(); g.arc(rx, cy, 38, 0, Math.PI * 2);
       let txt;
       if(i === 0){ g.fillStyle = "#ffd700"; g.fill(); txt = "#3d2200"; }
@@ -417,7 +420,12 @@ async function descargarTablaPNG(){
       else { g.fillStyle = "rgba(255,255,255,0.08)"; g.fill(); txt = "rgba(255,255,255,0.5)"; }
       g.fillStyle = txt; g.textAlign = "center";
       g.font = "bold 42px " + F;
-      g.fillText(String(i + 1), rx, cy + 2);
+      g.fillText(String(e.ranking), rx, cy + 2);
+      if (e.movimiento) {
+        g.fillStyle = e.movimiento > 0 ? '#b7f080' : '#ff9c9c';
+        g.font = 'bold 32px ' + F;
+        g.fillText((e.movimiento > 0 ? '↑ ' : '↓ ') + Math.abs(e.movimiento), px + 224, cy + 2, 66);
+      }
 
       // Escudo
       const sz = rowH - 24, sx = px + 260, sy = y + 12;
@@ -477,7 +485,7 @@ async function descargarTablaPNG(){
     }
     zona("Líder", 0, 0);
     if(n > 1) zona("Clasificados", 1, Math.min(7, n - 1));
-    if(n > 8) zona("Resto", 8, Math.min(10, n - 1));
+    if(n > 8) zona("Resto", 8, n - 1);
 
     // Leyenda
     g.textBaseline = "middle"; g.textAlign = "center";
@@ -541,13 +549,13 @@ function cambiosDePosicionTabla(csv, equipos, ordenHoja) {
   }
   if (!jugados.length) return null;
   const ultimo = Math.max(...jugados.map(p => p.dia));
-  const sumar = (tabla, id, gf, gc, pts, penalPerdido) => {
+  const sumar = (tabla, id, gf, gc, pts, derrotaNormal) => {
     const e = tabla.get(id) || {jj:0, dg:0, pts:0, jpMarcador:0, jpPenales:0};
     e.jj++;
     e.dg += gf - gc;
     e.pts += pts;
-    e.jpMarcador += Number(gf < gc);
-    e.jpPenales += Number(gf < gc || penalPerdido);
+    e.jpMarcador += Number(derrotaNormal);
+    e.jpPenales += Number(derrotaNormal);
     tabla.set(id, e);
   };
   const totales = new Map();
@@ -558,9 +566,9 @@ function cambiosDePosicionTabla(csv, equipos, ordenHoja) {
       p.modo === 'Penales' && p.penales ? (p.penales === id ? 2 : 1) : 0;
     for (const [id,gf,gc] of [[p.local,p.golesL,p.golesV],[p.visita,p.golesV,p.golesL]]) {
       const pts = puntaje(id,gf,gc);
-      const penalPerdido = p.modo === 'Penales' && Boolean(p.penales) && p.penales !== id;
-      sumar(totales,id,gf,gc,pts,penalPerdido);
-      if (p.dia < ultimo) sumar(anteriores,id,gf,gc,pts,penalPerdido);
+      const derrotaNormal = p.modo === 'Normal' && gf < gc;
+      sumar(totales,id,gf,gc,pts,derrotaNormal);
+      if (p.dia < ultimo) sumar(anteriores,id,gf,gc,pts,derrotaNormal);
     }
   }
   const cero = {jj:0,dg:0,pts:0,jpMarcador:0,jpPenales:0};
@@ -591,6 +599,25 @@ function estadoCambiosTabla(texto) {
   barra.append(mensaje);
 }
 
+function animarCambiosTabla(posiciones, cambios) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const filas = Array.from(posiciones, posicion => posicion.closest('tr'));
+  const alturas = filas.map(fila => fila.getBoundingClientRect().top);
+  cambios.forEach((cambio, i) => {
+    const origen = alturas[i + cambio];
+    if (!cambio || origen === undefined || alturas[i] === undefined) return;
+    const distancia = origen - alturas[i];
+    const brillo = cambio > 0 ? '#a4e55f30' : '#ff9c9c26';
+    for (const celda of filas[i].cells) {
+      if (celda.classList.contains('td-zone')) continue;
+      celda.animate([
+        { transform: 'translateY(' + distancia + 'px)', backgroundColor: brillo, opacity: 0.42 },
+        { transform: 'translateY(0)', backgroundColor: 'transparent', opacity: 1 }
+      ], { duration: 1150, easing: 'cubic-bezier(.22,.75,.25,1)' });
+    }
+  });
+}
+
 async function mostrarCambiosTabla(equipos, ordenHoja) {
   const respuesta = await fetch(URL_PARTIDOS_TABLA);
   if (!respuesta.ok) throw new Error('No se pudo leer la hoja de partidos.');
@@ -602,6 +629,7 @@ async function mostrarCambiosTabla(equipos, ordenHoja) {
   const posiciones = document.querySelectorAll('#tabla-general-completa .tbl-gn tbody .rank-circle');
   if (!cambios.some(Boolean)) estadoCambiosTabla('Sin movimientos de posición confirmados en la última fecha.');
   cambios.forEach((cambio,i) => {
+    equipos[i].movimiento = cambio;
     if (!cambio || !posiciones[i]) return;
     const marca = document.createElement('span');
     marca.className = cambio > 0 ? 'movimiento-tabla sube' : 'movimiento-tabla baja';
@@ -610,6 +638,7 @@ async function mostrarCambiosTabla(equipos, ordenHoja) {
     marca.setAttribute('aria-label', marca.title);
     posiciones[i].after(marca);
   });
+  animarCambiosTabla(posiciones, cambios);
 }
 
 cargarTablaCompleta();
