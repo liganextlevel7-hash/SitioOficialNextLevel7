@@ -265,7 +265,7 @@ async function cargarTablaCompleta() {
         <tr>
           <th></th>
           <th>NO</th>
-          <th scope="col" title="Movimiento semanal">MS</th>
+          <th scope="col" title="Movimientos de la semana" aria-label="Movimientos de la semana"><span class="movimiento-tabla sube" aria-hidden="true">↑</span> <span class="movimiento-tabla baja" aria-hidden="true">↓</span></th>
           <th class="th-team">Equipo</th>
           <th class="col-hide">JJ</th>
           <th class="col-hide">JG</th>
@@ -386,7 +386,11 @@ async function descargarTablaPNG(){
     if("letterSpacing" in g) g.letterSpacing = "6px";
     g.textAlign = "center";
     g.fillText("NO", px + 180, headTop + headH / 2);
-    g.fillText("MS", px + 265, headTop + headH / 2);
+    g.fillStyle = "#b7f080";
+    g.fillText("↑", px + 248, headTop + headH / 2);
+    g.fillStyle = "#ff9c9c";
+    g.fillText("↓", px + 282, headTop + headH / 2);
+    g.fillStyle = "rgba(255,215,0,0.7)";
     g.textAlign = "left";
     g.fillText("EQUIPO", px + 330, headTop + headH / 2);
     g.textAlign = "center";
@@ -427,7 +431,7 @@ async function descargarTablaPNG(){
       if (e.movimiento) {
         g.fillStyle = e.movimiento > 0 ? '#b7f080' : '#ff9c9c';
         g.font = 'bold 32px ' + F;
-        const texto = e.movimiento > 0 ? '↑' : '↓';
+        const texto = (e.movimiento > 0 ? '↑ ' : '↓ ') + Math.abs(e.movimiento);
         g.fillText(texto, px + 265, cy + 2, 82);
       }
 
@@ -495,7 +499,7 @@ async function descargarTablaPNG(){
     g.textBaseline = "middle"; g.textAlign = "center";
     if("letterSpacing" in g) g.letterSpacing = "0px";
     g.fillStyle = "rgba(255,255,255,0.6)"; g.font = "38px " + F;
-    g.fillText("JJ jugados, JG ganados, JE empatados, JP perdidos, GF goles a favor, GC goles en contra, +/- diferencia de goles, PTS puntos · MS movimientos de la semana (↑ subió, ↓ bajó)", W / 2, 2425, W - 150);
+    g.fillText("JJ jugados, JG ganados, JE empatados, JP perdidos, GF goles a favor, GC goles en contra, +/- diferencia de goles, PTS puntos · Movimientos de la semana (↑ subió, ↓ bajó)", W / 2, 2425, W - 150);
 
     const blob = await new Promise(res => cv.toBlob(res, "image/png"));
     const a = document.createElement("a");
@@ -638,7 +642,7 @@ async function mostrarCambiosTabla(equipos, ordenHoja) {
     if (!celda || !cambio) return;
     const marca = document.createElement('span');
     marca.className = cambio > 0 ? 'movimiento-tabla sube' : 'movimiento-tabla baja';
-    marca.textContent = cambio > 0 ? '↑' : '↓';
+    marca.textContent = (cambio > 0 ? '↑ ' : '↓ ') + Math.abs(cambio);
     marca.title = (cambio > 0 ? 'Subió ' : 'Bajó ') + Math.abs(cambio) + ' en la última fecha con resultados';
     marca.setAttribute('aria-label', marca.title);
     celda.append(marca);
