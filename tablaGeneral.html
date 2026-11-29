@@ -73,7 +73,7 @@ body.standings{--green:#a4e55f;--gold:#e0bb58;--text:#eef5e8;--muted:#a4b398;--l
 <div id="tabla-general-completa">
 Cargando tabla...
 </div>
-<p class="stats-key"><b>JJ</b> jugados · <b>JG</b> ganados · <b>JE</b> empatados · <b>JP</b> perdidos · <b>GF</b> goles a favor · <b>GC</b> goles en contra · <b>+/-</b> diferencia de goles · <b>PTS</b> puntos</p>
+<p class="stats-key"><b>JJ</b> jugados · <b>JG</b> ganados · <b>JE</b> empatados · <b>JP</b> perdidos · <b>GF</b> goles a favor · <b>GC</b> goles en contra · <b>+/-</b> diferencia de goles · <b>PTS</b> puntos · <b>MS</b> movimientos de la semana (<b style="color:#b7f080">↑</b> subió, <b style="color:#ff9c9c">↓</b> bajó)</p>
 </div>
 </section>
 <footer class="standings-footer"><span>Liga Next Level 7 · Torneo Dominical</span><a href="index.html">Volver al inicio →</a></footer>
@@ -132,7 +132,7 @@ Cargando tabla...
   window.setInterval(updateSeason, 60_000);
 })();
 </script>
-<script src="tablaGeneral.js?v=movimientos-5"></script>
+<script src="tablaGeneral.js?v=movimientos-7"></script>
 <script>
 (() => {
   const nombre = new URLSearchParams(location.search).get('equipo');
