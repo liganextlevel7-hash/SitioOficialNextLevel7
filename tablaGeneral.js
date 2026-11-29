@@ -276,7 +276,10 @@ async function cargarTablaCompleta() {
       <tbody>${rows}</tbody>
     </table>
   </div>`;
-  mostrarCambiosTabla(equipos, ordenHoja).catch(error => console.warn(error));
+  mostrarCambiosTabla(equipos, ordenHoja).catch(error => {
+    console.warn(error);
+    estadoCambiosTabla("No se pudo cargar el historial de partidos.");
+  });
 }
 
 // ==================== PNG IMPRIMIBLE (horizontal, tamaño A4) ====================
@@ -578,15 +581,26 @@ function cambiosDePosicionTabla(csv, equipos, ordenHoja) {
   });
 }
 
+function estadoCambiosTabla(texto) {
+  const barra = document.querySelector('#tabla-general-completa .tbl-gn-bar');
+  if (!barra) return;
+  const mensaje = document.createElement('p');
+  mensaje.className = 'stats-key';
+  mensaje.setAttribute('role', 'status');
+  mensaje.textContent = texto;
+  barra.append(mensaje);
+}
+
 async function mostrarCambiosTabla(equipos, ordenHoja) {
   const respuesta = await fetch(URL_PARTIDOS_TABLA);
   if (!respuesta.ok) throw new Error('No se pudo leer la hoja de partidos.');
   const cambios = cambiosDePosicionTabla(await respuesta.text(), equipos, ordenHoja);
   if (!cambios) {
-    console.warn('Las estadísticas publicadas y el historial de partidos no coinciden. Se omiten las flechas.');
+    estadoCambiosTabla('Movimientos pendientes de verificar. Revisa que las hojas de Partidos y Estadísticas estén actualizadas.');
     return;
   }
   const posiciones = document.querySelectorAll('#tabla-general-completa .tbl-gn tbody .rank-circle');
+  if (!cambios.some(Boolean)) estadoCambiosTabla('Sin movimientos de posición confirmados en la última fecha.');
   cambios.forEach((cambio,i) => {
     if (!cambio || !posiciones[i]) return;
     const marca = document.createElement('span');
