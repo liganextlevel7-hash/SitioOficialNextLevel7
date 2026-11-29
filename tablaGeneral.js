@@ -43,7 +43,7 @@ async function cargarCatalogoEquipos(){
     .tbl-gn td.td-zone { padding: 0 4px !important; vertical-align: middle; width: 14px; }
     .tbl-gn td.td-team { text-align: left; }
     .zone-label { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.3); white-space: nowrap; }
-    .movimiento-tabla { margin-inline-start: 4px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .movimiento-tabla { font-size: 10px; font-weight: 700; white-space: nowrap; }
     .movimiento-tabla.sube { color: #b7f080; }
     .movimiento-tabla.baja { color: #ff9c9c; }
     .rank-circle { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
@@ -237,6 +237,7 @@ async function cargarTablaCompleta() {
     <tr class="${rowClass} ${sepClass}" onclick="tocarFilaEquipo(${i})">
       ${zoneCell}
       <td><span class="rank-circle ${rankClass}">${i + 1}</span></td>
+      <td class="td-movimiento"></td>
       <td class="td-team">
         <div class="team-inner">
           <img class="team-logo" src="${logo}" alt="${e.equipo}">
@@ -264,6 +265,7 @@ async function cargarTablaCompleta() {
         <tr>
           <th></th>
           <th>NO</th>
+          <th scope="col" title="Movimiento semanal">MS</th>
           <th class="th-team">Equipo</th>
           <th class="col-hide">JJ</th>
           <th class="col-hide">JG</th>
@@ -384,8 +386,9 @@ async function descargarTablaPNG(){
     if("letterSpacing" in g) g.letterSpacing = "6px";
     g.textAlign = "center";
     g.fillText("NO", px + 180, headTop + headH / 2);
+    g.fillText("MS", px + 265, headTop + headH / 2);
     g.textAlign = "left";
-    g.fillText("EQUIPO", px + 260, headTop + headH / 2);
+    g.fillText("EQUIPO", px + 330, headTop + headH / 2);
     g.textAlign = "center";
     let hx = numX;
     cols.forEach(c => { g.fillText(c[0], hx + c[2] / 2, headTop + headH / 2); hx += c[2]; });
@@ -410,7 +413,7 @@ async function descargarTablaPNG(){
       if(i < 8){ g.fillStyle = "#ffd700"; g.fillRect(px + 30, y, 8, rowH); }
 
       // Número de posición
-      const rx = px + (e.movimiento ? 155 : 180);
+      const rx = px + 180;
       g.beginPath(); g.arc(rx, cy, 38, 0, Math.PI * 2);
       let txt;
       if(i === 0){ g.fillStyle = "#ffd700"; g.fill(); txt = "#3d2200"; }
@@ -424,11 +427,12 @@ async function descargarTablaPNG(){
       if (e.movimiento) {
         g.fillStyle = e.movimiento > 0 ? '#b7f080' : '#ff9c9c';
         g.font = 'bold 32px ' + F;
-        g.fillText((e.movimiento > 0 ? '↑ ' : '↓ ') + Math.abs(e.movimiento), px + 224, cy + 2, 66);
+        const texto = e.movimiento > 0 ? '↑' : '↓';
+        g.fillText(texto, px + 265, cy + 2, 82);
       }
 
       // Escudo
-      const sz = rowH - 24, sx = px + 260, sy = y + 12;
+      const sz = rowH - 24, sx = px + 330, sy = y + 12;
       const im = escudos[i];
       if(im){
         const k = Math.min(sz / im.width, sz / im.height);
@@ -491,7 +495,7 @@ async function descargarTablaPNG(){
     g.textBaseline = "middle"; g.textAlign = "center";
     if("letterSpacing" in g) g.letterSpacing = "0px";
     g.fillStyle = "rgba(255,255,255,0.6)"; g.font = "38px " + F;
-    g.fillText("JJ jugados, JG ganados, JE empatados, JP perdidos, GF goles a favor, GC goles en contra, +/- diferencia de goles, PTS puntos", W / 2, 2425);
+    g.fillText("JJ jugados, JG ganados, JE empatados, JP perdidos, GF goles a favor, GC goles en contra, +/- diferencia de goles, PTS puntos · MS movimientos de la semana (↑ subió, ↓ bajó)", W / 2, 2425, W - 150);
 
     const blob = await new Promise(res => cv.toBlob(res, "image/png"));
     const a = document.createElement("a");
@@ -630,13 +634,14 @@ async function mostrarCambiosTabla(equipos, ordenHoja) {
   if (!cambios.some(Boolean)) estadoCambiosTabla('Sin movimientos de posición confirmados en la última fecha.');
   cambios.forEach((cambio,i) => {
     equipos[i].movimiento = cambio;
-    if (!cambio || !posiciones[i]) return;
+    const celda = posiciones[i]?.closest('tr').querySelector('.td-movimiento');
+    if (!celda || !cambio) return;
     const marca = document.createElement('span');
     marca.className = cambio > 0 ? 'movimiento-tabla sube' : 'movimiento-tabla baja';
-    marca.textContent = (cambio > 0 ? '↑ ' : '↓ ') + Math.abs(cambio);
+    marca.textContent = cambio > 0 ? '↑' : '↓';
     marca.title = (cambio > 0 ? 'Subió ' : 'Bajó ') + Math.abs(cambio) + ' en la última fecha con resultados';
     marca.setAttribute('aria-label', marca.title);
-    posiciones[i].after(marca);
+    celda.append(marca);
   });
   animarCambiosTabla(posiciones, cambios);
 }
