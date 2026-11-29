@@ -178,7 +178,7 @@ Cargando tabla...
 
   function readRows() {
     const groups = new Map();
-    for (const row of container.querySelectorAll('table.tbl-gn tbody tr')) {
+    for (const row of container.querySelectorAll('tbody tr')) {
       const name = row.querySelector('.team-name')?.textContent.trim();
       if (!name) continue;
       const body = row.parentElement;
@@ -221,8 +221,6 @@ Cargando tabla...
     previous = current;
   }).observe(container, {childList:true, subtree:true, characterData:true});
 
-  if (new URLSearchParams(location.search).get('demo') !== '1') return;
-
   const controls = document.createElement('div');
   controls.style.margin = '14px 0';
   const test = document.createElement('button');
@@ -231,6 +229,7 @@ Cargando tabla...
   test.textContent = 'Probar movimiento de filas';
   const feedback = document.createElement('p');
   feedback.setAttribute('role', 'status');
+  feedback.textContent = 'Cuando cargue la tabla, pulsa el botón para ver el movimiento.';
   controls.append(test, feedback);
   container.before(controls);
 
@@ -238,18 +237,14 @@ Cargando tabla...
     cancelAnimations();
     const group = readRows().find(items => items.length >= 3);
     if (!group) {
-      feedback.textContent = 'Espera a que se carguen al menos tres equipos y vuelve a probar.';
-      return;
-    }
-    if (reducedMotion.matches) {
-      feedback.textContent = 'El navegador tiene activada la preferencia de reducir movimiento.';
+      feedback.textContent = 'La tabla aún no tiene tres equipos. Si abriste el HTML desde Descargas, pruébalo desde la misma carpeta del sitio donde se carga tablaGeneral.js.';
       return;
     }
     const [first, second, third] = group;
     for (const [from, to] of [[first, second], [second, third], [third, first]]) {
       const offset = to.top - from.top;
       move(from.row, [0, offset, offset, 0], {
-        duration: 2400, easing: 'ease-in-out'
+        duration: 3200, easing: 'ease-in-out'
       });
     }
     feedback.textContent = 'Prueba visual. La tercera fila sube y luego las tres vuelven a su lugar.';
