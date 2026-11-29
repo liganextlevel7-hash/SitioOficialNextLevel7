@@ -7,29 +7,30 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#eff7ec;background:#0a110b;font:15px system-ui,sans-serif}
-main{max-width:1200px;margin:auto;padding:clamp(14px,4vw,38px)}
+main{max-width:760px;margin:auto;padding:clamp(14px,4vw,38px)}
 header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:18px}
 h1{margin:4px 0 0;font-size:clamp(28px,5vw,46px)}
 a{color:#c2f495}label{display:grid;gap:7px}
 select,button{font:inherit;padding:10px 14px;min-height:44px;border:1px solid #719750;border-radius:8px;background:#17251a;color:#eff7ec}
 button{cursor:pointer;background:#b8ef85;color:#10200c;font-weight:750}button:disabled{opacity:.65;cursor:default}
-.stage{position:relative;height:clamp(260px,43vw,460px);border-radius:14px 14px 0 0;overflow:hidden;background:#15271d}
+.stage{position:relative;height:clamp(460px,76svh,680px);border-radius:14px 14px 0 0;overflow:hidden;background:#15271d}
 canvas{display:block;width:100%;height:100%}
-.axis{position:absolute;z-index:1;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
-.axis span{padding:5px 8px;border-radius:6px;background:#081710dc;color:#e5f2e9;font-size:11px;font-weight:700}
+#puestos{position:absolute;z-index:1;inset:0;pointer-events:none}
+.puesto{position:absolute;transform:translate(-100%,-50%);padding:1px 4px;color:#d5e9da;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.puesto.actual{background:#e2ffca;color:#103119;border-radius:4px}
 .leyenda{display:flex;flex-wrap:wrap;gap:8px 15px;margin:12px 0;color:#cfdfd1;font-size:13px}
-@media(max-width:420px){.axis span{font-size:10px}.info{gap:8px 12px}}
+@media(max-width:420px){.info{gap:8px 12px}}
 .info{display:flex;flex-wrap:wrap;align-items:center;gap:10px 19px;background:#152319;border:1px solid #304b33;border-radius:0 0 14px 14px;padding:13px 16px}
 #posicion{color:#b9f784;font-size:30px;font-weight:850}
 #fecha,#rivales{margin:0}.controles{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.controles label{flex:1;min-width:150px}
 input{width:100%;accent-color:#b8ef85}#estado{color:#c7d6c4}#cambio{font-weight:750}.sube{color:#b8ef85}.baja{color:#ffad9d}
-@media(max-width:600px){header label,select{width:100%}.stage{position:relative;height:clamp(300px,92vw,420px)}.controles label{flex-basis:100%}}
+@media(max-width:600px){header label,select{width:100%}.stage{position:relative;height:clamp(410px,68svh,580px)}.controles label{flex-basis:100%}}
 </style>
 </head>
 <body><main>
 <header><div><a href="tablaGeneral.html">← Tabla General</a><h1>Trayectoria por equipo</h1></div>
 <label>Equipo <select id="equipo" disabled></select></label></header>
-<div class="stage" id="escena" aria-label="Cancha con el recorrido del equipo"><div class="axis" aria-hidden="true"><span>↑ Mejores posiciones</span><span>Fechas →</span></div></div>
+<div class="stage" id="escena" aria-label="Cancha con el recorrido del equipo"><div id="puestos" aria-hidden="true"></div></div>
 <div class="info" aria-live="polite"><strong id="posicion"></strong><div><p id="fecha"></p><p id="rivales"></p></div><span id="cambio"></span><strong id="resultado-partido"></strong></div>
 <p class="leyenda"><span class="sube">● Subió</span><span class="baja">● Bajó</span><span>● Se mantuvo</span></p>
 <div class="controles"><button id="play" disabled>▶ Reproducir</button><button id="inicio" disabled>Reiniciar</button>
@@ -188,7 +189,8 @@ scene.add(new THREE.HemisphereLight(0xd6f8df,0x29382b,1.1));
 const sol=new THREE.DirectionalLight(0xffeed8,1.05);
 sol.position.set(-4,9,7);scene.add(sol);
 const pista=new THREE.Group();scene.add(pista);
-const escala=6.6, distanciaRango=1.12;
+const distanciaRango=1.48, semiancho=5, margen=2;
+let lineaPuesto=null, etiquetas=[];
 
 let renderer, jugador, equipos=[], fechasPorEquipo=new Map(), paradas=[], cursor=0, activo=false, anterior=0, raf=0, solicitud=0, ficha=-1, pausaFecha=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -236,76 +238,70 @@ function armarHistorial(catalogo,partidos,estadisticas) {
   }
   return historial;
 }
-const profundidad = posicion => (posicion - 1) * distanciaRango;
+const profundidad=posicion=>(posicion-1)*distanciaRango;
+const totalPuestos=()=>Math.max(1,equipos.length,...paradas.map(p=>p.pos));
+const colorLlegada=i=>i===0||paradas[i].pos===paradas[i-1].pos?0xf2fff3:
+  paradas[i].pos<paradas[i-1].pos?0xc1ff89:0xff9e93;
 
 function construirPista(){
   for(const pieza of [...pista.children]){
-    pista.remove(pieza);
-    if(pieza.isSprite) pieza.material.map.dispose();
-    else pieza.geometry.dispose();
-    pieza.material.dispose();
+    pista.remove(pieza);pieza.geometry.dispose();pieza.material.dispose();
   }
+  $('puestos').replaceChildren();etiquetas=[];lineaPuesto=null;
   if(!paradas.length)return;
-  const ancho=Math.max(1,paradas.length-1)*escala+12;
-  const fondo=Math.max(1,equipos.length-1)*distanciaRango+8;
-  const cx=(ancho-12)/2, cz=(fondo-8)/2;
+  const puestos=totalPuestos(), fondo=profundidad(puestos)+margen*2, zMedio=profundidad(puestos)/2;
   function piso(w,h,x,z,color,y){
-    const pieza=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color}));
-    pieza.rotation.x=-Math.PI/2;
-    pieza.position.set(x,y,z);pista.add(pieza);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color}));
+    m.rotation.x=-Math.PI/2;m.position.set(x,y,z);pista.add(m);return m;
   }
-  for(let i=0;i<8;i++)piso(ancho/8,fondo,cx-ancho/2+(i+.5)*ancho/8,cz,i%2?0x1f5d3c:0x276b47,0);
-  const linea=0x91b5a0, w=ancho-1.6, d=fondo-1.6;
+  for(let i=0;i<8;i++){
+    piso(semiancho*2,fondo/8,0,-margen+(i+.5)*fondo/8,i%2?0x205b3b:0x286948,0);
+  }
+  const blanco=0xa2c5ae;
   for(const lado of [-1,1]){
-    piso(w,.065,cx,cz+lado*d/2,linea,.012);
-    piso(.065,d,cx+lado*w/2,cz,linea,.012);
-    piso(2.6,.065,cx+lado*(w/2-1.3),cz+d*.22,linea,.012);
-    piso(2.6,.065,cx+lado*(w/2-1.3),cz-d*.22,linea,.012);
-    piso(.065,d*.44,cx+lado*(w/2-2.6),cz,linea,.012);
+    piso(.06,fondo,semiancho*lado,zMedio,blanco,.012);
+    const extremo=zMedio+lado*fondo/2;
+    piso(semiancho*2,.06,0,extremo,blanco,.012);
+    piso(4.6,.06,0,extremo-lado*2.15,blanco,.012);
+    for(const lateral of [-1,1])piso(.065,2.15,lateral*2.3,extremo-lado*1.075,blanco,.012);
   }
-  piso(.07,d,cx,cz,linea,.012);
-  function disco(x,z,radio,color,y,anillo=false){
-    const geo=anillo?new THREE.RingGeometry(radio*.90,radio,48):new THREE.CircleGeometry(radio,32);
-    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color}));
-    m.rotation.x=-Math.PI/2;m.position.set(x,y,z);pista.add(m);
+  piso(semiancho*2,.06,0,zMedio,blanco,.012);
+  const circulo=new THREE.Mesh(new THREE.RingGeometry(1.35,1.42,48),new THREE.MeshBasicMaterial({color:blanco}));
+  circulo.rotation.x=-Math.PI/2;circulo.position.set(0,.014,zMedio);pista.add(circulo);
+  for(let i=1;i<=puestos;i++){
+    piso(.38,.045,-semiancho+.19,profundidad(i),blanco,.016);
+    const etiqueta=document.createElement('span');
+    etiqueta.className='puesto';etiqueta.textContent=i+'º';
+    $('puestos').append(etiqueta);etiquetas.push(etiqueta);
   }
-  disco(cx,cz,Math.min(2.15,d*.24),linea,.013,true);
-  const formato=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short'});
-  paradas.forEach((parada,i)=>{
-    const x=i*escala,z=profundidad(parada.pos),previa=paradas[i-1];
-    const color=!previa||previa.pos===parada.pos?0xe4eee7:parada.pos<previa.pos?0xc1ff89:0xffaa9f;
-    if(previa){
-      const dz=z-profundidad(previa.pos);
-      const tramo=new THREE.Mesh(new THREE.PlaneGeometry(Math.hypot(escala,dz),.19),new THREE.MeshBasicMaterial({color}));
-      tramo.rotation.x=-Math.PI/2;
-      tramo.rotation.z=-Math.atan2(dz,escala);
-      tramo.position.set(x-escala/2,.025,z-dz/2);pista.add(tramo);
-    }
-    disco(x,z,.36,0x103323,.032);
-    disco(x,z,.37,color,.035,true);
-    const rotulo=placa(parada.pos+'.º · '+formato.format(parada.dia));
-    rotulo.scale.set(3.3,.57,1);
-    rotulo.position.set(x,.45,z+1.12);pista.add(rotulo);
-  });
+  lineaPuesto=piso(semiancho*2,.13,0,0,0xf2fff3,.024);
 }
-function encuadre(px,pz){
-  const escena=$('escena'), movil=escena.clientWidth<640;
+function encuadre(){
+  const escena=$('escena');
   const aspecto=escena.clientWidth/Math.max(1,escena.clientHeight);
-  const alto=movil?7.8:9.1, ancho=alto*aspecto;
+  const medio=profundidad(totalPuestos())/2;
+  const alto=Math.max(14,(profundidad(totalPuestos())+margen*2)*.85+2.4,13/Math.max(.1,aspecto));
+  const ancho=alto*aspecto;
   Object.assign(camera,{left:-ancho/2,right:ancho/2,top:alto/2,bottom:-alto/2});
-  camera.updateProjectionMatrix();
-  // Coloca al jugador en el primer tercio, con espacio delante para el recorrido.
-  const x=px+ancho*.17;
-  camera.position.set(x,12,pz+13);
-  camera.lookAt(x,1.12,pz);
+  camera.position.set(-.42,32,medio+21);
+  camera.lookAt(-.42,0,medio);
+  camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const punto=new THREE.Vector3();
+  etiquetas.forEach((e,i)=>{
+    punto.set(-semiancho-.2,0,profundidad(i+1)).project(camera);
+    e.style.left=((punto.x+1)*50)+'%';
+    e.style.top=((1-punto.y)*50)+'%';
+  });
 }
 function dibujar(camina=false, gesto=0){
   if(!renderer||!jugador||!paradas.length)return;
   const i=Math.floor(cursor),a=paradas[i],b=paradas[i+1]||a;
-  const z=THREE.MathUtils.lerp(profundidad(a.pos),profundidad(b.pos),cursor-i);
-  const fase=cursor*19, paso=camina?Math.sin(fase)*.38:0;
-  jugador.g.position.set(cursor*escala,camina?Math.abs(paso)*.1:0,z);
-  jugador.g.rotation.y=camina?.92:.32;
+  const origen=profundidad(a.pos), destino=profundidad(b.pos);
+  const z=THREE.MathUtils.lerp(origen,destino,cursor-i);
+  const distancia=Math.abs(z-origen), caminando=camina&&origen!==destino;
+  const paso=caminando?Math.sin(distancia*Math.PI*2/1.05)*.34:0;
+  jugador.g.position.set(.35,caminando?Math.abs(paso)*.065:0,z);
+  jugador.g.rotation.y=caminando?(destino<origen?Math.PI:0):.38;
   jugador.piernaI.rotation.x=paso;jugador.piernaD.rotation.x=-paso;
   jugador.brazoI.rotation.x=-paso*.8;jugador.brazoD.rotation.x=paso*.8;
   jugador.rodillas.forEach((rodilla,i)=>rodilla.rotation.x=Math.max(0,i?paso:-paso)*.7);
@@ -318,13 +314,17 @@ function dibujar(camina=false, gesto=0){
   jugador.cabeza.rotation.x=derrota?.38:0;
   jugador.up.rotation.x=derrota?.16:0;
   if(triunfo)jugador.g.position.y+=Math.max(0,energia)*.17;
-  encuadre(jugador.g.position.x,z);
   renderer.render(scene,camera);
 }
 function actualizarFicha(i){
   ficha=i;
   const p=paradas[i], cambio=i?paradas[i-1].pos-p.pos:0;
   $('posicion').textContent=p.pos+'.º';
+  if(lineaPuesto){
+    lineaPuesto.position.z=profundidad(p.pos);
+    lineaPuesto.material.color.setHex(colorLlegada(i));
+  }
+  etiquetas.forEach((e,k)=>e.classList.toggle('actual',k+1===p.pos));
   $('fecha').textContent=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric'}).format(p.dia);
   $('rivales').textContent=p.marcadores.map(m=>m.texto).join(' · ')||'Sin partido del equipo en esta fecha';
   const resultado=p.marcadores.at(-1)?.resultado;
@@ -349,7 +349,10 @@ function reproducir(t){
     if(!pausaFecha&&cursor===paradas.length-1){pausar();dibujar();return}
   }else{
     const siguiente=Math.min(paradas.length-1,Math.floor(cursor)+1);
-    cursor=Math.min(siguiente,cursor+dt/1650);
+    const desde=Math.floor(cursor);
+    const puestos=Math.abs(paradas[siguiente].pos-paradas[desde].pos);
+    const duracion=puestos?Math.max(650,puestos*430):420;
+    cursor=Math.min(siguiente,cursor+dt/duracion);
     if(cursor===siguiente){
       actualizarFicha(siguiente);
       pausaFecha=1100;
@@ -380,13 +383,12 @@ async function elegir(){
   if(turno!==solicitud){scene.remove(nuevo.g);return}
   jugador=nuevo;
   jugador.nom.visible=false;
-  jugador.sp.scale.set(.66,.66,1);
-  jugador.sp.position.y=2.95;
+  jugador.sp.visible=false;
   paradas=fechasPorEquipo.get(equipo.id)||[];
   $('barra').max=Math.max(0,paradas.length-1);
   $('estado').textContent=paradas.length?'':'Este equipo todavía no tiene resultados jugados.';
   if(!paradas.length)return;
-  construirPista();ir(0);
+  construirPista();encuadre();ir(0);
   $('play').disabled=$('barra').disabled=paradas.length<2;
   $('inicio').disabled=false;
 }
@@ -407,7 +409,7 @@ async function iniciar(){
   $('escena').append(renderer.domElement);
   const ajustar=()=>{
     const el=$('escena');renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-    renderer.setSize(el.clientWidth,el.clientHeight,false);dibujar(activo);
+    renderer.setSize(el.clientWidth,el.clientHeight,false);encuadre();dibujar(activo);
   };
   new ResizeObserver(ajustar).observe($('escena'));ajustar();
   const leer=async gid=>{
