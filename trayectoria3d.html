@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trayectoria | Liga Next Level 7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#eff7ec;background:#0a110b;font:15px system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:clamp(14px,4vw,38px)}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:18px}
+h1{margin:4px 0 0;font-size:clamp(28px,5vw,46px)}
+a{color:#c2f495}label{display:grid;gap:7px}
+select,button{font:inherit;padding:10px 14px;min-height:44px;border:1px solid #719750;border-radius:8px;background:#17251a;color:#eff7ec}
+button{cursor:pointer;background:#b8ef85;color:#10200c;font-weight:750}button:disabled{opacity:.65;cursor:default}
+.stage{height:clamp(260px,43vw,460px);border-radius:14px 14px 0 0;overflow:hidden;background:#15271d}
+canvas{display:block;width:100%;height:100%}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:10px 19px;background:#152319;border:1px solid #304b33;border-radius:0 0 14px 14px;padding:13px 16px}
+#posicion{color:#b9f784;font-size:30px;font-weight:850}
+#fecha,#rivales{margin:0}.controles{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.controles label{flex:1;min-width:150px}
+input{width:100%;accent-color:#b8ef85}#estado{color:#c7d6c4}#cambio{font-weight:750}.sube{color:#b8ef85}.baja{color:#ffad9d}
+@media(max-width:600px){header label,select{width:100%}.stage{height:clamp(300px,92vw,420px)}.controles label{flex-basis:100%}}
+</style>
+</head>
+<body><main>
+<header><div><a href="tablaGeneral.html">← Tabla General</a><h1>Trayectoria por equipo</h1></div>
+<label>Equipo <select id="equipo" disabled></select></label></header>
+<div class="stage" id="escena" aria-label="Recorrido del jugador por las posiciones"></div>
+<div class="info" aria-live="polite"><strong id="posicion"></strong><div><p id="fecha"></p><p id="rivales"></p></div><span id="cambio"></span></div>
+<div class="controles"><button id="play" disabled>▶ Reproducir</button><button id="inicio" disabled>Reiniciar</button>
+<label>Fecha del recorrido<input type="range" id="barra" min="0" max="0" value="0" disabled></label></div>
+<p id="estado" role="status">Cargando equipos y resultados de la liga…</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (!window.THREE) document.getElementById('estado').textContent='No se pudo cargar la vista 3D. Comprueba tu conexión.';
+else {
+const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
+const GID_EQ='1894947293',GID_PA='1362473459',GID_ES='979195152'; /* GID_ES = hoja de estadísticas: la misma de la tabla general */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function csv(t){const r=[];let f='',row=[],q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.length>1||row[0])r.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);r.push(row)}const h=r.shift().map(x=>x.trim());return r.map(a=>Object.fromEntries(h.map((k,i)=>[k,(a[i]||'').trim()])))}
+const fecha=s=>{const p=(s||'').split('/');return p.length==3?new Date(+p[2],+p[1]-1,+p[0]).getTime():0};
+const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+const fbTex=(txt,col)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  x.fillStyle=col;x.beginPath();x.arc(64,64,58,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.stroke();
+  x.fillStyle='#fff';x.font='bold 64px Roboto,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,68);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
+const cargar=(url,fb)=>new Promise(ok=>{if(!url)return ok(fb());loader.load(url,t=>{t.encoding=THREE.sRGBEncoding;ok(t)},undefined,()=>ok(fb()))});
+function promedio(tex,def){
+  // Lee los colores reales del uniforme: cuerpo (zona del pecho/vientre, evitando escudos) y mangas. Devuelve {col, manga}.
+  try{
+    const im=tex.image,N=128,sc=N/Math.max(im.width,im.height),W=Math.max(8,Math.round(im.width*sc)),H=Math.max(8,Math.round(im.height*sc));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+    const d=x.getImageData(0,0,W,H).data,px=(i,j)=>(j*W+i)*4;
+    const cs=[[0,0],[W-1,0],[0,H-1],[W-1,H-1]].map(([i,j])=>{const k=px(i,j);return [d[k],d[k+1],d[k+2],d[k+3]]});
+    const bg=cs.every(q=>q[3]>240&&Math.abs(q[0]-cs[0][0])+Math.abs(q[1]-cs[0][1])+Math.abs(q[2]-cs[0][2])<30)?cs[0]:null; // fondo opaco uniforme, si lo hay
+    const es=(i,j)=>{const k=px(i,j);if(d[k+3]<60)return false;return !(bg&&Math.abs(d[k]-bg[0])+Math.abs(d[k+1]-bg[1])+Math.abs(d[k+2]-bg[2])<40)};
+    let x0=W,x1=-1,y0=H,y1=-1;
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(es(i,j)){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+    if(x1-x0<10||y1-y0<10)return {col:def,manga:def};
+    const bw=x1-x0,bh=y1-y0;
+    const modo=rects=>{const B={};let n=0;
+      rects.forEach(([ax,ay,bx,by])=>{for(let j=Math.round(y0+ay*bh);j<=Math.round(y0+by*bh);j++)for(let i=Math.round(x0+ax*bw);i<=Math.round(x0+bx*bw);i++){
+        if(i<0||j<0||i>=W||j>=H||!es(i,j))continue;const k=px(i,j),key=(d[k]>>4)+','+(d[k+1]>>4)+','+(d[k+2]>>4),o=B[key]||(B[key]={r:0,g:0,b:0,n:0});o.r+=d[k];o.g+=d[k+1];o.b+=d[k+2];o.n++;n++}});
+      let best=null;for(const k in B)if(!best||B[k].n>best.n)best=B[k];
+      return best&&n>=12?new THREE.Color(best.r/best.n/255,best.g/best.n/255,best.b/best.n/255):null};
+    const col=modo([[.28,.58,.40,.80],[.60,.58,.72,.80]])||modo([[0,0,1,1]])||def;
+    const manga=modo([[.08,.18,.17,.30],[.83,.18,.92,.30]])||col;
+    const cx=Math.max(0,Math.floor(x0/sc)),cy=Math.max(0,Math.floor(y0/sc));
+    return {col,manga,caja:{x:cx,y:cy,w:Math.min(im.width-cx,Math.ceil((bw+1)/sc)),h:Math.min(im.height-cy,Math.ceil((bh+1)/sc))}};
+  }catch(e){return {col:def,manga:def}}
+}
+function placa(txt){
+  const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');
+  let labelSize=54;while(labelSize>26){x.font='bold '+labelSize+'px Roboto,Arial';if(x.measureText(txt).width<=488)break;labelSize-=2;}x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#04100a';x.strokeText(txt,256,50);x.fillStyle='#fff';x.fillText(txt,256,50);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(4.6,.86,1);return s;
+}
+// Agrupa superficies estáticas del mismo material sin unir las articulaciones.
+function fusionarMallas(parent){
+ const por=new Map();parent.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!Array.isArray(m.material)&&m.material.visible!==false).forEach(m=>{const key=m.material.uuid;if(!por.has(key))por.set(key,[]);por.get(key).push(m)});
+ por.forEach(list=>{if(list.length<2)return;const positions=[],normals=[],uvs=[];
+ list.forEach(m=>{m.updateMatrix();const geo=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone());geo.applyMatrix4(m.matrix);positions.push(...geo.attributes.position.array);normals.push(...geo.attributes.normal.array);if(geo.attributes.uv)uvs.push(...geo.attributes.uv.array);else uvs.push(...new Float32Array(geo.attributes.position.count*2));geo.dispose();});
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ const merged=new THREE.Mesh(geo,list[0].material);merged.castShadow=list.some(m=>m.castShadow);merged.receiveShadow=list.some(m=>m.receiveShadow);list.forEach(m=>parent.remove(m));parent.add(merged);});
+}
+const pieles=[0xf1c9a5,0xe1ad87,0xc18b63,0xa4704c,0x8a5a3c,0x6b4430],peloCol=[0x14100e,0x2a1c13,0x4a3322,0x7a5a34,0xb08a4a,0x1c1c1c];
+
+const GEO={},geo=(k,f)=>GEO[k]||(GEO[k]=f());
+const esfera=()=>geo('sph',()=>new THREE.SphereGeometry(1,14,10));
+function lathe(r0,r1,len){return geo('l'+[r0,r1,len],()=>{const p=[];for(let k=0;k<=4;k++){const a=k/4*Math.PI/2;p.push(new THREE.Vector2(Math.max(.0001,r1*Math.sin(a)),-len-r1*Math.cos(a)))}for(let k=0;k<=4;k++){const a=k/4*Math.PI/2;p.push(new THREE.Vector2(Math.max(.0001,r0*Math.cos(a)),r0*Math.sin(a)))}return new THREE.LatheGeometry(p,12)})}
+function volumen(parent,mat,x,y,z,sx,sy,sz){const m=new THREE.Mesh(esfera(),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m;}
+function miembro(parent,mat,r0,r1,len,x,y,z){const m=new THREE.Mesh(lathe(r0,r1,len),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+function telaTorso(tex,col,caja){
+ // La playera del equipo tal cual, recortada a su silueta y ajustada al torso. Atrás va la misma tela sin el escudo ni el patrocinador del centro.
+ const K=innerWidth<=760?.5:1,W=1024*K,H=512*K,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#'+col.getHexString();x.fillRect(0,0,W,H);
+ if(tex?.image){const im=tex.image,cj=caja||{x:0,y:0,w:im.width,h:im.height},fw=W/2,y0=H*.04,fh=H-y0;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.drawImage(im,cj.x,cj.y,cj.w,cj.h,0,y0,fw,fh);
+  x.drawImage(im,cj.x,cj.y,cj.w,cj.h,fw,y0,fw,fh);
+  x.fillStyle='#'+col.getHexString();x.fillRect(fw+fw*.24,0,fw*.52,H);
+ }
+ const map=new THREE.CanvasTexture(c);map.encoding=THREE.sRGBEncoding;map.anisotropy=8;map.wrapS=THREE.RepeatWrapping;return new THREE.MeshStandardMaterial({map,roughness:.9});
+}
+function camisetaMesh(mat){
+ const rings=[[1.16,.30,.18],[1.32,.285,.172],[1.48,.30,.18],[1.64,.345,.195],[1.80,.385,.19],[1.92,.37,.165],[2.00,.25,.13],[2.06,.14,.105]],verts=[],uv=[],idx=[],N=24;
+ rings.forEach(([y,rx,rz],r)=>{for(let a=0;a<=N;a++){const th=a/N*Math.PI*2;verts.push(Math.sin(th)*rx,y,Math.cos(th)*rz);const frontal=Math.cos(th)>=0;const u=(frontal?.25:.75)+Math.sin(th)*(frontal?.25:-.25);uv.push(u,(y-1.16)/.84);}});
+ for(let r=0;r<rings.length-1;r++)for(let a=0;a<N;a++){const i=r*(N+1)+a;idx.push(i,i+1,i+N+1,i+1,i+N+2,i+N+1);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat);
+}
+const numCache={};
+function numTex(n,claro){const k=n+(claro?'c':'o');return numCache[k]||(numCache[k]=(()=>{const c=document.createElement('canvas');c.width=64;c.height=80;const x=c.getContext('2d');x.font='bold 62px Roboto,Arial';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=7;x.strokeStyle=claro?'rgba(0,0,0,.55)':'rgba(255,255,255,.7)';x.strokeText(n,32,42);x.fillStyle=claro?'#fff':'#111';x.fillText(n,32,42);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return tx})())}
+const cacheTex={};
+const COLN={rojo:'#d62828','rojo oscuro':'#8b1e1e',vino:'#7b1e3a',guinda:'#5a1230',naranja:'#f97316',amarillo:'#f4c20d',dorado:'#d4a017',verde:'#16a34a','verde oscuro':'#14532d','verde limon':'#84cc16',turquesa:'#14b8a6',celeste:'#38bdf8',azul:'#1d4ed8','azul rey':'#1d4ed8','azul marino':'#1e3a8a','azul cielo':'#0ea5e9',morado:'#7c3aed',lila:'#a78bfa',rosa:'#ec4899',cafe:'#78350f',beige:'#e7d8b1',blanco:'#ffffff',negro:'#111111',gris:'#6b7280',plata:'#c0c0c0'};
+function parseColor(v){v=String(v==null?'':v).trim().toLowerCase();if(!v)return null;
+  const n=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(COLN[n])v=COLN[n];
+  let m=v.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);if(m){let h=m[1];if(h.length==3)h=h.split('').map(c=>c+c).join('');return new THREE.Color(parseInt(h,16))}
+  m=v.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);if(m)return new THREE.Color(m[1]/255,m[2]/255,m[3]/255);return null}
+function colorDeHoja(t,re){for(const k of Object.keys(t)){if(re.test(k.normalize('NFD').replace(/[\u0300-\u036f]/g,''))){const c=parseColor(t[k]);if(c)return c}}return null}
+function textura(t,i){return cacheTex[t.id]||(cacheTex[t.id]=(async()=>{const def=new THREE.Color().setHSL((i*.137)%1,.55,.42);
+  const [escudo,pla]=await Promise.all([cargar(t.URL,()=>fbTex((t.Nombre||'?').charAt(0),'#'+def.getHexString())),cargar(t.Color_Playera,()=>null)]);
+  const an=pla?promedio(pla,def):{col:def,manga:def};return {escudo,pla,col:an.col,manga:an.manga,caja:an.caja,short:colorDeHoja(t,/short|pantalon/i),calc:colorDeHoja(t,/calcet|media/i)}})())}
+async function crearJugador(t,i){
+ const {escudo,pla,col:color,manga:mcol,caja,short:sCol,calc:cCol}=await textura(t,i),g=new THREE.Group(),L=c=>c.clone().convertSRGBToLinear();
+ const h=((i+1)*2654435761+(parseInt(t.id,10)||0)*40503)>>>0,estilo=(h>>>4)%6,pCol=peloCol[(h>>>9)%6],alto=.95+((h>>>13)%11)*.01,ancho=.93+((h>>>17)%12)*.012;
+ const piel=new THREE.MeshStandardMaterial({color:pieles[(h>>>2)%6],roughness:.85});
+ const tela=new THREE.MeshStandardMaterial({color:L(color),roughness:.9}),mangaMat=new THREE.MeshStandardMaterial({color:L(mcol),roughness:.9}),shortMat=new THREE.MeshStandardMaterial({color:sCol?L(sCol):L(color).multiplyScalar(.5),roughness:.9});
+ const sock=new THREE.MeshStandardMaterial({color:L(cCol||color.clone().lerp(new THREE.Color(0xffffff),.45)),roughness:.95});
+ const boot=new THREE.MeshStandardMaterial({color:[0x1b1f1f,0xeeeecc,0xd8412a,0x2a6fd8][(h>>>6)%4],roughness:.55});
+ const pelo=new THREE.MeshStandardMaterial({color:pCol,roughness:.95}),ojo=new THREE.MeshBasicMaterial({color:0x1a1210});
+ const guante=piel;
+ const cuerpo=new THREE.Group();cuerpo.scale.set(ancho,alto,ancho);g.add(cuerpo);
+ volumen(cuerpo,shortMat,0,1.12,0,.30,.20,.18);
+ // Torso y todo lo de arriba cuelga de "up", que gira desde la cadera (inclinación al caminar).
+ const up=new THREE.Group();up.position.y=1.15;cuerpo.add(up);
+ const torso=camisetaMesh(pla?telaTorso(pla,color,caja):tela);torso.castShadow=true;torso.position.y=-1.15;up.add(torso);
+ const cuello=new THREE.Mesh(geo('cuello',()=>new THREE.CylinderGeometry(.07,.085,.17,12)),piel);cuello.position.y=.92;up.add(cuello);
+ const collar=new THREE.Mesh(geo('collar',()=>new THREE.TorusGeometry(.135,.027,6,18)),new THREE.MeshStandardMaterial({color:L(color.clone().lerp(new THREE.Color(0xffffff),.3)),roughness:.8}));collar.rotation.x=Math.PI/2;collar.scale.set(1,.8,1);collar.position.y=.89;up.add(collar);
+ const lum=color.r*.3+color.g*.59+color.b*.11,num=2+(h>>>3)%9;
+ const nm=new THREE.Mesh(geo('num',()=>new THREE.PlaneGeometry(.24,.3)),new THREE.MeshBasicMaterial({map:numTex(num,lum<.55),transparent:true}));nm.position.set(0,.5,-.2);nm.rotation.y=Math.PI;up.add(nm);
+ const rodillas=[],codos=[];
+ function pierna(sign){const hip=new THREE.Group();hip.position.set(sign*.16,1.15,0);cuerpo.add(hip);
+  miembro(hip,piel,.118,.092,.46,0,-.1,0);
+  const sh=new THREE.Mesh(geo('short',()=>new THREE.CylinderGeometry(.145,.17,.34,14,1,true)),shortMat);sh.position.y=-.15;sh.castShadow=true;hip.add(sh);
+  const knee=new THREE.Group();knee.position.y=-.51;hip.add(knee);volumen(knee,piel,0,0,.005,.098,.098,.105);
+  miembro(knee,piel,.088,.062,.3,0,-.02,0);miembro(knee,sock,.094,.073,.24,0,-.2,0);
+  volumen(knee,boot,0,-.57,.07,.095,.07,.21);
+  rodillas.push(knee);return hip;
+ }
+ const piernaI=pierna(-1),piernaD=pierna(1);
+ function brazo(sign){const shoulder=new THREE.Group();shoulder.position.set(sign*.37,.76,0);shoulder.rotation.z=sign*.16;up.add(shoulder);
+  volumen(shoulder,mangaMat,0,0,0,.125,.125,.125);miembro(shoulder,mangaMat,.12,.1,.15,sign*.01,-.04,0);miembro(shoulder,piel,.083,.068,.22,sign*.02,-.2,0);
+  const elbow=new THREE.Group();elbow.position.set(sign*.025,-.45,0);shoulder.add(elbow);volumen(elbow,piel,0,0,0,.075,.078,.075);
+  miembro(elbow,piel,.07,.05,.2,0,-.03,0);volumen(elbow,guante,0,-.34,.03,.058,.088,.04);volumen(elbow,guante,-sign*.05,-.3,.045,.022,.045,.022);
+  elbow.rotation.x=-.18;codos.push(elbow);return shoulder;
+ }
+ const brazoI=brazo(-1),brazoD=brazo(1);
+ // Cabeza: mandíbula, nariz, orejas, ojos discretos y cabello en varios estilos.
+ const cabeza=new THREE.Group();cabeza.position.set(0,1.15,0);up.add(cabeza);
+ const crane=new THREE.Mesh(geo('cabeza',()=>new THREE.SphereGeometry(1,22,16)),piel);crane.position.y=.04;crane.scale.set(.165,.215,.175);cabeza.add(crane);
+ volumen(cabeza,piel,0,-.1,.02,.125,.115,.135);volumen(cabeza,piel,0,.01,.17,.027,.04,.04);
+ volumen(cabeza,piel,-.168,.03,0,.028,.052,.03);volumen(cabeza,piel,.168,.03,0,.028,.052,.03);
+ volumen(cabeza,ojo,-.06,.075,.158,.017,.013,.012);volumen(cabeza,ojo,.06,.075,.158,.017,.013,.012);
+ const cap=(sx,sy,sz,y,z,tl)=>{const m=new THREE.Mesh(geo('cap'+tl,()=>new THREE.SphereGeometry(1,18,10,0,Math.PI*2,0,tl)),pelo);m.position.set(0,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;cabeza.add(m)};
+ if(estilo==0)cap(.172,.222,.182,.045,0,1.1);
+ else if(estilo==1||estilo==2){cap(.18,.23,.19,.06,-.005,1.28);if(estilo==2){volumen(cabeza,pelo,0,-.05,-.11,.15,.21,.1);volumen(cabeza,pelo,-.14,-.02,-.04,.04,.15,.09);volumen(cabeza,pelo,.14,-.02,-.04,.04,.15,.09)}}
+ else if(estilo==3){cap(.2,.235,.205,.085,-.01,1.38);}
+ if(!pla){const badge=new THREE.Mesh(new THREE.PlaneGeometry(.115,.135),new THREE.MeshStandardMaterial({map:escudo,transparent:true,roughness:.8}));badge.position.set(-.16,.62,.2);up.add(badge);}
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:escudo,transparent:true,depthTest:false}));sp.scale.set(.95,.95,1);sp.position.y=3.25;sp.renderOrder=2;g.add(sp);
+ const nom=placa(t.Nombre);nom.scale.set(3.6,.67,1);nom.position.y=4;nom.renderOrder=3;g.add(nom);
+ const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;g.add(hit);
+ const groups=[];g.traverse(o=>{if(o.isGroup)groups.push(o)});groups.reverse().forEach(fusionarMallas);
+ g.position.set((Math.random()-.5)*50,0,(Math.random()-.5)*30);scene.add(g);
+ const j={t,g,piernaI,piernaD,brazoI,brazoD,cabeza,up,cy:1.15,bz:[-.16,.16],nom,rodillas,codos,fase:Math.random()*9,obj:null,espera:Math.random()*2,vel:.75+Math.random()*.45,sp};
+ return j;
+}
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x15271d);
+const camera=new THREE.OrthographicCamera(-12,12,8,-8,.1,180);
+scene.add(new THREE.HemisphereLight(0xd6f8df,0x29382b,1.1));
+const sol=new THREE.DirectionalLight(0xffeed8,1.05);
+sol.position.set(-4,9,7);scene.add(sol);
+const pista=new THREE.Group();scene.add(pista);
+const escala=7, desnivel=.6;
+const colores=[0x31533f,0x3f6b51].map(color=>new THREE.MeshStandardMaterial({color}));
+let renderer, jugador, equipos=[], fechasPorEquipo=new Map(), paradas=[], pasos=[], cursor=0, activo=false, anterior=0, raf=0, solicitud=0, ficha=-1;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
+function armarHistorial(catalogo,partidos,estadisticas) {
+  const nombres=new Map(catalogo.map(e=>[e.ID_Equipo,e.Nombre]));
+  const ordenHoja=new Map(estadisticas.map((e,i)=>[e.ID_Equipo,i]));
+  const acumulado=new Map(equipos.map(e=>[e.id,{jj:0,dg:0,pts:0,jp:0}]));
+  const historial=new Map(equipos.map(e=>[e.id,[]]));
+  const grupos=new Map();
+  for(const p of partidos){
+    const dia=fecha(p.Fecha);
+    if(!dia||p.Estado!=='Jugado'||!/^\d+$/.test(p.Goles_Local)||!/^\d+$/.test(p.Goles_Visita))continue;
+    if(!grupos.has(dia))grupos.set(dia,[]);
+    grupos.get(dia).push(p);
+  }
+  for(const [dia,juegos] of [...grupos].sort((a,b)=>a[0]-b[0])){
+    const marcadores=new Map();
+    for(const p of juegos){
+      const gl=Number(p.Goles_Local),gv=Number(p.Goles_Visita);
+      for(const [id,rival,gf,gc] of [[p.Equipo_Local,p.Equipo_Visita,gl,gv],[p.Equipo_Visita,p.Equipo_Local,gv,gl]]){
+        const e=acumulado.get(id);
+        if(!e)continue;
+        e.jj++;e.dg+=gf-gc;
+        if(p.Ganado_Por==='Normal'&&gf<gc)e.jp++;
+        if((p.Ganado_Por==='Normal'||p.Ganado_Por==='Default')&&gf>gc)e.pts+=3;
+        if(p.Ganado_Por==='Penales'&&p.Penales)e.pts+=p.Penales===id?2:1;
+        if(!marcadores.has(id))marcadores.set(id,[]);
+        marcadores.get(id).push(gf+'–'+gc+' vs. '+(nombres.get(rival)||rival));
+      }
+    }
+    const orden=[...acumulado].filter(([,e])=>e.jj).sort(([id,a],[otro,b])=>
+      b.pts-a.pts||b.dg-a.dg||b.jp-a.jp||(ordenHoja.get(id)??Infinity)-(ordenHoja.get(otro)??Infinity));
+    orden.forEach(([id],i)=>{
+      historial.get(id).push({dia,pos:i+1,marcadores:marcadores.get(id)||[]});
+    });
+  }
+  return historial;
+}
+const nivel=r=>Math.max(0,equipos.length-r)*desnivel;
+function construirPista(){
+  for(const pieza of [...pista.children]){
+    pista.remove(pieza);
+    if(pieza.isSprite){pieza.material.map.dispose();pieza.material.dispose()}
+    else pieza.geometry.dispose();
+  }
+  pasos=[];
+  for(let i=0;i<paradas.length;i++){
+    const y=nivel(paradas[i].pos),sig=paradas[i+1],destino=sig?nivel(sig.pos):y;
+    const n=sig?Math.max(1,Math.abs(sig.pos-paradas[i].pos)+1):1;
+    for(let j=0;j<n;j++){
+      const a=i+j/n,b=sig?i+(j+1)/n:i+.24;
+      const alto=n===1?y:y+(destino-y)*j/(n-1);
+      pasos.push({b,y:alto});
+      const caja=new THREE.Mesh(new THREE.BoxGeometry((b-a)*escala,alto+.35,3.1),colores[(i+j)%2]);
+      caja.position.set((a+b)*escala/2,(alto-.35)/2,0);pista.add(caja);
+    }
+    const rotulo=placa(paradas[i].pos+'º');
+    rotulo.scale.set(1.65,.50,1);
+    rotulo.position.set(i*escala,y+.42,1.45);pista.add(rotulo);
+  }
+}
+function encuadre(px,py){
+  const movil=$('escena').clientWidth<640, vista=movil?14:26;
+  const aspecto=$('escena').clientWidth/Math.max(1,$('escena').clientHeight);
+  const ancho=Math.max(vista,vista*aspecto*.72);
+  const alto=ancho/aspecto;
+  Object.assign(camera,{left:-ancho/2,right:ancho/2,top:alto/2,bottom:-alto/2});
+  camera.updateProjectionMatrix();
+  const x=px+(movil?.6:2.4),y=py+1.45;
+  camera.position.set(x+(movil?3:5),y+6,16);
+  camera.lookAt(x,y,0);
+}
+function dibujar(camina=false){
+  if(!renderer||!jugador||!paradas.length)return;
+  const tramo=pasos.find(p=>cursor<p.b)||pasos.at(-1);
+  const fase=cursor*21, paso=camina?Math.sin(fase)*.48:0;
+  jugador.g.position.set(cursor*escala,tramo.y+(camina?Math.abs(paso)*.12:0),0);
+  jugador.g.rotation.y=1.05;
+  jugador.piernaI.rotation.x=paso;jugador.piernaD.rotation.x=-paso;
+  jugador.brazoI.rotation.x=-paso*.8;jugador.brazoD.rotation.x=paso*.8;
+  jugador.rodillas.forEach((rodilla,i)=>rodilla.rotation.x=Math.max(0,i?paso:-paso)*.85);
+  encuadre(jugador.g.position.x,jugador.g.position.y);
+  renderer.render(scene,camera);
+}
+function actualizarFicha(i){
+  ficha=i;
+  const p=paradas[i], cambio=i?paradas[i-1].pos-p.pos:0;
+  $('posicion').textContent=p.pos+'.º';
+  $('fecha').textContent=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric'}).format(p.dia);
+  $('rivales').textContent=p.marcadores.join(' · ')||'Sin partido del equipo en esta fecha';
+  $('cambio').textContent=!i?'Primera fecha':cambio?(cambio>0?'↑ ':'↓ ')+Math.abs(cambio):'Misma posición';
+  $('cambio').className=cambio>0?'sube':cambio<0?'baja':'';
+  $('barra').value=i;
+  $('barra').setAttribute('aria-valuetext',$('fecha').textContent+', posición '+p.pos);
+}
+function pausar(){
+  activo=false;anterior=0;cancelAnimationFrame(raf);$('play').textContent='▶ Reproducir';
+}
+function ir(i){pausar();cursor=i;actualizarFicha(i);dibujar()}
+function reproducir(t){
+  if(!activo)return;
+  if(anterior)cursor=Math.min(paradas.length-1,cursor+Math.min(60,t-anterior)/1650);
+  anterior=t;
+  const i=Math.floor(cursor);
+  if(i!==ficha)actualizarFicha(i);
+  if(cursor>=paradas.length-1){pausar();dibujar();return}
+  dibujar(true);raf=requestAnimationFrame(reproducir);
+}
+async function elegir(){
+  pausar();
+  const turno=++solicitud, equipo=equipos.find(e=>e.id===$('equipo').value);
+  $('play').disabled=$('inicio').disabled=$('barra').disabled=true;
+  $('estado').textContent='Cargando jugador…';
+  const nuevo=await crearJugador(equipo,equipos.indexOf(equipo));
+  if(turno!==solicitud){scene.remove(nuevo.g);return}
+  if(jugador)scene.remove(jugador.g);
+  jugador=nuevo;
+  paradas=fechasPorEquipo.get(equipo.id)||[];
+  $('barra').max=Math.max(0,paradas.length-1);
+  $('estado').textContent=paradas.length?'':'Este equipo todavía no tiene resultados jugados.';
+  if(!paradas.length)return;
+  construirPista();ir(0);
+  $('play').disabled=$('barra').disabled=paradas.length<2;
+  $('inicio').disabled=false;
+}
+$('play').addEventListener('click',()=>{
+  if(activo){pausar();dibujar();return}
+  if(reduce.matches){ir(ficha===paradas.length-1?0:ficha+1);return}
+  if(cursor>=paradas.length-1)ir(0);
+  activo=true;$('play').textContent='⏸ Pausar';raf=requestAnimationFrame(reproducir);
+});
+$('inicio').addEventListener('click',()=>ir(0));
+$('barra').addEventListener('input',()=>ir(Number($('barra').value)));
+$('equipo').addEventListener('change',()=>elegir().catch(mostrarError));
+function mostrarError(error){$('estado').textContent=error.message;console.error(error)}
+async function iniciar(){
+  try{renderer=new THREE.WebGLRenderer({antialias:true})}
+  catch{throw Error('Este navegador no pudo abrir la vista 3D.')}
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  $('escena').append(renderer.domElement);
+  const ajustar=()=>{
+    const el=$('escena');renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    renderer.setSize(el.clientWidth,el.clientHeight,false);dibujar(activo);
+  };
+  new ResizeObserver(ajustar).observe($('escena'));ajustar();
+  const leer=async gid=>{
+    const response=await fetch(SHEET+gid);
+    if(!response.ok)throw Error('No se pudieron cargar las hojas publicadas de la liga.');
+    return csv(await response.text());
+  };
+  const [catalogo,partidos,estadisticas]=await Promise.all([leer(GID_EQ),leer(GID_PA),leer(GID_ES)]);
+  equipos=catalogo.filter(e=>e.ID_Equipo&&e.Status.toLowerCase()==='activo').map(e=>({...e,id:e.ID_Equipo}));
+  fechasPorEquipo=armarHistorial(catalogo,partidos,estadisticas);
+  for(const e of equipos.filter(e=>fechasPorEquipo.get(e.id)?.length)){
+    $('equipo').add(new Option(e.Nombre,e.id));
+    if(e.Nombre==='Unión 8')$('equipo').value=e.id;
+  }
+  if(!$('equipo').options.length)throw Error('No se encontraron equipos con resultados jugados.');
+  $('equipo').disabled=false;
+  await elegir();
+}
+iniciar().catch(mostrarError);
+}
+</script></body></html>
