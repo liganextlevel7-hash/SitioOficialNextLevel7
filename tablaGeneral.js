@@ -43,6 +43,9 @@ async function cargarCatalogoEquipos(){
     .tbl-gn td.td-zone { padding: 0 4px !important; vertical-align: middle; width: 14px; }
     .tbl-gn td.td-team { text-align: left; }
     .zone-label { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.3); white-space: nowrap; }
+    .movimiento-tabla { margin-inline-start: 4px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .movimiento-tabla.sube { color: #b7f080; }
+    .movimiento-tabla.baja { color: #ff9c9c; }
     .rank-circle { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
     .rank-1 { background: #ffd700; color: #3d2200; }
     .rank-2 { background: #c0c0c0; color: #1a1a1a; }
@@ -183,6 +186,7 @@ async function cargarTablaCompleta() {
     const nombre = c[1]?.trim();
     if (!nombre || nombre === "Descansa" || bajas.has(nombre)) continue;
     equipos.push({
+      id: c[0]?.trim(),
       ranking: c[10]?.trim() || "-",
       equipo:  nombre,
       jj:  c[2]?.trim() || 0,
@@ -196,6 +200,7 @@ async function cargarTablaCompleta() {
     });
   }
 
+  const ordenHoja = new Map(equipos.map((e, i) => [e.id, i]));
   equipos.sort((a, b) => (Number(a.ranking) || 999) - (Number(b.ranking) || 999));
   equipos.forEach((e, i) => { e.ranking = i + 1; }); // posición real, sin depender del número que mande la hoja
 
@@ -271,6 +276,7 @@ async function cargarTablaCompleta() {
       <tbody>${rows}</tbody>
     </table>
   </div>`;
+  mostrarCambiosTabla(equipos, ordenHoja).catch(error => console.warn(error));
 }
 
 // ==================== PNG IMPRIMIBLE (horizontal, tamaño A4) ====================
@@ -488,6 +494,108 @@ async function descargarTablaPNG(){
   }finally{
     if(btn){ btn.disabled = false; btn.textContent = "Descargar PNG para imprimir"; }
   }
+}
+
+const URL_PARTIDOS_TABLA = URL_ESTADISTICAS.replace('gid=979195152', 'gid=1362473459');
+
+function leerCSVPartidosTabla(texto) {
+  const filas = [[]];
+  let campo = '';
+  let comillas = false;
+  texto = texto.replace(/^\uFEFF/, '');
+  for (let i = 0; i < texto.length; i++) {
+    const letra = texto[i];
+    if (letra === '"') {
+      if (comillas && texto[i + 1] === '"') { campo += '"'; i++; }
+      else comillas = !comillas;
+    } else if (!comillas && (letra === ',' || letra === '\n')) {
+      filas.at(-1).push(campo.trim());
+      campo = '';
+      if (letra === '\n') filas.push([]);
+    } else {
+      campo += letra;
+    }
+  }
+  filas.at(-1).push(campo.trim());
+  return filas;
+}
+
+function cambiosDePosicionTabla(csv, equipos, ordenHoja) {
+  const [cabecera, ...filas] = leerCSVPartidosTabla(csv);
+  const columnas = ['Fecha','Estado','Equipo_Local','Equipo_Visita','Goles_Local','Goles_Visita','Ganado_Por','Penales'];
+  const indices = columnas.map(nombre => cabecera.indexOf(nombre));
+  if (indices.some(i => i < 0)) return null;
+
+  const jugados = [];
+  for (const fila of filas) {
+    const [fecha, estado, local, visita, golesL, golesV, modo, penales] = indices.map(i => fila[i] || '');
+    if (estado !== 'Jugado') continue;
+    const partes = fecha.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const iso = fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if ((!partes && !iso) || !local || !visita || !/^\d+$/.test(golesL) || !/^\d+$/.test(golesV)) return null;
+    const dia = partes ? +partes[3] * 10000 + +partes[2] * 100 + +partes[1] : +iso[0].replaceAll('-', '');
+    jugados.push({dia, local, visita, golesL:+golesL, golesV:+golesV, modo, penales});
+  }
+  if (!jugados.length) return null;
+  const ultimo = Math.max(...jugados.map(p => p.dia));
+  const sumar = (tabla, id, gf, gc, pts, penalPerdido) => {
+    const e = tabla.get(id) || {jj:0, dg:0, pts:0, jpMarcador:0, jpPenales:0};
+    e.jj++;
+    e.dg += gf - gc;
+    e.pts += pts;
+    e.jpMarcador += Number(gf < gc);
+    e.jpPenales += Number(gf < gc || penalPerdido);
+    tabla.set(id, e);
+  };
+  const totales = new Map();
+  const anteriores = new Map();
+  for (const p of jugados) {
+    const normal = p.modo === 'Normal' || p.modo === 'Default';
+    const puntaje = (id, gf, gc) => normal && gf > gc ? 3 :
+      p.modo === 'Penales' && p.penales ? (p.penales === id ? 2 : 1) : 0;
+    for (const [id,gf,gc] of [[p.local,p.golesL,p.golesV],[p.visita,p.golesV,p.golesL]]) {
+      const pts = puntaje(id,gf,gc);
+      const penalPerdido = p.modo === 'Penales' && Boolean(p.penales) && p.penales !== id;
+      sumar(totales,id,gf,gc,pts,penalPerdido);
+      if (p.dia < ultimo) sumar(anteriores,id,gf,gc,pts,penalPerdido);
+    }
+  }
+  const cero = {jj:0,dg:0,pts:0,jpMarcador:0,jpPenales:0};
+  const total = e => totales.get(e.id) || cero;
+  if (!equipos.every(e => ['jj','dg','pts'].every(k => +e[k] === total(e)[k]))) return null;
+  const criterios = ['jpMarcador','jpPenales'].filter(k => equipos.every(e => +e.jp === total(e)[k]));
+  if (!criterios.length) return null;
+
+  const calcular = criterio => new Map(equipos
+    .filter(e => anteriores.has(e.id))
+    .map(e => ({id:e.id, ...anteriores.get(e.id)}))
+    .sort((a,b) => b.pts-a.pts || b.dg-a.dg || b[criterio]-a[criterio] || ordenHoja.get(a.id)-ordenHoja.get(b.id))
+    .map((e,i) => [e.id,i+1]));
+  const [posiciones, alternativa] = criterios.map(calcular);
+  return equipos.map(e => {
+    const anterior = posiciones.get(e.id);
+    return anterior && (!alternativa || alternativa.get(e.id) === anterior) ? anterior - e.ranking : 0;
+  });
+}
+
+async function mostrarCambiosTabla(equipos, ordenHoja) {
+  const respuesta = await fetch(URL_PARTIDOS_TABLA);
+  if (!respuesta.ok) throw new Error('No se pudo leer la hoja de partidos.');
+  const cambios = cambiosDePosicionTabla(await respuesta.text(), equipos, ordenHoja);
+  if (!cambios) {
+    console.warn('Las estadísticas publicadas y el historial de partidos no coinciden. Se omiten las flechas.');
+    return;
+  }
+  const posiciones = document.querySelectorAll('#tabla-general-completa .tbl-gn tbody .rank-circle');
+  cambios.forEach((cambio,i) => {
+    if (!cambio || !posiciones[i]) return;
+    const marca = document.createElement('span');
+    marca.className = cambio > 0 ? 'movimiento-tabla sube' : 'movimiento-tabla baja';
+    marca.textContent = (cambio > 0 ? '↑ ' : '↓ ') + Math.abs(cambio);
+    marca.title = (cambio > 0 ? 'Subió ' : 'Bajó ') + Math.abs(cambio) + ' en la última fecha con resultados';
+    marca.setAttribute('aria-label', marca.title);
+    posiciones[i].after(marca);
+  });
 }
 
 cargarTablaCompleta();
