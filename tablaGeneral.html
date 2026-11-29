@@ -169,6 +169,93 @@ Cargando tabla...
   });
 })();
 </script>
+<script>
+(() => {
+  const container = document.querySelector('#tabla-general-completa');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new Map();
+  const timing = { duration: 850, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+
+  function readRows() {
+    const groups = new Map();
+    for (const row of container.querySelectorAll('table.tbl-gn tbody tr')) {
+      const name = row.querySelector('.team-name')?.textContent.trim();
+      if (!name) continue;
+      const body = row.parentElement;
+      if (!groups.has(body)) groups.set(body, []);
+      groups.get(body).push({
+        name, row, top: row.getBoundingClientRect().top - body.getBoundingClientRect().top
+      });
+    }
+    return [...groups.values()];
+  }
+
+  function cancelAnimations() {
+    for (const animation of running.values()) animation.cancel();
+    running.clear();
+  }
+
+  function move(row, offsets, options = timing) {
+    const animation = row.animate(offsets.map(y => ({ transform: 'translateY(' + y + 'px)' })), options);
+    running.set(row, animation);
+    animation.onfinish = () => { if (running.get(row) === animation) running.delete(row); };
+  }
+
+  let previous = readRows();
+  new MutationObserver(() => {
+    cancelAnimations();
+    const current = readRows();
+    if (!reducedMotion.matches) {
+      for (const group of current) {
+        const names = new Set(group.map(item => item.name));
+        const earlier = previous.find(items => items.length === group.length &&
+          names.size === group.length && items.every(item => names.has(item.name)));
+        if (!earlier) continue;
+        const oldPositions = new Map(earlier.map((item, index) => [item.name, {index, top:item.top}]));
+        group.forEach(({name, row, top}, index) => {
+          const old = oldPositions.get(name);
+          if (old.index !== index && old.top !== top) move(row, [old.top - top, 0]);
+        });
+      }
+    }
+    previous = current;
+  }).observe(container, {childList:true, subtree:true, characterData:true});
+
+  if (new URLSearchParams(location.search).get('demo') !== '1') return;
+
+  const controls = document.createElement('div');
+  controls.style.margin = '14px 0';
+  const test = document.createElement('button');
+  test.type = 'button';
+  test.className = 'btn-png-tabla';
+  test.textContent = 'Probar movimiento de filas';
+  const feedback = document.createElement('p');
+  feedback.setAttribute('role', 'status');
+  controls.append(test, feedback);
+  container.before(controls);
+
+  test.addEventListener('click', () => {
+    cancelAnimations();
+    const group = readRows().find(items => items.length >= 3);
+    if (!group) {
+      feedback.textContent = 'Espera a que se carguen al menos tres equipos y vuelve a probar.';
+      return;
+    }
+    if (reducedMotion.matches) {
+      feedback.textContent = 'El navegador tiene activada la preferencia de reducir movimiento.';
+      return;
+    }
+    const [first, second, third] = group;
+    for (const [from, to] of [[first, second], [second, third], [third, first]]) {
+      const offset = to.top - from.top;
+      move(from.row, [0, offset, offset, 0], {
+        duration: 2400, easing: 'ease-in-out'
+      });
+    }
+    feedback.textContent = 'Prueba visual. La tercera fila sube y luego las tres vuelven a su lugar.';
+  });
+})();
+</script>
 </body>
 </html>
 
