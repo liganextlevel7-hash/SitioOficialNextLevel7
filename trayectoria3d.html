@@ -25,16 +25,35 @@ canvas{display:block;width:100%;height:100%}
 #fecha,#rivales{margin:0}.controles{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.controles label{flex:1;min-width:150px}
 input{width:100%;accent-color:#b8ef85}#estado{color:#c7d6c4}#cambio{font-weight:750}.sube{color:#b8ef85}.baja{color:#ffad9d}
 @media(max-width:600px){header label,select{width:100%}.stage{position:relative;height:clamp(410px,68svh,580px)}.controles label{flex-basis:100%}}
+ .duelo{margin:16px 0 0;border:1px solid #304b33;border-radius:12px;overflow:hidden;background:#14271d}
+.duelo h2{font-size:16px;margin:0;padding:12px 14px}
+#duelo3d{height:clamp(165px,46vw,235px)}
+.nombres-duelo{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;text-align:center;font-weight:750}
+[hidden]{display:none!important}
+#partidos-equipo h2{font-size:18px;margin:20px 0 9px}
+.lista-partidos{display:grid;gap:8px}
+.partido{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px 12px;width:100%;background:#192c21;color:#f1f8ee;text-align:center;border-color:#426449}
+.partido[aria-pressed="true"]{border-color:#b8ef85;background:#23472d}
+.partido small{grid-column:1/-1;font-size:12px;color:#c3d5c5}
+.partido-equipo{display:grid;justify-items:center;gap:4px;font-size:12px;overflow-wrap:anywhere}
+.partido-equipo img{width:38px;height:38px;object-fit:contain}
+.partido-marcador{font-size:22px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body><main>
 <header><div><a href="tablaGeneral.html">← Tabla General</a><h1>Trayectoria por equipo</h1></div>
-<label>Equipo <select id="equipo" disabled></select></label></header>
+<label>Equipo <select id="equipo" disabled><option value="">Tabla general actual</option></select></label></header>
 <div class="stage" id="escena" aria-label="Cancha con el recorrido del equipo"><div id="puestos" aria-hidden="true"></div></div>
-<div class="info" aria-live="polite"><strong id="posicion"></strong><div><p id="fecha"></p><p id="rivales"></p></div><span id="cambio"></span><strong id="resultado-partido"></strong></div>
-<p class="leyenda"><span class="sube">● Subió</span><span class="baja">● Bajó</span><span>● Se mantuvo</span></p>
-<div class="controles"><button id="play" disabled>▶ Reproducir</button><button id="inicio" disabled>Reiniciar</button>
+<div class="info" id="ficha" aria-live="polite" hidden><strong id="posicion"></strong><div><p id="fecha"></p><p id="rivales"></p></div><span id="cambio"></span><strong id="resultado-partido"></strong></div>
+<section class="duelo" id="duelo" hidden aria-label="Duelo de la fecha">
+<h2>Duelo de la fecha <span id="marcador-duelo"></span></h2>
+<div id="duelo3d" aria-hidden="true"></div>
+<div class="nombres-duelo"><span id="duelo-local"></span><span id="duelo-rival"></span></div>
+</section>
+<p class="leyenda" id="leyenda" hidden><span class="sube">● Subió</span><span class="baja">● Bajó</span><span>● Se mantuvo</span></p>
+<div class="controles" id="controles" hidden><button id="play" disabled>▶ Reproducir</button><button id="inicio" disabled>Reiniciar</button>
 <label>Fecha del recorrido<input type="range" id="barra" min="0" max="0" value="0" disabled></label></div>
+<section id="partidos-equipo" hidden><h2>Partidos del equipo</h2><div class="lista-partidos" id="lista-partidos"></div></section>
 <p id="estado" role="status">Cargando equipos y resultados de la liga…</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -191,8 +210,20 @@ sol.position.set(-4,9,7);scene.add(sol);
 const pista=new THREE.Group();scene.add(pista);
 const distanciaRango=1.48, semiancho=5, margen=2;
 let lineaPuesto=null, etiquetas=[];
+const figuras=new Map(), puestosPorFecha=new Map();
+let rendererDuelo, pareja=[], gestoDemo=0, partidoActual=null;
+let ordenActual=new Map(), tarjetas=[];
+const escenaDuelo=new THREE.Scene();
+escenaDuelo.background=new THREE.Color(0x183b28);
+const camaraDuelo=new THREE.OrthographicCamera(-4,4,2.15,-2.15,.1,30);
+camaraDuelo.position.set(0,2.45,7);camaraDuelo.lookAt(0,1.2,0);
+escenaDuelo.add(new THREE.HemisphereLight(0xe4ffe9,0x24332c,1.15));
+const luzDuelo=new THREE.DirectionalLight(0xffeedb,1);
+luzDuelo.position.set(2,5,6);escenaDuelo.add(luzDuelo);
+const tapete=new THREE.Mesh(new THREE.PlaneGeometry(18,12),new THREE.MeshBasicMaterial({color:0x225739}));
+tapete.rotation.x=-Math.PI/2;escenaDuelo.add(tapete);
 
-let renderer, jugador, equipos=[], fechasPorEquipo=new Map(), paradas=[], cursor=0, activo=false, anterior=0, raf=0, solicitud=0, ficha=-1, pausaFecha=0;
+let renderer, jugador, equipos=[], fechasPorEquipo=new Map(), paradas=[], cursor=0, activo=false, anterior=0, raf=0, ficha=-1, pausaFecha=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
 function resultadoJugador(partido,id,gf,gc){
@@ -227,11 +258,12 @@ function armarHistorial(catalogo,partidos,estadisticas) {
         if((p.Ganado_Por==='Normal'||p.Ganado_Por==='Default')&&gf>gc)e.pts+=3;
         if(p.Ganado_Por==='Penales'&&p.Penales)e.pts+=p.Penales===id?2:1;
         if(!marcadores.has(id))marcadores.set(id,[]);
-        marcadores.get(id).push({texto:gf+'–'+gc+' vs. '+(nombres.get(rival)||rival),resultado:resultadoJugador(p,id,gf,gc)});
+        marcadores.get(id).push({texto:gf+'–'+gc+' vs. '+(nombres.get(rival)||rival),resultado:resultadoJugador(p,id,gf,gc),rival,marcador:gf+'–'+gc});
       }
     }
     const orden=[...acumulado].filter(([,e])=>e.jj).sort(([id,a],[otro,b])=>
       b.pts-a.pts||b.dg-a.dg||b.jp-a.jp||(ordenHoja.get(id)??Infinity)-(ordenHoja.get(otro)??Infinity));
+    puestosPorFecha.set(dia,new Map(orden.map(([id],i)=>[id,i+1])));
     orden.forEach(([id],i)=>{
       historial.get(id).push({dia,pos:i+1,marcadores:marcadores.get(id)||[]});
     });
@@ -248,7 +280,6 @@ function construirPista(){
     pista.remove(pieza);pieza.geometry.dispose();pieza.material.dispose();
   }
   $('puestos').replaceChildren();etiquetas=[];lineaPuesto=null;
-  if(!paradas.length)return;
   const puestos=totalPuestos(), fondo=profundidad(puestos)+margen*2, zMedio=profundidad(puestos)/2;
   function piso(w,h,x,z,color,y){
     const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color}));
@@ -275,6 +306,7 @@ function construirPista(){
     $('puestos').append(etiqueta);etiquetas.push(etiqueta);
   }
   lineaPuesto=piso(semiancho*2,.13,0,0,0xf2fff3,.024);
+  lineaPuesto.visible=Boolean(jugador);
 }
 function encuadre(){
   const escena=$('escena');
@@ -293,6 +325,70 @@ function encuadre(){
     e.style.top=((1-punto.y)*50)+'%';
   });
 }
+function posar(figura,resultado,tiempo=0){
+  const triunfo=resultado==='triunfo',derrota=resultado==='derrota';
+  const energia=triunfo&&tiempo&&!reduce.matches?Math.max(0,Math.sin(tiempo*15)):0;
+  figura.brazoI.rotation.z=triunfo?-2.45+energia*.15:derrota?-.03:figura.bz[0];
+  figura.brazoD.rotation.z=triunfo?2.45-energia*.15:derrota?.03:figura.bz[1];
+  figura.codos.forEach(codo=>{codo.rotation.x=triunfo?-.5:-.18});
+  figura.cabeza.rotation.x=derrota?.38:0;
+  figura.up.rotation.x=derrota?.16:0;
+  figura.g.position.y+=energia*.28;
+}
+function clonarFigura(original){
+  const g=original.g.clone(true), fuentes=[], copias=[];
+  original.g.traverse(o=>fuentes.push(o));g.traverse(o=>copias.push(o));
+  const copia=o=>copias[fuentes.indexOf(o)];
+  const figura={g,bz:original.bz,codos:original.codos.map(copia)};
+  for(const k of ['brazoI','brazoD','cabeza','up','piernaI','piernaD','nom','sp'])figura[k]=copia(original[k]);
+  figura.nom.visible=figura.sp.visible=false;
+  g.scale.setScalar(1);
+  for(const parte of [figura.piernaI,figura.piernaD,figura.brazoI,figura.brazoD])parte.rotation.x=0;
+  return figura;
+}
+function ajustarDuelo(){
+  const el=$('duelo3d');
+  if(!rendererDuelo||!el.clientWidth||!el.clientHeight)return;
+  const ancho=4.3*el.clientWidth/el.clientHeight;
+  const escala=Math.max(1,5.1/ancho);
+  Object.assign(camaraDuelo,{left:-ancho*escala/2,right:ancho*escala/2,top:2.15*escala,bottom:-2.15*escala});
+  camaraDuelo.updateProjectionMatrix();
+  rendererDuelo.setSize(el.clientWidth,el.clientHeight,false);
+}
+function mostrarDuelo(partido){
+  cancelAnimationFrame(gestoDemo);
+  pareja.forEach(({figura})=>escenaDuelo.remove(figura.g));pareja=[];
+  const oponente=partido&&figuras.get(partido.rival);
+  $('duelo').hidden=!oponente;
+  if(!oponente)return;
+  const resultado=partido.resultado;
+  const inverso=resultado==='triunfo'?'derrota':resultado==='derrota'?'triunfo':'empate';
+  $('marcador-duelo').textContent='· '+partido.marcador;
+  $('duelo-local').textContent=jugador.t.Nombre;
+  $('duelo-rival').textContent=oponente.t.Nombre;
+  pareja=[{figura:clonarFigura(jugador),resultado},{figura:clonarFigura(oponente),resultado:inverso}];
+  pareja.forEach(({figura},i)=>{
+    figura.g.position.set(i?1.14:-1.14,0,0);figura.g.rotation.y=i?-.48:.48;
+    escenaDuelo.add(figura.g);
+  });
+  ajustarDuelo();
+}
+function pintarDuelo(tiempo){
+  if(!rendererDuelo||!pareja.length)return;
+  pareja.forEach(({figura,resultado})=>{figura.g.position.y=0;posar(figura,resultado,tiempo)});
+  rendererDuelo.render(escenaDuelo,camaraDuelo);
+}
+function repetirGesto(){
+  if(!pareja.length||reduce.matches)return;
+  let inicio;
+  const paso=t=>{
+    if(inicio===undefined)inicio=t;
+    const elapsed=(t-inicio)/1000;
+    pintarDuelo(elapsed<1.1?elapsed:0);
+    if(elapsed<1.1)gestoDemo=requestAnimationFrame(paso);
+  };
+  gestoDemo=requestAnimationFrame(paso);
+}
 function dibujar(camina=false, gesto=0){
   if(!renderer||!jugador||!paradas.length)return;
   const i=Math.floor(cursor),a=paradas[i],b=paradas[i+1]||a;
@@ -305,18 +401,75 @@ function dibujar(camina=false, gesto=0){
   jugador.piernaI.rotation.x=paso;jugador.piernaD.rotation.x=-paso;
   jugador.brazoI.rotation.x=-paso*.8;jugador.brazoD.rotation.x=paso*.8;
   jugador.rodillas.forEach((rodilla,i)=>rodilla.rotation.x=Math.max(0,i?paso:-paso)*.7);
-  const resultado=Number.isInteger(cursor)?a.marcadores.at(-1)?.resultado:null;
-  const triunfo=resultado==='triunfo', derrota=resultado==='derrota';
-  const energia=triunfo&&gesto&&!reduce.matches?Math.sin(gesto*17):0;
-  jugador.brazoI.rotation.z=triunfo?-2.45+energia*.15:derrota?-.03:jugador.bz[0];
-  jugador.brazoD.rotation.z=triunfo?2.45-energia*.15:derrota?.03:jugador.bz[1];
-  jugador.codos.forEach(codo=>{codo.rotation.x=triunfo?-.5:-.18});
-  jugador.cabeza.rotation.x=derrota?.38:0;
-  jugador.up.rotation.x=derrota?.16:0;
-  if(triunfo)jugador.g.position.y+=Math.max(0,energia)*.17;
+  const enFecha=Number.isInteger(cursor);
+  const partido=partidoActual;
+  const anterior=puestosPorFecha.get(a.dia);
+  const siguiente=puestosPorFecha.get(b.dia);
+  let banca=0;
+  for(const [id,figura] of figuras){
+    if(figura===jugador)continue;
+    const rank=anterior?.get(id),destino=siguiente?.get(id)??rank;
+    const sector=banca;
+    figura.g.visible=equipos.some(e=>e.id===id)||id===partido?.rival;
+    if(!figura.g.visible)continue;
+    if(!rank)banca++;
+    const rival=id===partido?.rival;
+    figura.g.scale.setScalar(rival?.68:.5);
+    figura.g.rotation.y=.22;
+    figura.g.position.set(rank?(rival?2.25:-2.2):(sector%2?4.15:3.35),0,
+      rank?THREE.MathUtils.lerp(profundidad(rank),profundidad(destino),cursor-i):Math.floor(sector/2)*2.1);
+    figura.nom.visible=false;figura.sp.visible=rival;
+  }
+  posar(jugador,enFecha?partido?.resultado:null,gesto);
+  pintarDuelo(gesto);
   renderer.render(scene,camera);
 }
-function actualizarFicha(i){
+function pintarTablaActual(){
+  if(!renderer)return;
+  for(const [id,figura] of figuras){
+    const posicion=ordenActual.get(id);
+    figura.g.visible=Boolean(posicion);
+    if(!posicion)continue;
+    figura.g.scale.setScalar(.62);
+    figura.g.position.set(-.8,0,profundidad(posicion));
+    figura.g.rotation.y=.24;
+    figura.nom.visible=true;figura.sp.visible=false;
+    figura.nom.position.set(3.5,.4,.1);figura.nom.scale.set(4.7,.75,1);
+    for(const parte of [figura.piernaI,figura.piernaD,figura.brazoI,figura.brazoD])parte.rotation.x=0;
+    figura.rodillas.forEach(rodilla=>{rodilla.rotation.x=0});
+    posar(figura,null);
+  }
+  renderer.render(scene,camera);
+}
+function crearTarjetas(equipo){
+  tarjetas=[];
+  $('lista-partidos').replaceChildren();
+  for(const [fechaIndex,p] of paradas.entries()){
+    p.marcadores.forEach(partido=>{
+      const rival=figuras.get(partido.rival)?.t;
+      const boton=document.createElement('button');
+      boton.type='button';boton.className='partido';
+      boton.setAttribute('aria-pressed','false');
+      const fecha=document.createElement('small');
+      fecha.textContent=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short'}).format(p.dia);
+      function escudo(datos,nombre){
+        const grupo=document.createElement('span');grupo.className='partido-equipo';
+        if(datos?.URL){
+          const imagen=document.createElement('img');imagen.src=datos.URL;imagen.alt='';imagen.loading='lazy';
+          imagen.addEventListener('error',()=>imagen.remove(),{once:true});grupo.append(imagen);
+        }
+        grupo.append(nombre);return grupo;
+      }
+      const marcador=document.createElement('strong');marcador.className='partido-marcador';marcador.textContent=partido.marcador;
+      boton.append(fecha,escudo(equipo,equipo.Nombre),marcador,escudo(rival,rival?.Nombre||partido.rival));
+      boton.addEventListener('click',()=>ir(fechaIndex,partido));
+      $('lista-partidos').append(boton);tarjetas.push({boton,partido});
+    });
+  }
+  $('partidos-equipo').hidden=!tarjetas.length;
+}
+function actualizarFicha(i,partido=paradas[i].marcadores.at(-1)){
+  partidoActual=partido;
   ficha=i;
   const p=paradas[i], cambio=i?paradas[i-1].pos-p.pos:0;
   $('posicion').textContent=p.pos+'.º';
@@ -326,8 +479,10 @@ function actualizarFicha(i){
   }
   etiquetas.forEach((e,k)=>e.classList.toggle('actual',k+1===p.pos));
   $('fecha').textContent=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric'}).format(p.dia);
+  mostrarDuelo(partido);
+  tarjetas.forEach(t=>t.boton.setAttribute('aria-pressed',String(t.partido===partido)));
   $('rivales').textContent=p.marcadores.map(m=>m.texto).join(' · ')||'Sin partido del equipo en esta fecha';
-  const resultado=p.marcadores.at(-1)?.resultado;
+  const resultado=partido?.resultado;
   $('resultado-partido').textContent=({triunfo:'Triunfo',derrota:'Derrota',empate:'Empate'})[resultado]||'';
   $('resultado-partido').className=resultado==='triunfo'?'sube':resultado==='derrota'?'baja':'';
   $('cambio').textContent=!i?'Primera fecha':cambio?(cambio>0?'↑ ':'↓ ')+Math.abs(cambio):'Misma posición';
@@ -336,9 +491,9 @@ function actualizarFicha(i){
   $('barra').setAttribute('aria-valuetext',$('fecha').textContent+', posición '+p.pos);
 }
 function pausar(){
-  activo=false;anterior=0;cancelAnimationFrame(raf);$('play').textContent='▶ Reproducir';
+  activo=false;anterior=0;cancelAnimationFrame(raf);cancelAnimationFrame(gestoDemo);$('play').textContent='▶ Reproducir';
 }
-function ir(i){pausar();pausaFecha=0;cursor=i;actualizarFicha(i);dibujar()}
+function ir(i,partido){pausar();pausaFecha=0;cursor=i;actualizarFicha(i,partido);dibujar();repetirGesto()}
 function reproducir(t){
   if(!activo)return;
   const dt=anterior?Math.min(60,t-anterior):0;
@@ -363,7 +518,7 @@ function reproducir(t){
 }
 async function elegir(){
   pausar();
-  const turno=++solicitud, equipo=equipos.find(e=>e.id===$('equipo').value);
+  const equipo=equipos.find(e=>e.id===$('equipo').value);
   cursor=0;
   ficha=-1;
   $('barra').value=0;
@@ -371,32 +526,40 @@ async function elegir(){
   $('barra').removeAttribute('aria-valuetext');
   $('posicion').textContent=$('fecha').textContent=$('rivales').textContent=$('cambio').textContent=$('resultado-partido').textContent='';
   $('play').disabled=$('inicio').disabled=$('barra').disabled=true;
-  $('estado').textContent='Cargando jugador…';
+  $('estado').textContent='';
+  $('ficha').hidden=$('controles').hidden=$('leyenda').hidden=!equipo;
+  if(!equipo){
+    jugador=null;paradas=[];partidoActual=null;
+    mostrarDuelo(null);$('partidos-equipo').hidden=true;
+    construirPista();encuadre();pintarTablaActual();
+    $('estado').textContent='Selecciona un equipo para ver su trayectoria y sus partidos.';
+    return;
+  }
 
-  if(jugador)scene.remove(jugador.g);
-  jugador=null;
-  paradas=[];
-  construirPista();
-  renderer.render(scene,camera);
-
-  const nuevo=await crearJugador(equipo,equipos.indexOf(equipo));
-  if(turno!==solicitud){scene.remove(nuevo.g);return}
-  jugador=nuevo;
+  if(jugador)jugador.g.scale.setScalar(.5);
+  jugador=figuras.get(equipo.id);
+  jugador.g.visible=true;
+  jugador.g.scale.setScalar(1);
   jugador.nom.visible=false;
   jugador.sp.visible=false;
   paradas=fechasPorEquipo.get(equipo.id)||[];
   $('barra').max=Math.max(0,paradas.length-1);
   $('estado').textContent=paradas.length?'':'Este equipo todavía no tiene resultados jugados.';
   if(!paradas.length)return;
+  crearTarjetas(equipo);
   construirPista();encuadre();ir(0);
   $('play').disabled=$('barra').disabled=paradas.length<2;
   $('inicio').disabled=false;
+  if(paradas.length>1&&!reduce.matches){
+    pausaFecha=1100;
+    $('play').click();
+  }
 }
 $('play').addEventListener('click',()=>{
   if(activo){pausar();dibujar();return}
   if(reduce.matches){ir(ficha===paradas.length-1?0:ficha+1);return}
   if(cursor>=paradas.length-1&&!pausaFecha)ir(0);
-  activo=true;$('play').textContent='⏸ Pausar';raf=requestAnimationFrame(reproducir);
+  cancelAnimationFrame(gestoDemo);activo=true;$('play').textContent='⏸ Pausar';raf=requestAnimationFrame(reproducir);
 });
 $('inicio').addEventListener('click',()=>ir(0));
 $('barra').addEventListener('input',()=>ir(Number($('barra').value)));
@@ -407,9 +570,17 @@ async function iniciar(){
   catch{throw Error('Este navegador no pudo abrir la vista 3D.')}
   renderer.outputEncoding=THREE.sRGBEncoding;
   $('escena').append(renderer.domElement);
+  try{
+    rendererDuelo=new THREE.WebGLRenderer({antialias:true});
+    rendererDuelo.outputEncoding=THREE.sRGBEncoding;
+    rendererDuelo.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    $('duelo3d').append(rendererDuelo.domElement);
+    new ResizeObserver(()=>{ajustarDuelo();pintarDuelo(0)}).observe($('duelo3d'));
+  }catch(error){console.warn('Vista del duelo sin WebGL adicional',error)}
+
   const ajustar=()=>{
     const el=$('escena');renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-    renderer.setSize(el.clientWidth,el.clientHeight,false);encuadre();dibujar(activo);
+    renderer.setSize(el.clientWidth,el.clientHeight,false);encuadre();if(jugador)dibujar(activo);else pintarTablaActual();
   };
   new ResizeObserver(ajustar).observe($('escena'));ajustar();
   const leer=async gid=>{
@@ -419,12 +590,33 @@ async function iniciar(){
   };
   const [catalogo,partidos,estadisticas]=await Promise.all([leer(GID_EQ),leer(GID_PA),leer(GID_ES)]);
   equipos=catalogo.filter(e=>e.ID_Equipo&&e.Status.toLowerCase()==='activo').map(e=>({...e,id:e.ID_Equipo}));
+  const idsActivos=new Set(equipos.map(e=>e.id));
+  ordenActual=new Map(estadisticas.filter(e=>idsActivos.has(e.ID_Equipo))
+    .sort((a,b)=>(Number(a.Ranking)||999)-(Number(b.Ranking)||999))
+    .map((e,i)=>[e.ID_Equipo,i+1]));
+  for(const e of equipos)if(!ordenActual.has(e.id))ordenActual.set(e.id,ordenActual.size+1);
   fechasPorEquipo=armarHistorial(catalogo,partidos,estadisticas);
   for(const e of equipos.filter(e=>fechasPorEquipo.get(e.id)?.length)){
     $('equipo').add(new Option(e.Nombre,e.id));
-    if(e.Nombre==='Unión 8')$('equipo').value=e.id;
+
   }
-  if(!$('equipo').options.length)throw Error('No se encontraron equipos con resultados jugados.');
+  if($('equipo').options.length<2)throw Error('No se encontraron equipos con resultados jugados.');
+  $('estado').textContent='Cargando los jugadores 3D…';
+  const ids=new Set(equipos.map(e=>e.id));
+  for(const paradas of fechasPorEquipo.values()){
+    for(const p of paradas)for(const m of p.marcadores)ids.add(m.rival);
+  }
+  const relleno=catalogo.filter(e=>ids.has(e.ID_Equipo)&&!equipos.some(t=>t.id===e.ID_Equipo))
+    .map(e=>({...e,id:e.ID_Equipo}));
+  const plantel=[...equipos,...relleno];
+  for(let i=0;i<plantel.length;i+=4){
+    await Promise.all(plantel.slice(i,i+4).map(async(e,k)=>{
+      const figura=await crearJugador(e,i+k);
+      figura.g.visible=false;
+      figura.nom.visible=figura.sp.visible=false;
+      figuras.set(e.id,figura);
+    }));
+  }
   $('equipo').disabled=false;
   await elegir();
 }
