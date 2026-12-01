@@ -300,14 +300,28 @@
 .nl-views button{min-height:59px;display:grid;align-content:center;justify-items:center;gap:2px;background:none;color:var(--sp-sub);border:0;font-size:12px;font-weight:700;cursor:pointer}
 .nl-views button span{font-size:19px;line-height:1}
 .nl-views button[aria-current]{color:var(--sp-green);background:var(--sp-soft)}
-#radio-detalle{width:min(calc(100% - 24px),480px);max-height:calc(100dvh - 24px);color:var(--sp-text);background:var(--sp-panel);border:1px solid var(--sp-line);border-radius:20px;padding:clamp(16px,4vw,28px);overflow:auto}
-#radio-detalle::backdrop{background:#000b}
-.nl-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-#radio-cerrar-detalle{padding:9px 13px;border-radius:22px;background:var(--sp-soft);color:var(--sp-text);border:1px solid var(--sp-line);cursor:pointer}
-#radio-detalle-portada{display:block;width:100%;aspect-ratio:1;max-height:45dvh;object-fit:contain;border-radius:12px;background:var(--sp-soft)}
-#radio-detalle-cancion{margin:14px 0 4px;overflow-wrap:anywhere}
-#radio-detalle-pedido{margin:0 0 14px;color:var(--sp-sub)}
-#radio-detalle-controles .sp-player-actions{justify-content:flex-start}
+#radio-detalle{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;color:var(--sp-text);background:linear-gradient(155deg,#2b3d23,var(--sp-bg) 78%);border:0;padding:0;overflow:auto}
+.nl-detail-inner{max-width:570px;min-height:100%;margin:auto;display:grid;align-content:center;gap:clamp(12px,3dvh,26px);padding:calc(18px + env(safe-area-inset-top,0px)) clamp(22px,7vw,48px) calc(22px + env(safe-area-inset-bottom,0px))}
+.nl-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--sp-sub)}
+#radio-cerrar-detalle{min-height:44px;padding:8px 15px;border-radius:12px;background:var(--sp-soft);color:var(--sp-text);border:1px solid var(--sp-line);cursor:pointer}
+#radio-detalle-portada{display:block;justify-self:center;width:min(100%,50dvh);aspect-ratio:1;object-fit:contain;border-radius:20px;background:var(--sp-soft);box-shadow:0 18px 45px #0007}
+#radio-detalle-cancion{font-size:clamp(22px,5.5vw,34px);line-height:1.15;margin:0;overflow-wrap:anywhere}
+#radio-detalle-pedido{margin:6px 0 0;color:var(--sp-sub)}
+#radio-avance{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:12px;background:var(--sp-soft);overflow:hidden}
+#radio-avance::-webkit-progress-bar{background:var(--sp-soft)}
+#radio-avance::-webkit-progress-value{background:var(--sp-green)}
+#radio-avance::-moz-progress-bar{background:var(--sp-green)}
+.nl-times{display:flex;justify-content:space-between;margin-top:7px;color:var(--sp-sub);font-size:12px;font-variant-numeric:tabular-nums}
+.nl-detail-actions{display:flex;justify-content:center;align-items:center;gap:14px}
+.nl-detail-actions [hidden],#radio-tiempo[hidden]{display:none}
+#radio-pausa,#radio-ver-fila{min-height:44px;padding:9px 15px;border:1px solid var(--sp-line);border-radius:12px;background:var(--sp-soft);color:var(--sp-text);cursor:pointer}
+#radio-pausa{min-width:110px;background:var(--sp-green);color:#13220b;font-weight:750}
+#radio-detalle-controles #btn-escuchar{display:none!important}
+.nl-radio[data-view="fila"] #radio-fila{padding:clamp(16px,4vw,32px)}
+.nl-radio #radio-fila .cola-lista,.nl-search .resultados{max-height:none}
+.nl-radio #radio-fila .seccion-titulo{font-size:clamp(23px,4vw,34px)}
+.nl-radio .nl-search .item-fila,.nl-radio #radio-fila .item-fila{min-height:62px}
+.nl-radio .item-fila .titulo{font-size:14px}
 @media(max-width:700px){
   .nl-radio .sp-playerbar .sp-player-info{max-width:none}
   .nl-radio .sp-cover{padding:14px}
@@ -382,11 +396,20 @@
   <button type="button" data-radio-view="fila"><span aria-hidden="true">☰</span>Fila</button>
 </nav>
 <dialog id="radio-detalle" aria-labelledby="radio-detalle-label">
-  <div class="nl-detail-top"><strong id="radio-detalle-label">Sonando en Radio Oficial</strong><button type="button" id="radio-cerrar-detalle">Cerrar</button></div>
-  <img alt="" id="radio-detalle-portada" src="radio.png">
-  <h2 id="radio-detalle-cancion"></h2>
-  <p id="radio-detalle-pedido"></p>
-  <div id="radio-detalle-controles"></div>
+  <div class="nl-detail-inner">
+    <div class="nl-detail-top"><strong id="radio-detalle-label">Sonando en Radio Oficial</strong><button type="button" id="radio-cerrar-detalle">Cerrar</button></div>
+    <img alt="" id="radio-detalle-portada" src="radio.png">
+    <div><h2 id="radio-detalle-cancion"></h2><p id="radio-detalle-pedido"></p></div>
+    <div id="radio-tiempo" hidden>
+      <progress id="radio-avance" value="0" max="1" aria-label="Progreso de la canción"></progress>
+      <div class="nl-times"><span id="radio-transcurrido">0:00</span><span id="radio-duracion">0:00</span></div>
+    </div>
+    <div class="nl-detail-actions">
+      <button type="button" id="radio-pausa" hidden>▶ Reproducir</button>
+      <div id="radio-detalle-controles"></div>
+      <button type="button" id="radio-ver-fila">Ver fila</button>
+    </div>
+  </div>
 </dialog>
 <audio id="jingle-nl7" preload="auto" src="jingle-nl7.mp3"></audio><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
     const firebaseConfig = {
@@ -715,6 +738,7 @@
 
     // ===================== REPRODUCTOR DE YOUTUBE =====================
     let ytPlayer = null;
+    let pausaManual = false;
     let ytListo = false;
     let ultimoVideoIdCargado = null;
 
@@ -788,7 +812,9 @@
         // siempre del segundo 0 — ya no hay que "alcanzar" a nadie más. Antes, si
         // YouTube metía un anuncio antes del video, el reloj seguía corriendo y la
         // canción terminaba saltándose los primeros segundos al terminar el anuncio.
-        ytPlayer.loadVideoById({ videoId: np.videoId, startSeconds: 0 });
+        const video = { videoId: np.videoId, startSeconds: 0 };
+        if (pausaManual) ytPlayer.cueVideoById(video);
+        else ytPlayer.loadVideoById(video);
       }
     }
 
@@ -819,7 +845,7 @@
     }
 
     function desbloquearAudio() {
-      if (!esAdminActivo) return;
+      if (!esAdminActivo || pausaManual) return;
       prepararAudioAdmin();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       if (!jingleDesbloqueado) {
@@ -841,6 +867,7 @@
 
     const btnEscuchar = document.getElementById('btn-escuchar');
     btnEscuchar.addEventListener('click', () => {
+      pausaManual = false;
       desbloquearAudio();
       btnEscuchar.textContent = '🔊 Reproduciendo';
       btnEscuchar.disabled = true;
@@ -940,6 +967,7 @@
 
     function desactivarModoAdminLocal() {
       esAdminActivo = false;
+      pausaManual = false;
       adminActiveView.style.display = 'none';
       adminGuestView.style.display = 'block';
       document.getElementById('btn-escuchar').style.display = 'none';
@@ -1101,15 +1129,73 @@
   const observer = new MutationObserver(updateDetail);
   observer.observe(mini, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src'] });
 
+  const toggle = document.getElementById('radio-pausa');
+  const timing = document.getElementById('radio-tiempo');
+  const progress = document.getElementById('radio-avance');
+  let timer = null;
+
+  function formatTime(seconds) {
+    const whole = Math.floor(seconds);
+    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+  }
+
+  function playing() {
+    return ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+  }
+
+  function updatePlayback() {
+    const available = typeof esAdminActivo !== 'undefined' && esAdminActivo &&
+      typeof ytListo !== 'undefined' && ytListo && ytPlayer && typeof ytPlayer.getPlayerState === 'function';
+    toggle.hidden = !available;
+    const duration = available ? ytPlayer.getDuration() : 0;
+    timing.hidden = !(duration > 0);
+    if (!available) return;
+    toggle.textContent = playing() ? 'Ⅱ Pausar' : '▶ Reproducir';
+    if (timing.hidden) return;
+    const elapsed = Math.max(0, ytPlayer.getCurrentTime() || 0);
+    progress.max = duration;
+    progress.value = Math.min(elapsed, duration);
+    document.getElementById('radio-transcurrido').textContent = formatTime(progress.value);
+    document.getElementById('radio-duracion').textContent = formatTime(duration);
+  }
+
+  toggle.addEventListener('click', () => {
+    if (toggle.hidden || !esAdminActivo) return;
+    pausaManual = playing();
+    if (pausaManual) {
+      ytPlayer.pauseVideo();
+      btnEscuchar.disabled = false;
+      btnEscuchar.textContent = '▶ Escuchar';
+      btnEscuchar.style.opacity = '1';
+    } else {
+      btnEscuchar.click();
+    }
+    updatePlayback();
+  });
+  toggle.addEventListener('touchstart', event => event.stopPropagation());
+  document.getElementById('radio-ver-fila').addEventListener('click', () => {
+    dialog.close('fila');
+  });
+
   mini.addEventListener('click', () => {
     updateDetail();
     document.getElementById('radio-detalle-controles').append(actions);
+    dialog.returnValue = "";
     dialog.showModal();
+    updatePlayback();
+    timer = window.setInterval(updatePlayback, 500);
   });
   document.getElementById('radio-cerrar-detalle').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    window.clearInterval(timer);
     bar.append(actions);
-    mini.focus();
+    if (dialog.returnValue === "fila") {
+      const queueTab = document.querySelector('[data-radio-view="fila"]');
+      queueTab.click();
+      queueTab.focus();
+    } else {
+      mini.focus();
+    }
   });
 
   for (const image of [cover, detailCover]) {
