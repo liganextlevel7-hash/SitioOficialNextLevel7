@@ -1,6 +1,8 @@
 /* Datos compartidos de Partidos y reportes. No altera IDs, JJL/JJV ni marcadores. */
 (function(){
 'use strict';
+const EQUIPOS_ACTIVOS = 14;
+const JORNADAS = EQUIPOS_ACTIVOS - 1;
 const text=v=>String(v==null?'':v).trim(),esc=v=>text(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const estado=p=>text(p.Estado).toLowerCase();
 function fecha(v){const m=text(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1],12);return d.getFullYear()===+m[3]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[1]?d:null;}
@@ -30,14 +32,14 @@ function esCubierto(p,equipos){
 function resumen(partidos,t){const a=partidos.filter(p=>involucra(p,t)&&!estado(p).includes('cancel'));const jug=a.filter(p=>estado(p)==='jugado');return {total:a.length,jugados:jug.length,local:jug.filter(p=>text(p.Equipo_Local)===text(t)).length,visita:jug.filter(p=>text(p.Equipo_Visita)===text(t)).length,programados:a.filter(p=>estado(p)==='programado').length,pendientes:a.filter(p=>!['jugado','programado'].includes(estado(p))).length};}
 function balance(r,e,contados=0){
  const nombre=text(e&&e.Nombre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const especial=nombre.includes('galacticos'),meta=especial?null:15;
+ const especial=nombre.includes('galacticos'),meta=especial?null:JORNADAS;
  const acreditados=r.jugados+contados,faltan=meta===null?null:Math.max(0,meta-acreditados);
  const registrados=r.total+contados;
- return {meta,especial,acreditados,faltan,registrados,excedentes:meta===null?0:Math.max(0,registrados-meta),sinCruce:meta===null?null:Math.max(0,meta-registrados),cupoProgramar:meta===null?null:Math.max(0,meta-acreditados-r.programados)};
+ return {meta,especial,acreditados,faltan,registrados,excedentes:meta===null?0:Math.max(0,registrados-meta),sinCruce:meta===null?0:Math.max(0,meta-registrados),cupoProgramar:meta===null?null:Math.max(0,meta-acreditados-r.programados)};
 }
 function resumenHTML(r,e,contados=0){
  const b=balance(r,e,contados);
- return `<div class="juego-resumen"><strong>${r.jugados} jugados${contados?' + '+contados+' contado por regla especial':''} · ${b.especial?'Galácticos: formato por definir':b.faltan+' por jugar para completar 15'}</strong><div>${r.local} de local · ${r.visita} de visita · ${r.programados} programados</div>${b.excedentes?`<div>Hay ${b.excedentes} cruce${b.excedentes===1?'':'s'} de más registrado${b.excedentes===1?'':'s'}; por revisar, sin eliminar partidos.</div>`:''}${b.sinCruce?`<div>Faltan ${b.sinCruce} cruces por registrar para completar el calendario.</div>`:''}</div>`;
+ return `<div class="juego-resumen"><strong>${r.jugados} jugados${contados?' + '+contados+' contado por regla especial':''} · ${b.especial?'Galácticos: formato por definir':b.faltan+' por jugar para completar '+b.meta}</strong><div>Se dieron de baja dos equipos. Con ${EQUIPOS_ACTIVOS} equipos activos, la fase regular cierra en ${JORNADAS} jornadas.</div><div>${r.local} de local · ${r.visita} de visitante · ${r.programados} programados</div>${b.excedentes?`<div>Hay ${b.excedentes} cruce${b.excedentes===1?'':'s'} de más registrado${b.excedentes===1?'':'s'}; por revisar, sin eliminar partidos.</div>`:''}${b.sinCruce?`<div>Faltan ${b.sinCruce} cruces por registrar para completar el calendario.</div>`:''}</div>`;
 }
 function meta(p){return `${etiqueta(p,'local')} / ${etiqueta(p,'visita')}`;}
 function fechasHTML(p){return ['local','visita'].map(l=>{const a=prevista(p,l);return a.d?`<span>${l==='local'?'Local':'Visitante'}: le correspondía ${esc(fmt(a.d))}</span>`:'';}).join('');}
@@ -46,7 +48,7 @@ function tabla(partidos,equipos,t){const E=Object.fromEntries(equipos.map(e=>[id
 function documento(titulo,contenido){return `<div class="rq-doc" style="width:1000px"><style>.jg-tabla{width:100%;border-collapse:collapse;font:12px Arial;color:#182a22;margin:14px 0}.jg-tabla th{background:#153323;color:white;padding:10px 6px}.jg-tabla td{padding:10px 6px;border-bottom:1px solid #cbd8ce;overflow-wrap:anywhere}.jg-tabla small{display:block;color:#526458;margin-top:4px}.jg-nota{background:#f1f5ee;padding:12px;font:12px/1.5 Arial;color:#415241}.jg-resumen{display:flex;flex-wrap:wrap;gap:12px;padding:14px;background:#edf4e9;color:#143220;font:14px Arial}.jg-title{font:bold 23px Arial;color:#143220;margin:0 0 14px}</style><div style="padding:24px;background:white;color:#172c20"><h1 class="jg-title">${esc(titulo)} · Next Level 7</h1>${contenido}<p class="jg-nota">JJL = número de juego del equipo local; JJV = número de juego del visitante. Los números se toman de la hoja y no se recalculan al filtrar. La fecha prevista se muestra únicamente si está registrada o existe la referencia del calendario anterior. Un dato faltante no se convierte en una fecha supuesta. Los partidos dobles conservan sus ID y sus horarios.</p></div></div>`;}
 function controlFechas(partidos,equipos,valor){
  const corte=fecha(valor);if(!corte)return null;const inicio=fecha('20/09/2026'),dias=Math.round((corte-inicio)/86400000);
- const antes=Math.min(15,Math.max(0,Math.ceil(dias/7))),alCierre=Math.min(15,Math.max(0,Math.floor(dias/7)+1)),act=equipos.filter(e=>text(e.Status).toLowerCase()==='activo');
+ const antes=Math.min(JORNADAS,Math.max(0,Math.ceil(dias/7))),alCierre=Math.min(JORNADAS,Math.max(0,Math.floor(dias/7)+1)),act=equipos.filter(e=>text(e.Status).toLowerCase()==='activo');
  const idsActivos=new Set(act.map(id));
  const domingoConfirmado=fecha('06/12/2026');
  const proyectarDomingoAnterior=corte.getTime()===fecha('13/12/2026').getTime();
@@ -61,7 +63,7 @@ function controlFechas(partidos,equipos,valor){
  return {fecha:valor,antes,alCierre,equipos:lista};
 }
 function leyendaFechas(partidos,equipos,valor){const d=controlFechas(partidos,equipos,valor);if(!d)return '';const atrasados=d.equipos.filter(e=>e.atrasados>0),res=atrasados.map(e=>`<div><b>${esc(e.equipo)}</b>: ${e.antes} jugados/contados; faltan <b>${e.atrasados}</b> para estar al corriente antes de esta fecha. ${e.delDia} en esta fecha${e.programadosPrevios?' y '+e.programadosPrevios+' programados del 6 de diciembre incluidos en la proyección':''}; ${e.quedarian} quedarían atrasados si se juegan los programados.</div>`).join('');
- return `<div style="font-size:16px;font-weight:bold;color:#b5e874;margin-bottom:8px">Control de juegos por fechas · ${esc(valor)}</div><div>Antes de esta fecha debían llevar <b>${d.antes}</b> juegos; al concluirla, <b>${d.alCierre}</b>. Se conserva el inicio del torneo: 20/09/2026, un juego por domingo y meta de 15.</div><div style="margin-top:8px">${res||'Sin atraso por cantidad de juegos antes de esta fecha entre los equipos con fechas completas.'}</div><div style="margin-top:8px;color:#d5dfcc">Los partidos jugados contra bajas cuentan. Deportivo Azul conserva su juego contado. Galácticos: caso especial, sin atraso automático. Este control compara cantidades a la fecha; no asigna una fecha original a cada ID.</div>`;}
+ return `<div style="font-size:16px;font-weight:bold;color:#b5e874;margin-bottom:8px">Control de juegos por fechas · ${esc(valor)}</div><div>Antes de esta fecha debían llevar <b>${d.antes}</b> juegos; al concluirla, <b>${d.alCierre}</b>. Se conserva el inicio del torneo: 20/09/2026, un juego por domingo y meta de ${JORNADAS}.</div><div style="margin-top:8px">${res||'Sin atraso por cantidad de juegos antes de esta fecha entre los equipos con fechas completas.'}</div><div style="margin-top:8px;color:#d5dfcc">Los partidos jugados contra bajas cuentan. Deportivo Azul conserva su juego contado. Galácticos: caso especial, sin atraso automático. Este control compara cantidades a la fecha; no asigna una fecha original a cada ID.</div>`;}
 
 async function pngCarta(canvas){
  // Carta a 192 ppp: 1632 × 2112 píxeles y tamaño físico 8.5 × 11 pulgadas.
