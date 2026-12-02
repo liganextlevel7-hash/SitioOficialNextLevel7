@@ -105,7 +105,10 @@ function poblarSelectores() {
   fechas.forEach(f => selFecha.innerHTML += `<option value="${f}">${f}</option>`);
 
   const equiposSet = new Set();
-  todosEquipos.forEach(e => { if (e['Nombre']) equiposSet.add(e['Nombre'].toUpperCase()); });
+  todosEquipos.forEach(e => {
+    const activo = (e['Status'] || '').trim().toLowerCase() === 'activo';
+    if (activo && e['Nombre']) equiposSet.add(e['Nombre'].toUpperCase());
+  });
   const selEquipo = document.getElementById('filterEquipo');
   selEquipo.innerHTML = '<option value="">— Selecciona un equipo —</option>';
   Array.from(equiposSet).sort().forEach(eq => selEquipo.innerHTML += `<option value="${eq}">${eq}</option>`);
