@@ -30,6 +30,9 @@ async function cargarFechasYEquipos() {
       fetch(CSV_PARTIDOS), fetch(CSV_EQUIPOS), fetch(CSV_JUGADORES), fetch(CSV_PARTICIPACIONES), fetch(CSV_EVENTOS)
     ]);
     todosPartidos        = NL7Juegos.correcciones(parseCSV(await resP.text()));
+    todosPartidos.forEach(partido => {
+      partido.Fecha = normalizarFechaPartido(partido.Fecha);
+    });
     todosEquipos         = parseCSV(await resE.text());
     todosJugadores       = parseCSV(await resJ.text());
     todasParticipaciones = parseCSV(await resPart.text());
@@ -58,6 +61,14 @@ function parseCSV(text) {
     headers.forEach((h,i) => obj[h] = (vals[i]||'').replace(/^"|"$/g,'').trim());
     return obj;
   });
+}
+
+function normalizarFechaPartido(valor) {
+  const fecha = (valor || '').trim();
+  const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(fecha);
+  if (!partes) return fecha;
+  const [, dia, mes, anio] = partes;
+  return dia.padStart(2, '0') + '/' + mes.padStart(2, '0') + '/' + anio;
 }
 
 function formatHora(t) {
