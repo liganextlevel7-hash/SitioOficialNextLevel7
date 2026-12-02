@@ -33,11 +33,11 @@ function balance(r,e,contados=0){
  const especial=nombre.includes('galacticos'),meta=especial?null:15;
  const acreditados=r.jugados+contados,faltan=meta===null?null:Math.max(0,meta-acreditados);
  const registrados=r.total+contados;
- return {meta,especial,acreditados,faltan,registrados,excedentes:meta===null?0:Math.max(0,registrados-meta),sinCruce:meta===null?0:Math.max(0,meta-registrados),cupoProgramar:meta===null?null:Math.max(0,meta-acreditados-r.programados)};
+ return {meta,especial,acreditados,faltan,registrados,excedentes:meta===null?0:Math.max(0,registrados-meta),sinCruce:meta===null?null:Math.max(0,meta-registrados),cupoProgramar:meta===null?null:Math.max(0,meta-acreditados-r.programados)};
 }
 function resumenHTML(r,e,contados=0){
  const b=balance(r,e,contados);
- return `<div class="juego-resumen"><strong>${r.jugados} jugados${contados?' + '+contados+' contado por regla especial':''} · ${b.especial?'Galácticos: formato por definir':b.faltan+' por jugar para completar 15'}</strong><div>${r.local} de local · ${r.visita} de visitante · ${r.programados} programados</div>${b.excedentes?`<div>Hay ${b.excedentes} cruce${b.excedentes===1?'':'s'} de más registrado${b.excedentes===1?'':'s'}; por revisar, sin eliminar partidos.</div>`:''}${b.sinCruce?`<div>Faltan ${b.sinCruce} cruces por registrar para completar el calendario.</div>`:''}</div>`;
+ return `<div class="juego-resumen"><strong>${r.jugados} jugados${contados?' + '+contados+' contado por regla especial':''} · ${b.especial?'Galácticos: formato por definir':b.faltan+' por jugar para completar 15'}</strong><div>${r.local} de local · ${r.visita} de visita · ${r.programados} programados</div>${b.excedentes?`<div>Hay ${b.excedentes} cruce${b.excedentes===1?'':'s'} de más registrado${b.excedentes===1?'':'s'}; por revisar, sin eliminar partidos.</div>`:''}${b.sinCruce?`<div>Faltan ${b.sinCruce} cruces por registrar para completar el calendario.</div>`:''}</div>`;
 }
 function meta(p){return `${etiqueta(p,'local')} / ${etiqueta(p,'visita')}`;}
 function fechasHTML(p){return ['local','visita'].map(l=>{const a=prevista(p,l);return a.d?`<span>${l==='local'?'Local':'Visitante'}: le correspondía ${esc(fmt(a.d))}</span>`:'';}).join('');}
@@ -47,14 +47,20 @@ function documento(titulo,contenido){return `<div class="rq-doc" style="width:10
 function controlFechas(partidos,equipos,valor){
  const corte=fecha(valor);if(!corte)return null;const inicio=fecha('20/09/2026'),dias=Math.round((corte-inicio)/86400000);
  const antes=Math.min(15,Math.max(0,Math.ceil(dias/7))),alCierre=Math.min(15,Math.max(0,Math.floor(dias/7)+1)),act=equipos.filter(e=>text(e.Status).toLowerCase()==='activo');
+ const idsActivos=new Set(act.map(id));
+ const domingoConfirmado=fecha('06/12/2026');
+ const proyectarDomingoAnterior=corte.getTime()===fecha('13/12/2026').getTime();
  const lista=act.map(e=>{const t=id(e),r=partidos.filter(p=>involucra(p,t)&&!esCubierto(p,equipos));const sinfecha=r.filter(p=>estado(p)==='jugado'&&!fecha(p.Fecha)).length;
  const nombre=text(e.Nombre).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),contado=nombre==='deportivo azul'&&corte>inicio?1:0;
  const previos=r.filter(p=>estado(p)==='jugado'&&fecha(p.Fecha)&&fecha(p.Fecha)<corte).length+contado;
- const delDia=r.filter(p=>['jugado','programado'].includes(estado(p))&&p.Fecha===valor).length;
- const especial=nombre.includes('galacticos');return {equipo:e.Nombre,antes:previos,delDia,esperadosAntes:antes,esperadosCierre:alCierre,atrasados:especial||sinfecha?null:Math.max(0,antes-previos),quedarian:especial||sinfecha?null:Math.max(0,alCierre-previos-delDia),especial,sinfecha};});
+ const delDia=r.filter(p=>['jugado','programado'].includes(estado(p))&&fecha(p.Fecha)?.getTime()===corte.getTime()).length;
+ const programadosPrevios=proyectarDomingoAnterior?r.filter(p=>estado(p)==='programado'&&
+  fecha(p.Fecha)?.getTime()===domingoConfirmado.getTime()&&
+  [p.Equipo_Local,p.Equipo_Visita].every(equipo=>idsActivos.has(text(equipo)))).length:0;
+ const especial=nombre.includes('galacticos');return {equipo:e.Nombre,antes:previos,delDia,programadosPrevios,esperadosAntes:antes,esperadosCierre:alCierre,atrasados:especial||sinfecha?null:Math.max(0,antes-previos),quedarian:especial||sinfecha?null:Math.max(0,alCierre-previos-programadosPrevios-delDia),especial,sinfecha};});
  return {fecha:valor,antes,alCierre,equipos:lista};
 }
-function leyendaFechas(partidos,equipos,valor){const d=controlFechas(partidos,equipos,valor);if(!d)return '';const atrasados=d.equipos.filter(e=>e.atrasados>0),res=atrasados.map(e=>`<div><b>${esc(e.equipo)}</b>: ${e.antes} jugados/contados; faltan <b>${e.atrasados}</b> para estar al corriente antes de esta fecha. ${e.delDia} en esta fecha; ${e.quedarian} quedarían atrasados si se juegan los programados.</div>`).join('');
+function leyendaFechas(partidos,equipos,valor){const d=controlFechas(partidos,equipos,valor);if(!d)return '';const atrasados=d.equipos.filter(e=>e.atrasados>0),res=atrasados.map(e=>`<div><b>${esc(e.equipo)}</b>: ${e.antes} jugados/contados; faltan <b>${e.atrasados}</b> para estar al corriente antes de esta fecha. ${e.delDia} en esta fecha${e.programadosPrevios?' y '+e.programadosPrevios+' programados del 6 de diciembre incluidos en la proyección':''}; ${e.quedarian} quedarían atrasados si se juegan los programados.</div>`).join('');
  return `<div style="font-size:16px;font-weight:bold;color:#b5e874;margin-bottom:8px">Control de juegos por fechas · ${esc(valor)}</div><div>Antes de esta fecha debían llevar <b>${d.antes}</b> juegos; al concluirla, <b>${d.alCierre}</b>. Se conserva el inicio del torneo: 20/09/2026, un juego por domingo y meta de 15.</div><div style="margin-top:8px">${res||'Sin atraso por cantidad de juegos antes de esta fecha entre los equipos con fechas completas.'}</div><div style="margin-top:8px;color:#d5dfcc">Los partidos jugados contra bajas cuentan. Deportivo Azul conserva su juego contado. Galácticos: caso especial, sin atraso automático. Este control compara cantidades a la fecha; no asigna una fecha original a cada ID.</div>`;}
 
 async function pngCarta(canvas){
@@ -69,4 +75,3 @@ async function pngCarta(canvas){
 
 window.NL7Juegos={pngCarta,controlFechas,leyendaFechas,text,esc,estado,esCubierto,balance,resumenHTML,fecha,fmt,id,involucra,numero,etiqueta,prevista,control,correcciones,resumen,meta,fechasHTML,tarjetasExtra,tabla,documento};
 })();
-
