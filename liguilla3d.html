@@ -95,12 +95,13 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 }
 @media(max-width:760px){#lado,#card{top:auto}}
 
+#nav a[aria-current="page"]{border-color:var(--gold);color:var(--gold)}
 </style>
 </head>
 <body>
 <div id="msg">Cargando la liguilla…</div>
 <div id="top"><h1>Liguilla Next Level 7</h1><p>Cuadro registrado y proyecciones por tabla · toca un jugador para ver su equipo</p></div>
-<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="copa_next_level7.html">Copa 3D</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
+<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html" aria-current="page">Liguilla 3D</a><a href="copa_next_level7.html">Copa 3D</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
 <div id="rondas"></div><div id="leyenda" class="panel" hidden>Proyección: lugar estimado por tabla; puede cambiar.</div>
 <button id="btnL">Equipos y partidos</button><div id="controles"><button id="ver-presentacion">Ver presentación</button><button id="general">Vista general</button><button id="pausa" aria-pressed="false">Pausar animación</button></div>
 <aside id="lado" class="panel"><div id="tabs"></div><button id="cerrar-lista" aria-label="Cerrar lista">Cerrar lista ×</button><div id="cont"></div></aside>
