@@ -85,12 +85,23 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 #msg{display:flex;flex-direction:column;justify-content:center;gap:12px}
 #msg button{font:700 15px Arial;padding:10px 18px;cursor:pointer}
 @media(max-width:760px){#controles{flex-wrap:wrap;max-width:calc(100% - 128px)}#presentacion{padding:12px}}
+#nav a[aria-current="page"]{border-color:var(--gold);color:var(--gold)}
+@media(max-width:860px){
+  #nav{top:calc(38px + env(safe-area-inset-top,0px));left:8px;right:8px;overflow-x:auto;gap:5px;padding-bottom:3px}
+  #nav a{flex:none;white-space:nowrap;padding:10px 8px;font-size:12px}
+  #nav .t{display:inline}
+  #top p{display:none}
+  #rondas{top:calc(91px + env(safe-area-inset-top,0px))}
+  #leyenda,#lado,#card{top:calc(143px + env(safe-area-inset-top,0px))}
+}
+@media(max-width:760px){#lado,#card{top:auto}}
+
 </style>
 </head>
 <body>
 <div id="msg">Cargando la Copa…</div>
 <div id="top"><h1>Copa Next Level 7</h1><p>Cuadro propuesto por posición en la tabla · toca un jugador para ver su equipo</p></div>
-<div id="nav"><a href="index.html" title="Ir al inicio"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-8h6v8"/></svg><span class="t"> Inicio</span></a></div>
+<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html">Liguilla 3D</a><a href="copa_next_level7.html" aria-current="page">Copa 3D</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
 <div id="rondas"></div><div id="leyenda" class="panel" hidden>Formato propuesto: 9.º y 10.º a semifinales · 12.º vs 13.º y 11.º vs 14.º en ronda inicial.</div>
 <button id="btnL">Equipos y partidos</button><div id="controles"><button id="ver-presentacion">Ver presentación</button><button id="general">Vista general</button><button id="pausa" aria-pressed="false">Pausar animación</button></div>
 <aside id="lado" class="panel"><div id="tabs"></div><button id="cerrar-lista" aria-label="Cerrar lista">Cerrar lista ×</button><div id="cont"></div></aside>
@@ -385,7 +396,7 @@ function panel(){
 function elegir(t,fig){
   if(!t){sel=null;document.body.classList.remove('sel');enfocar(ronda);return}
   sel=t;document.body.classList.add('sel');
-  const j=fig||anim.find(x=>x.t===t&&!x.pend);if(j){objetivo.set(j.g.position.x,0,j.g.position.z);meta.d=20;meta.ph=Math.min(meta.ph,1.15)}
+  const j=fig||anim.find(x=>x.t===t&&!x.pend);if(j){objetivo.set(j.g.position.x,0,j.g.position.z);meta.d=13;meta.ph=Math.min(meta.ph,1.15)}
   const pos=posDe(t),x=pos?tabla[pos-1].r:null;
   const mios=B.filter(m=>m.loc===t||m.vis===t);
   $('card').innerHTML=`<button id="x" aria-label="Cerrar">×</button><div class="cab"><img src="${esc(t.URL)}" alt=""><div><h2>${esc(t.Nombre)}</h2><div class="ds">${esc(t.Descripción||'')}</div><div class="ds" style="color:#cfe3b9">${pos?('Tabla general · puesto '+pos):''}</div></div></div>
@@ -411,7 +422,7 @@ async function prepararDesfile(){
     const j=await jugador(t,i);
     const rotulo=texto([['#'+pos,72,'#ffd24a',68]],256,96);
     rotulo.scale.set(2.7,1,1);
-    rotulo.position.y=4.35;
+    rotulo.position.y=2.95;
     j.g.add(rotulo);
     jugadoresDesfile.add(j.g);
     return {...j,rotulo,x:-10+i*4, z:2};
@@ -450,7 +461,9 @@ function moverDesfile(tipo,equipo){
     j.rotulo.visible=tipo!=='salida';
     if(entra){
       const p=instantaneo?1:Math.min(1,tiempoEscena/3.5);
-      paso(j,j.x,j.z+18*(1-p),p<1?Math.PI:0,p<1);
+      const z=j.z-18*(1-p);
+      paso(j,j.x,z,0,p<1);
+      objetivo.set(j.x,0,z);
     }else if(tipo==='salida'){
       const d=destinoInicial(j);
       if(!d){paso(j,j.x,j.z,0,false);return}
@@ -470,7 +483,8 @@ function mostrarEscena(){
   moverDesfile(tipo,equipo);
   let contenido;
   if(tipo==='equipo'){
-    encuadrarDesfile(desfile[equipo.pos-9].x,10,innerWidth<=760?33:29);
+    const figura=desfile[equipo.pos-9];
+    encuadrarDesfile(figura.x,figura.g.position.z,innerWidth<=760?13:14,1.40);
     const {t,r,pos}=equipo;
     contenido='<p class="etapa">Tabla general · '+pos+'.º lugar</p>'+placa(t)+'<h2>'+esc(t.Nombre)+'</h2><p><b>'+r.pts+' puntos</b> · '+r.jj+' jugados · '+r.jg+' ganados · '+r.je+' empatados · '+r.jp+' perdidos</p><p>'+r.gf+' goles a favor · '+r.gc+' en contra · DG '+(r.dg>0?'+':'')+r.dg+'</p>';
   }else if(tipo==='formacion'){
@@ -483,7 +497,7 @@ function mostrarEscena(){
     enfocar(partido.r);
     const m=partido,[x,z]=posDe2(m);
     objetivo.set(x,0,z);
-    meta.d=innerWidth<=760?32:26;
+    meta.d=innerWidth<=760?21:18;
     const lado=i=>placa(i===0?m.loc:m.vis)+'<strong>'+esc(nombreLado(m,i))+'</strong>';
     contenido='<p class="etapa">'+(tipo==='semifinal'?'Semifinal ':'Ronda inicial · Cruce ')+(m.i+1)+'</p><div class="duelo"><div>'+lado(0)+'</div><span class="vs">'+(m.jug?m.gl+' – '+m.gv:'VS')+'</span><div>'+lado(1)+'</div></div><p>'+(tipo==='semifinal'?'Pase directo del '+m.sl+'.º lugar':'#'+m.sl+' vs #'+m.sv)+' · '+estado(m)[0]+(m.fecha?' · '+esc(m.fecha):'')+'</p>';
   }else{
@@ -552,7 +566,8 @@ function animar(){
   idle+=dt;if($('presentacion').hidden&&!sel&&!reduce&&!pausado&&idle>6&&!ptr.size)meta.th=(innerWidth<=760?1.5:.2)+Math.sin(t*.1)*.12;
   const k=reduce?1:Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
   camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
-  camera.lookAt(cam.o.x,sel?2:0,cam.o.z);renderer.render(scene,camera);
+  const enEntrada=!$('presentacion').hidden&&escenas[indice]?.tipo==='equipo';
+  camera.lookAt(cam.o.x,enEntrada?1.55:sel?2.6:0,cam.o.z);renderer.render(scene,camera);
 }
 
 /* ---------- arranque ---------- */
