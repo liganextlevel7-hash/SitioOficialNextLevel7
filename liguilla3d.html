@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Liguilla 3D · Liga Next Level 7</title>
+<title>Presentación de Liguilla 3D · Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
@@ -65,6 +65,24 @@ body.sel #card{display:block}
 
 #leyenda{left:344px;top:112px;padding:8px 12px;font-size:11px;color:#d1e0bb;max-width:calc(100% - 370px)}#controles{position:fixed;right:16px;bottom:16px;display:flex;gap:8px}#controles button,#cerrar-lista{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:#e3edd7;min-height:44px;padding:10px 14px;font:700 12px Roboto,Arial;cursor:pointer}#cerrar-lista{display:none}.fila .m b{white-space:normal;overflow-wrap:anywhere}.fila{min-height:52px}#nav a,#rondas button{min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #ddc530;outline-offset:3px}#card .cab{padding-right:20px}#x{min-width:44px;min-height:44px}
 @media(max-width:760px){#leyenda{left:8px;right:8px;top:118px;max-width:none;font-size:10px}#top h1{font-size:19px;letter-spacing:1px;max-width:185px}#top p{display:none}#nav a{font-size:13px;padding:10px 12px}#rondas{left:8px;right:8px}#rondas button{padding:8px 12px;font-size:12px}#lado{height:44dvh;bottom:calc(8px + env(safe-area-inset-bottom,0px))}body.ab #cerrar-lista{display:block;border-radius:0;border-width:0 0 1px;padding:6px;font-size:11px;min-height:34px}#card{max-height:52dvh;bottom:calc(8px + env(safe-area-inset-bottom,0px))}#controles{left:8px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}#controles button{font-size:10px;padding:8px}#btnL{font-size:11px;padding:10px;min-height:44px;right:8px}body.ab #controles,body.sel #controles{display:none}#tabs button{min-height:44px}#card h2{font-size:24px}}
+
+#presentacion{position:fixed;z-index:4;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(660px,calc(100% - 20px));padding:16px 20px;background:linear-gradient(130deg,#06180ef5,#102a16f5);border:1px solid #8bc34d;border-radius:18px;box-shadow:0 18px 72px #0009;text-align:center}
+#presentacion[hidden]{display:none}
+#presentacion h2{font-size:clamp(24px,5vw,44px);line-height:1.05}
+#presentacion p{margin:7px 0;color:#dceacd;font-size:clamp(12px,2vw,16px)}
+#presentacion .etapa{letter-spacing:.13em;color:var(--gold);font-weight:bold;text-transform:uppercase}
+#presentacion .duelo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#presentacion img{height:clamp(38px,9vh,75px);width:auto;max-width:90%;object-fit:contain}
+#presentacion strong{display:block;overflow-wrap:anywhere}
+#presentacion .vs{color:var(--gold);font-weight:bold}
+#presentacion progress{display:block;width:100%;height:5px;margin:12px 0;accent-color:var(--gold)}
+#presentacion button,#ver-presentacion{cursor:pointer;padding:8px 10px;min-height:44px;background:#142818;color:#f3f5ee;border:1px solid #75a749;border-radius:8px;font-weight:700}
+#ver-presentacion{background:var(--gold);color:#08150b}
+#presentacion button:disabled{opacity:.5;cursor:default}
+body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibility:hidden}
+#msg{display:flex;flex-direction:column;justify-content:center;gap:12px}
+#msg button{font:700 15px Arial;padding:10px 18px;cursor:pointer}
+@media(max-width:760px){#controles{flex-wrap:wrap;max-width:calc(100% - 128px)}#presentacion{padding:12px}}
 </style>
 </head>
 <body>
@@ -72,10 +90,19 @@ body.sel #card{display:block}
 <div id="top"><h1>Liguilla Next Level 7</h1><p>Cuadro registrado y proyecciones por tabla · toca un jugador para ver su equipo</p></div>
 <div id="nav"><a href="liguilla.html" title="Volver a la liguilla">←<span class="t"> Liguilla</span></a><a href="index.html" title="Ir al inicio"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-8h6v8"/></svg><span class="t"> Inicio</span></a></div>
 <div id="rondas"></div><div id="leyenda" class="panel" hidden>Proyección: lugar estimado por tabla; puede cambiar.</div>
-<button id="btnL">Equipos y partidos</button><div id="controles"><button id="general">Vista general</button><button id="pausa" aria-pressed="false">Pausar animación</button></div>
+<button id="btnL">Equipos y partidos</button><div id="controles"><button id="ver-presentacion">Ver presentación</button><button id="general">Vista general</button><button id="pausa" aria-pressed="false">Pausar animación</button></div>
 <aside id="lado" class="panel"><div id="tabs"></div><button id="cerrar-lista" aria-label="Cerrar lista">Cerrar lista ×</button><div id="cont"></div></aside>
 <aside id="card" class="panel"></aside>
+<section id="presentacion" aria-label="Presentación de la liguilla" hidden>
+<div id="diapositiva" aria-live="polite"></div>
+<progress id="avance" aria-label="Avance de la presentación"></progress>
+<button id="anterior">Anterior</button>
+<button id="alternar">Pausar</button>
+<button id="siguiente">Siguiente</button>
+<button id="salir">Salir</button>
+</section>
 <script>
+try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={eq:'1894947293',li:'1783955716',es:'979195152'};
 const $=id=>document.getElementById(id);
@@ -309,7 +336,7 @@ cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(mov<8&&!ptr.size)
 cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
 cv.addEventListener('wheel',e=>{e.preventDefault();meta.d=Math.min(220,Math.max(9,meta.d*(1+e.deltaY*.001)))},{passive:false});
 const ray=new THREE.Raycaster();
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.setViewOffset(innerWidth,innerHeight,innerWidth>760?-155:0,0,innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<=760?60:46;camera.updateProjectionMatrix();if(!sel)enfocar(ronda)});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);if($('presentacion').hidden)camera.setViewOffset(innerWidth,innerHeight,innerWidth>760?-155:0,0,innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<=760?60:46;camera.updateProjectionMatrix();if(!sel&&$('presentacion').hidden)enfocar(ronda)});
 
 /* ---------- interfaz ---------- */
 const estado=m=>m.jug?['Jugado','c1']:m.pl||m.pv?['Proyección','c3']:m.estado==='programado'?['Programado','c2']:['Por definir','c3'];
@@ -345,19 +372,164 @@ $('cerrar-lista').onclick=()=>document.body.classList.remove('ab');
 $('general').onclick=()=>enfocar('Completa');$('pausa').textContent=pausado?'Reanudar animación':'Pausar animación';$('pausa').setAttribute('aria-pressed',String(pausado));$('pausa').onclick=()=>{pausado=!pausado;$('pausa').textContent=pausado?'Reanudar animación':'Pausar animación';$('pausa').setAttribute('aria-pressed',String(pausado))};
 $('btnL').onclick=()=>document.body.classList.toggle('ab');
 
+/* ---------- presentación ---------- */
+let escenas=[], indice=0, tiempoEscena=0, enPausa=false;
+const jugadoresDesfile=new THREE.Group();
+scene.add(jugadoresDesfile);
+const desfile=[];
+const cruces=()=>B.filter(m=>m.r==='Cuartos');
+const tiempos={inicio:2.5,equipo:4.5,formacion:4,salida:7,cruce:4.5,final:Infinity};
+
+async function prepararDesfile(){
+  const figuras=await Promise.all(clas.map(async ({t,pos},i)=>{
+    const j=await jugador(t,i);
+    const rotulo=texto([['#'+pos,72,'#ffd24a',68]],256,96);
+    rotulo.scale.set(2.7,1,1);
+    rotulo.position.y=4.35;
+    j.g.add(rotulo);
+    jugadoresDesfile.add(j.g);
+    return {...j,rotulo,x:-14+i*4, z:2};
+  }));
+  desfile.push(...figuras);
+  jugadoresDesfile.visible=false;
+}
+
+function destinoCuartos(j){
+  const m=cruces().find(p=>p.loc===j.t||p.vis===j.t);
+  if(!m)return null;
+  const [x,z]=posDe2(m);
+  return {x:x+(m.loc===j.t?-3.3:3.3),z,angulo:m.loc===j.t?Math.PI/2:-Math.PI/2};
+}
+
+function encuadrarDesfile(x,z,distancia,inclinacion=1.08){
+  objetivo.set(x,0,z);
+  meta.d=distancia;
+  meta.th=0;
+  meta.ph=inclinacion;
+  idle=0;
+}
+
+function paso(j,x,z,angulo,marcha){
+  const balanceo=marcha?Math.sin(tiempoEscena*12)*.46:0;
+  j.g.position.set(x,marcha?Math.abs(balanceo)*.16:0,z);
+  j.g.rotation.y=angulo;
+  j.pI.rotation.x=balanceo;
+  j.pD.rotation.x=-balanceo;
+  j.bI.rotation.x=-balanceo*.72;
+  j.bD.rotation.x=balanceo*.72;
+  j.rodillas[0].rotation.x=Math.max(0,balanceo)*.7;
+  j.rodillas[1].rotation.x=Math.max(0,-balanceo)*.7;
+}
+
+function moverDesfile(tipo,equipo){
+  if(!jugadoresDesfile.visible)return;
+  const instantaneo=reduce;
+  desfile.forEach((j,i)=>{
+    const entra=tipo==='equipo'&&i===equipo.pos-1;
+    j.g.visible=tipo==='equipo'?i<equipo.pos:tipo!=='inicio';
+    j.rotulo.visible=tipo!=='salida';
+    if(entra){
+      const p=instantaneo?1:Math.min(1,tiempoEscena/3.5);
+      paso(j,j.x,j.z+18*(1-p),p<1?Math.PI:0,p<1);
+    }else if(tipo==='salida'){
+      const d=destinoCuartos(j);
+      if(!d){paso(j,j.x,j.z,0,false);return}
+      const p=instantaneo?1:Math.max(0,Math.min(1,(tiempoEscena-i*.12)/5.5));
+      paso(j,j.x+(d.x-j.x)*p,j.z+(d.z-j.z)*p,p<1?Math.atan2(d.x-j.x,d.z-j.z):d.angulo,p>0&&p<1);
+    }else{
+      paso(j,j.x,j.z,0,false);
+    }
+  });
+}
+const placa=t=>t?.URL?'<img src="'+esc(t.URL)+'" alt="">':'';
+function mostrarEscena(){
+  tiempoEscena=0;
+  const {tipo, equipo, partido}=escenas[indice];
+  jugadoresDesfile.visible=['inicio','equipo','formacion','salida'].includes(tipo);
+  grupo.visible=!jugadoresDesfile.visible;
+  moverDesfile(tipo,equipo);
+  let contenido;
+  if(tipo==='equipo'){
+    encuadrarDesfile(desfile[equipo.pos-1].x,10,innerWidth<=760?33:29);
+    const {t,r,pos}=equipo;
+    contenido='<p class="etapa">Tabla general · '+pos+'.º lugar</p>'+placa(t)+'<h2>'+esc(t.Nombre)+'</h2><p><b>'+r.pts+' puntos</b> · '+r.jj+' jugados · '+r.jg+' ganados · '+r.je+' empatados · '+r.jp+' perdidos</p><p>'+r.gf+' goles a favor · '+r.gc+' en contra · DG '+(r.dg>0?'+':'')+r.dg+'</p>';
+  }else if(tipo==='formacion'){
+    encuadrarDesfile(0,3,innerWidth<=760?63:40);
+    contenido='<p class="etapa">Tabla general</p><h2>Así quedaron los ocho</h2><p>Formados del 1.º al 8.º lugar</p>';
+  }else if(tipo==='salida'){
+    encuadrarDesfile(-14,2,innerWidth<=760?88:66,.83);
+    contenido='<p class="etapa">Cuartos de final</p><h2>Cada equipo va hacia su rival</h2>';
+  }else if(tipo==='cruce'){
+    enfocar('Cuartos');
+    const m=partido,[x,z]=posDe2(m);
+    objetivo.set(x,0,z);
+    meta.d=innerWidth<=760?32:26;
+    const lado=t=>placa(t)+'<strong>'+esc(nombreM(t))+'</strong>';
+    contenido='<p class="etapa">Cuartos de final · Cruce '+(m.i+1)+'</p><div class="duelo"><div>'+lado(m.loc)+'</div><span class="vs">'+(m.jug?m.gl+' – '+m.gv:'VS')+'</span><div>'+lado(m.vis)+'</div></div><p>#'+m.sl+' vs #'+m.sv+' · '+estado(m)[0]+(m.fecha?' · '+esc(m.fecha):'')+'</p>';
+  }else{
+    enfocar('Completa');
+    if(tipo==='inicio')encuadrarDesfile(0,9,innerWidth<=760?68:46,.9);
+    contenido=tipo==='inicio'
+      ?'<p class="etapa">Next Level 7</p><h2>Liguilla</h2><p>Los ocho primeros de la tabla y el camino hacia la final</p>'
+      :'<p class="etapa">Next Level 7</p><h2>El camino a la final</h2><p>Cuartos de final · Semifinales · Final</p>';
+  }
+  $('diapositiva').innerHTML=contenido;
+  $('avance').max=escenas.length;
+  $('avance').value=indice+1;
+  $('anterior').disabled=indice===0;
+  $('siguiente').disabled=indice===escenas.length-1;
+  programarEscena();
+}
+function programarEscena(){
+  const ultimo=indice===escenas.length-1;
+  $('alternar').textContent=ultimo?'Repetir':enPausa?'Continuar':'Pausar';
+}
+$('ver-presentacion').onclick=()=>{
+  escenas=[{tipo:'inicio'},...clas.map(equipo=>({tipo:'equipo',equipo})),{tipo:'formacion'},{tipo:'salida'},...cruces().map(partido=>({tipo:'cruce',partido})),{tipo:'final'}];
+  enPausa=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  indice=0;
+  document.body.classList.add('recorrido');
+  camera.clearViewOffset();
+  $('presentacion').hidden=false;
+  mostrarEscena();
+  $('alternar').focus();
+};
+$('anterior').onclick=()=>{if(indice>0){indice--;mostrarEscena()}};
+$('siguiente').onclick=()=>{if(indice<escenas.length-1){indice++;mostrarEscena()}};
+$('alternar').onclick=()=>{
+  if(indice===escenas.length-1){indice=0;mostrarEscena();return}
+  enPausa=!enPausa;programarEscena();
+};
+$('salir').onclick=()=>{
+  jugadoresDesfile.visible=false;
+  grupo.visible=true;
+  camera.setViewOffset(innerWidth,innerHeight,innerWidth>760?-155:0,0,innerWidth,innerHeight);
+  $('presentacion').hidden=true;
+  document.body.classList.remove('recorrido');
+  enfocar('Completa');
+  $('ver-presentacion').focus();
+};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('presentacion').hidden)$('salir').click()});
+
 /* ---------- animación ---------- */
 const reloj=new THREE.Clock(),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function animar(){
   requestAnimationFrame(animar);const dt=Math.min(reloj.getDelta(),.05),t=reloj.elapsedTime;
-  if(!pausado)anim.forEach(j=>{j.fase+=dt*2.4;const s=Math.sin(j.fase);
+  if(!$('presentacion').hidden){
+    if(!enPausa)tiempoEscena+=dt;
+    const {tipo,equipo}=escenas[indice];
+    moverDesfile(tipo,equipo);
+    if(tiempoEscena>=tiempos[tipo]){indice++;mostrarEscena()}
+  }
+  if(!pausado&&grupo.visible)anim.forEach(j=>{j.fase+=dt*2.4;const s=Math.sin(j.fase);
     j.pI.rotation.x=s*.18;j.pD.rotation.x=-s*.18;j.cab.position.y=2.30+Math.abs(Math.cos(j.fase))*.06;
     if(j.pend){j.g.visible=true;j.bI.rotation.x=0;j.bD.rotation.x=0;return}
     if(j.res===1){j.bI.rotation.z=-2.6-s*.3;j.bD.rotation.z=2.6+s*.3;j.g.position.y=Math.abs(Math.sin(j.fase*1.5))*.5}
     else if(j.res===0){j.cab.rotation.x=.45;j.bI.rotation.x=.1;j.bD.rotation.x=.1}
     else{j.bI.rotation.z=-.16;j.bD.rotation.z=.16;j.bI.rotation.x=-s*.2;j.bD.rotation.x=s*.2}});
   if(copaG&&!pausado){copaG.rotation.y+=dt*.8;copaG.position.y=Math.sin(t*1.5)*.25}
-  idle+=dt;if(!sel&&!reduce&&!pausado&&idle>6&&!ptr.size)meta.th=(innerWidth<=760?1.5:.2)+Math.sin(t*.1)*.12;
-  const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
+  idle+=dt;if($('presentacion').hidden&&!sel&&!reduce&&!pausado&&idle>6&&!ptr.size)meta.th=(innerWidth<=760?1.5:.2)+Math.sin(t*.1)*.12;
+  const k=reduce?1:Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
   camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   camera.lookAt(cam.o.x,sel?2:0,cam.o.z);renderer.render(scene,camera);
 }
@@ -365,7 +537,7 @@ function animar(){
 /* ---------- arranque ---------- */
 (async()=>{
   try{
-    const g=k=>fetch(SHEET+GID[k],{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('No se pudo leer la hoja '+k);return r.text()});
+    const g=k=>fetch(SHEET+GID[k],{cache:'no-store',signal:AbortSignal.timeout(18000)}).then(r=>{if(!r.ok)throw Error('No se pudo leer la hoja '+k);return r.text()});
     const [eq,li,es]=await Promise.all([g('eq'),g('li'),g('es').catch(()=>'')]);
     if(!objetos(eq).some(e=>e.ID_Equipo&&e.Nombre)||!(filas(li)[0]||[]).includes('Ronda'))throw Error('No se recibieron las hojas de Equipos y Liguilla correctamente');
     armar(eq,li,es);$('leyenda').hidden=!B.some(m=>m.pl||m.pv);
@@ -373,10 +545,23 @@ function animar(){
     document.querySelectorAll('#rondas button').forEach(b=>b.onclick=()=>enfocar(b.dataset.r));
     $('tabs').innerHTML=[['cla','Clasificados'],['par','Partidos']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
     document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;panel()});
-    await dibujar();panel();enfocar('Completa');$('msg').remove();animar();
-    if(!tabla.length)$('top').querySelector('p').textContent='No pude leer la tabla de clasificación; revisa la hoja de estadísticas';
-  }catch(e){$('msg').textContent='No se pudo cargar la hoja: '+e.message}
+    await Promise.all([dibujar(),prepararDesfile()]);panel();enfocar('Completa');$('msg').remove();animar();
+    if(clas.length<8){
+      $('ver-presentacion').disabled=true;
+      $('ver-presentacion').textContent='Tabla incompleta';
+      $('top').querySelector('p').textContent='La hoja de estadísticas todavía no devuelve ocho equipos activos';
+    }
+   }catch(e){
+    $('msg').textContent='No se pudieron cargar los datos de la liga.';
+    const boton=document.createElement('button');
+    boton.textContent='Reintentar';
+    boton.onclick=()=>location.reload();
+    $('msg').append(boton);
+  }
 })();
+} catch (error) {
+  document.getElementById('msg').textContent='Abre esta presentación en Chrome o Edge con conexión a internet y aceleración gráfica habilitada.';
+}
 </script>
 </body>
 </html>
