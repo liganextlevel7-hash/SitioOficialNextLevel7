@@ -1729,12 +1729,18 @@ const CFA = { conf:{} };
 function cfaAviso(texto, error){
   const a=document.getElementById('cfa-aviso'); a.textContent=texto||''; a.classList.toggle('err',!!error);
 }
+function cfaFechaNormalizada(valor){
+  const partes=String(valor||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(!partes) return '';
+  const [, dia, mes, anio]=partes;
+  return dia.padStart(2,'0')+'/'+mes.padStart(2,'0')+'/'+anio;
+}
 function cfaFechas(){
-  return [...new Set(S.allMatches.filter(m=>estadoPartido(m)==='programado').map(m=>String(m.fecha||'').trim()).filter(Boolean))]
+  return [...new Set(S.allMatches.filter(m=>estadoPartido(m)==='programado').map(m=>cfaFechaNormalizada(m.fecha)).filter(Boolean))]
     .sort((a,b)=>fechaNumSheet(a)-fechaNumSheet(b));
 }
 function cfaLlenarFechas(){
-  const sel=document.getElementById('cfa-fecha'), anterior=sel.value, fechas=cfaFechas();
+  const sel=document.getElementById('cfa-fecha'), anterior=cfaFechaNormalizada(sel.value), fechas=cfaFechas();
   sel.innerHTML='<option value="">— Selecciona fecha —</option>'+fechas.map(f=>`<option value="${esc(f)}">${esc(diaSemanaSheet(f)+' '+f)}</option>`).join('');
   if(fechas.includes(anterior)){ sel.value=anterior; return; }
   const d=new Date(), hoy=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
@@ -1759,7 +1765,7 @@ async function cfaAbrir(){
 function cfaPintar(){
   const cont=document.getElementById('cfa-lista'), fecha=document.getElementById('cfa-fecha').value;
   if(!fecha){ cont.innerHTML=''; cfaAviso(cfaFechas().length?'Selecciona una fecha para ver sus partidos.':'No hay partidos programados.'); return; }
-  const lista=S.allMatches.filter(m=>estadoPartido(m)==='programado' && String(m.fecha||'').trim()===fecha)
+  const lista=S.allMatches.filter(m=>estadoPartido(m)==='programado' && cfaFechaNormalizada(m.fecha)===fecha)
     .sort((a,b)=>minutosDeHora(a.hora)-minutosDeHora(b.hora) || String(a.cancha||'').localeCompare(String(b.cancha||''),'es',{numeric:true}) || Number(a.id)-Number(b.id));
   if(!lista.length){ cont.innerHTML=''; cfaAviso('No hay partidos programados en esa fecha.'); return; }
   let pendientes=0;
