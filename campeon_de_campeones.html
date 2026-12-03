@@ -45,11 +45,13 @@ input:not([type=checkbox]){display:block;width:100%;padding:8px;font:inherit;bac
  #nav .t{display:none}
  main{padding:12px}
 }
+#nav a[aria-current="page"]{border-color:var(--gold);color:var(--gold)}
+@media(max-width:900px){#top h1{font-size:19px;max-width:none} #top p{display:none} #nav{left:8px;right:8px;top:calc(40px + env(safe-area-inset-top,0px));max-width:none;overflow-x:auto;gap:5px} #nav a{flex:none;white-space:nowrap;padding:10px 8px;font-size:12px}}
 </style>
 </head>
 <body>
 <div id="top"><h1>Campeón de Campeones</h1><p>Next Level 7</p></div>
-<nav id="nav" aria-label="Navegación"><a href="index.html" title="Ir al inicio"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h14V10M9 21v-8h6v8"/></svg><span class="t"> Inicio</span></a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html">Liguilla 3D</a><a href="copa_next_level7.html">Copa 3D</a></nav>
+<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html">Liguilla 3D</a><a href="copa_next_level7.html">Copa 3D</a><a href="campeon_de_campeones.html" aria-current="page">Campeón de Campeones</a></nav>
 <main>
 <div id="tarjeta" aria-live="polite"></div>
 <p id="estado" role="status"></p>
@@ -399,8 +401,14 @@ function animar(){
     trofeoFinal.position.set(final?0:actual.x,0,final?-5:z-5);
     if(reproduciendo&&!reduce)trofeoFinal.rotation.y+=dt*.7;
   }
-  const destino=new THREE.Vector3(x,ruta?16:31,(ruta?29:57)+(ruta?z:0));
-  const foco=new THREE.Vector3(x,2,ruta?z:0);
+  const distancia=innerWidth<=760?13:14;
+  const separacion=34-30*p;
+  const anchoVisible=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect;
+  const distanciaDuelo=Math.max(16,(separacion+3)/anchoVisible);
+  const destino=ruta
+    ? new THREE.Vector3(x+distancia*.45,4,z+distancia*.89)
+    : final?new THREE.Vector3(0,5,1+distanciaDuelo):new THREE.Vector3(0,31,57);
+  const foco=new THREE.Vector3(x,ruta?1.55:2,ruta?z:0);
   const factor=reduce?1:Math.min(1,dt*4);
   camera.position.lerp(destino,factor);mirada.lerp(foco,factor);
   camera.lookAt(mirada);
