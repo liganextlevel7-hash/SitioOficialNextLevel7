@@ -20,7 +20,7 @@ function pintar(){
 }
 async function cargarEquipos(){const v=++carga;$('eq-status').textContent='Cargando equipos…';const [catalogo,stats]=await Promise.allSettled([leer(URL_EQUIPOS),leer(URL_ESTADISTICAS)]);if(v!==carga)return;
  if(catalogo.status==='rejected'){$('eq-status').innerHTML='No se pudieron cargar los equipos. <button class="eq-retry" id="eq-retry">Reintentar</button>';$('eq-retry').onclick=cargarEquipos;return;}
- equipos=catalogo.value.filter(r=>norm(r.status)!=='baja'&&r.nombre&&r.nombre!=='Descansa').map((r,i)=>({id:r.id_equipo||String(i+1),Nombre:r.nombre,Descripción:r.descripcion||'',URL:r.url||r.logo||'',Color_Playera:r.color_playera||''}));
+ equipos=catalogo.value.filter(r=>norm(r.status)!=='baja'&&r.nombre&&r.nombre!=='Descansa').map((r,i)=>({...r,id:r.id_equipo||String(i+1),Nombre:r.nombre,Descripción:r.descripcion||'',URL:r.url||r.logo||'',Color_Playera:r.color_playera||''}));
  estadisticas={};errorStats='';if(stats.status==='fulfilled'){for(const r of stats.value)estadisticas[norm(r.nombre)]=r;}else errorStats='Las estadísticas no pudieron cargarse; los equipos y uniformes siguen disponibles.';
  window.datosEquipos=Object.fromEntries(equipos.filter(t=>estadisticas[norm(t.Nombre)]).map(t=>[t.Nombre,estadisticas[norm(t.Nombre)]]));
  pintar();$('eq-status').textContent=errorStats||'Elige un equipo para ver sus detalles.';
@@ -39,7 +39,7 @@ async function prepararCatalogo3D(turno){
  }catch(e){if(vigente())$('lista-equipos').querySelectorAll('.eq-sin').forEach(n=>n.textContent='Toca para abrir el jugador 3D');}
  finally{preview?.destruir();host?.remove();}
 }
-async function cargarThree(){if(window.THREE)return;if(!threePromise)threePromise=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=ok;s.onerror=()=>{s.remove();threePromise=null;no(Error('No se pudo cargar la vista 3D. Puedes volver a pulsar Jugador 3D.'))};document.head.append(s)});await threePromise;}
+async function cargarThree(){if(window.THREE)return;if(!threePromise)threePromise=new Promise((ok,no)=>{const s=document.createElement('script');s.src='nl3d/three.min.js';s.onload=ok;s.onerror=()=>{s.remove();threePromise=null;no(Error('No se pudo cargar la vista 3D. Puedes volver a pulsar Jugador 3D.'))};document.head.append(s)});await threePromise;}
 async function verDetalle(modo){detalle=modo;const v=++token,t=seleccion;if(!t)return;visor?.detener();document.querySelectorAll('[data-detalle]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.detalle===modo)));$('eq-stage').hidden=modo!=='3d';$('eq-controls').hidden=true;$('eq-detail-image').hidden=modo==='3d';$('eq-model-status').textContent='';
  if(modo!=='3d'){const src=modo==='playeras'?t.Color_Playera:t.URL;$('eq-detail-image').src=src||t.URL;$('eq-detail-image').alt=(modo==='playeras'&&src?'Playera':'Escudo')+' de '+t.Nombre;if(modo==='playeras'&&!src)$('eq-model-status').textContent='Este equipo todavía no tiene una playera registrada.';return;}
  $('eq-model-status').textContent='Preparando uniforme…';try{await cargarThree();if(v!==token||!$('popup-equipo').open)return;if(!visor)visor=crearVisor($('eq-stage'));const modelo=await visor.mostrar(t,equipos.indexOf(t),()=>v===token&&$('popup-equipo').open&&detalle==='3d');if(v!==token||!$('popup-equipo').open)return;$('eq-controls').hidden=false;$('eq-spin').setAttribute('aria-pressed','false');$('eq-spin').textContent='Activar giro';$('eq-model-status').textContent=modelo?.uniformeDisponible?'Arrastra horizontalmente para girar al jugador.':'No hay imagen de playera disponible: se muestra el escudo del equipo.';}catch(e){console.error('Vista 3D:',e);if(v===token)$('eq-model-status').textContent='No se pudo mostrar el jugador 3D. Puedes seguir viendo el escudo, la playera y sus estadísticas.';}
@@ -105,26 +105,42 @@ async function jugador(t,i,gk){
   elbow.rotation.x=-.18;codos.push(elbow);return shoulder;
  }
  const brazoI=brazo(-1),brazoD=brazo(1);
- // Cabeza lisa de una sola pieza, sin rasgos ni cabello.
+ // Figura de respaldo si el modelo externo no se puede cargar.
  const cabeza=new THREE.Group();cabeza.position.set(0,2.30,0);g.add(cabeza);
  const cabezaLisa=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),piel);cabezaLisa.position.y=.04;cabezaLisa.scale.set(.175,.225,.172);cabeza.add(cabezaLisa);
  volumen(cabeza,piel,-.18,.025,0,.035,.06,.028);volumen(cabeza,piel,.18,.025,0,.035,.06,.028);
 
+ const ojos=new THREE.MeshStandardMaterial({color:0x211a17});
+ for(const lado of [-1,1])volumen(cabeza,ojos,lado*.065,.075,.16,.02,.015,.012);
+ volumen(cabeza,piel,0,.015,.17,.03,.044,.038);
+ const pelo=new THREE.MeshStandardMaterial({color:[0x241910,0x35241a,0x191615][i%3]});
+ const cabello=new THREE.Mesh(new THREE.SphereGeometry(1,18,10,0,Math.PI*2,0,1.24),pelo);
+ cabello.position.y=.056;cabello.scale.set(.183,.227,.184);cabeza.add(cabello);
  if(!pla||gk){const badge=new THREE.Mesh(new THREE.PlaneGeometry(.115,.135),new THREE.MeshStandardMaterial({map:esc,transparent:true,roughness:.8}));badge.position.set(-.16,1.77,.177);g.add(badge);}
- const j={g,t,uniformeDisponible:!!pla,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos};
- const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;return j;
+ const raiz=new THREE.Group();
+ raiz.add(g);
+ const j={g:raiz,t,uniformeDisponible:!!pla,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up:g};
+ if(window.FutbolistasNL){
+   await FutbolistasNL.vestir({figura:j,contenedor:raiz,anterior:g,t,esc,pla,col,gk,numero:null});
+   if(j.actualizarModelo){
+     soltar({g});
+     j.uniformeDisponible ||= !!FutbolistasNL.uniformeLocal(t.Nombre);
+   }
+ }
+ return j;
 }
-
-
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,30),renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputEncoding=THREE.sRGBEncoding;host.append(renderer.domElement);camera.position.set(0,1.4,5.3);camera.lookAt(0,1.25,0);scene.add(new THREE.HemisphereLight(0xffffff,0x405643,1.25));const key=new THREE.DirectionalLight(0xfff1dd,1.1);key.position.set(-3,5,5);scene.add(key);const fill=new THREE.DirectionalLight(0xc6e7ff,.45);fill.position.set(3,3,-2);scene.add(fill);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.8,.85,.08,48),new THREE.MeshStandardMaterial({color:0x203e32,roughness:.8}));base.position.y=.04;scene.add(base);const aro=new THREE.Mesh(new THREE.TorusGeometry(.79,.012,6,48),new THREE.MeshBasicMaterial({color:0x9ed665}));aro.rotation.x=Math.PI/2;aro.position.y=.086;scene.add(aro);
  let actual=null,frame=0,rotar=false,ultimo=0,gen=0,arrastre=null,disposed=false;const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
  function ajustar(){const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();if(!frame)renderer.render(scene,camera);}
  const obs=new ResizeObserver(ajustar);obs.observe(host);
- function tick(t){if(disposed)return;const dt=Math.min((t-ultimo)/1000||0,.05);ultimo=t;if(actual){if(rotar)actual.g.rotation.y+=dt*.35;if(!reduced){actual.cab.position.y=2.30+Math.sin(t*.0018)*.008;actual.bI.rotation.x=-.05+Math.sin(t*.0015)*.015;actual.bD.rotation.x=-.05-Math.sin(t*.0015)*.015;}}renderer.render(scene,camera);frame=requestAnimationFrame(tick);}
+ function tick(t){if(disposed)return;const dt=Math.min((t-ultimo)/1000||0,.05);ultimo=t;if(actual){if(rotar)actual.g.rotation.y+=dt*.35;if(actual.actualizarModelo){actual.actualizarModelo(reduced?0:dt);}else if(!reduced){actual.cab.position.y=2.30+Math.sin(t*.0018)*.008;actual.bI.rotation.x=-.05+Math.sin(t*.0015)*.015;actual.bD.rotation.x=-.05-Math.sin(t*.0015)*.015;}}renderer.render(scene,camera);frame=requestAnimationFrame(tick);}
  function detener(){cancelAnimationFrame(frame);frame=0;ultimo=0;arrastre=null;}
  function iniciar(){if(!frame&&!disposed&&!document.hidden){ajustar();frame=requestAnimationFrame(tick);}}
- function soltar(j){if(!j)return;const geos=new Set(),mats=new Set(),maps=new Set();j.g.traverse(o=>{if(o.geometry&&o.geometry!==anatomiaGeo)geos.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){mats.add(m);if(m.map&&m.map.isCanvasTexture&&!m.map.nl7Compartida)maps.add(m.map)}});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());}
+ function soltar(j){if(!j)return;if(j.actualizarModelo){
+   j.g.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.dispose?.();if(o.material.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile)o.material.dispose();}});
+   return;
+ }const geos=new Set(),mats=new Set(),maps=new Set();j.g.traverse(o=>{if(o.geometry&&o.geometry!==anatomiaGeo)geos.add(o.geometry);for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){mats.add(m);if(m.map&&m.map.isCanvasTexture&&!m.map.nl7Compartida)maps.add(m.map)}});geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());}
  host.addEventListener('pointerdown',e=>{if(!actual||e.button>0)return;arrastre={x:e.clientX,y:e.clientY,id:e.pointerId};rotar=false;$('eq-spin').textContent='Activar giro';$('eq-spin').setAttribute('aria-pressed','false')});
  host.addEventListener('pointermove',e=>{if(!arrastre||arrastre.id!==e.pointerId||!actual)return;const dx=e.clientX-arrastre.x,dy=e.clientY-arrastre.y;if(Math.abs(dx)>Math.abs(dy)){actual.g.rotation.y+=dx*.015;}arrastre.x=e.clientX;arrastre.y=e.clientY;});for(const event of ['pointerup','pointercancel','pointerleave'])host.addEventListener(event,()=>{arrastre=null});
  return {async mostrar(t,i,vigente){const n=++gen;detener();if(actual){scene.remove(actual.g);soltar(actual);actual=null;}const j=await jugador(t,i);if(n!==gen||!vigente()){soltar(j);return;}actual=j;actual.g.rotation.y=0;scene.add(j.g);rotar=false;ajustar();iniciar();return j;},foto(){ajustar();renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');},destruir(){disposed=true;detener();obs.disconnect();if(actual){scene.remove(actual.g);soltar(actual);actual=null;}for(const v of Object.values(cache))v.then(t=>{t.esc?.dispose();t.pla?.dispose()});anatomiaGeo.dispose();base.geometry.dispose();base.material.dispose();aro.geometry.dispose();aro.material.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();},detener,iniciar,girar(){rotar=!rotar;iniciar();return rotar;},frente(){rotar=false;if(actual)actual.g.rotation.y=0;iniciar();}};
