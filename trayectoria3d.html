@@ -102,6 +102,25 @@ body.sim #gol.on{display:block;position:fixed;left:50%;top:34%;transform:transla
  body.sel #card{top:calc(54px + env(safe-area-inset-top));bottom:calc(6px + env(safe-area-inset-bottom));left:auto;right:8px;width:var(--ancho-panel);height:auto}
  body.sel #cancha{bottom:0;right:calc(var(--ancho-panel) + 16px)}
 }
+#alternar-resultados{display:none}
+@media (max-width:760px), (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ body.sel{--panel-ruta:50px}
+ body.sel.resultados-abiertos{--panel-ruta:min(38dvh,300px)}
+ body.sel #card{left:8px;right:8px;top:auto;bottom:calc(6px + env(safe-area-inset-bottom));width:auto;height:var(--panel-ruta);padding:4px 8px}
+ body.sel #cancha{right:0;bottom:calc(var(--panel-ruta) + 12px + env(safe-area-inset-bottom))}
+ #card .cab{height:40px;flex:none;padding-right:36px}
+ #card .cab img{width:28px;height:28px}
+ #card .cab>div{min-width:0;flex:1}
+ #card h2,#estado-ruta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #card h2{font-size:16px}
+ #alternar-resultados{display:block;flex:none;border:1px solid var(--line);background:#244216;color:white;border-radius:8px;padding:0 9px;height:40px;cursor:pointer}
+ body.sel:not(.resultados-abiertos) #card>:not(.cab):not(#x){display:none}
+ #card #x{top:3px;right:3px;width:36px;height:40px;padding:0}
+}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ body.sel.resultados-abiertos #card{left:auto;top:calc(54px + env(safe-area-inset-top));width:var(--ancho-panel);height:auto}
+ body.sel.resultados-abiertos #cancha{right:calc(var(--ancho-panel) + 16px);bottom:0}
+}
 </style>
 </head>
 <body>
@@ -139,7 +158,7 @@ const resumenTexto=t=>{const {r,contado,b}=resumenEquipo(t);return `${r.jugados}
 
 const pantallaMovil=matchMedia("(max-width:760px), (orientation:landscape) and (max-height:500px) and (pointer:coarse)");
 /* ---------- escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,pantallaMovil.matches?1.5:2));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,pantallaMovil.matches?1.5:2));renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('cancha').append(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x81b9df);scene.fog=new THREE.Fog(0x81b9df,100,230);
 const camera=new THREE.PerspectiveCamera(pantallaMovil.matches?65:46,innerWidth/innerHeight,.5,400);
@@ -482,9 +501,16 @@ function placaPartido(p){
    esc(p.Goles_Local)+'–'+esc(p.Goles_Visita)+'</strong><img src="'+esc(b?.URL||'')+'" alt="">';
 }
 function panelTrayectoria(t){
- $('card').innerHTML='<button id="x" aria-label="Volver a la clasificación">×</button><div class="cab"><img src="'+esc(t.URL)+'" alt=""><div><h2>'+esc(t.Nombre)+'</h2><div class="ds" id="estado-ruta"></div></div></div>'+
+ document.body.classList.remove('resultados-abiertos');
+ $('card').innerHTML='<button id="x" aria-label="Volver a la clasificación">×</button><div class="cab"><img src="'+esc(t.URL)+'" alt=""><div><h2>'+esc(t.Nombre)+'</h2><div class="ds" id="estado-ruta"></div></div><button type="button" id="alternar-resultados" aria-controls="resultados-ruta" aria-expanded="false">Ver juegos</button></div>'+
    '<div class="ruta-controles"><button type="button" id="prev-ruta">← Anterior</button><button type="button" id="rep-ruta">Pausar</button><button type="button" id="sig-ruta">Siguiente →</button></div>'+
-   '<div class="tit">Resultados del equipo</div><div class="resultados-ruta">'+listaEquipo.map((p,i)=>'<button type="button" class="fila fila-ruta" data-ruta="'+i+'">'+placaPartido(p)+'</button>').join('')+'</div>';
+   '<div class="tit">Resultados del equipo</div><div class="resultados-ruta" id="resultados-ruta">'+listaEquipo.map((p,i)=>'<button type="button" class="fila fila-ruta" data-ruta="'+i+'">'+placaPartido(p)+'</button>').join('')+'</div>';
+ const boton=$('alternar-resultados');
+ boton.onclick=()=>{
+   const abierto=document.body.classList.toggle('resultados-abiertos');
+   boton.setAttribute('aria-expanded',String(abierto));
+   boton.textContent=abierto?'Ocultar':'Ver juegos';
+ };
  $('x').onclick=()=>elegir(null);
  $('prev-ruta').onclick=()=>mostrarPaso(paso-1,false);
  $('sig-ruta').onclick=()=>mostrarPaso(paso+1,false);
