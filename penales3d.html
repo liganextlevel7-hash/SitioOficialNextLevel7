@@ -6,6 +6,9 @@
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="SkeletonUtils.js"></script>
+<script src="futbolistas-next-level.js"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--cian:#2fb8e0;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -316,6 +319,7 @@ async function figura(s,i,gk){
  const f={g:exterior,cu:g,s,gk,fase:Math.random()*9,mode:'idle',ry:0,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,bz:[-.16,.16]};
  const nm=texto(corto(s).slice(0,16),50,512,96,gk?'#7fe3ff':'#ffe27a');nm.scale.set(3.5,.66,1);nm.position.y=3.5;exterior.add(nm);
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,4.5,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.f=f;exterior.add(hit);f.hit=hit;
+ await FutbolistasNL.vestir({figura:f,contenedor:g,anterior:cuerpo,t:s.t,esc:escudo,pla,col:color,gk:null,numero:numTex(num,lum<.55)});
  return f;
 }
 
@@ -372,7 +376,7 @@ function panel(){
   $('lado').querySelectorAll('.fila').forEach(e=>e.onclick=()=>{elegir(S[e.dataset.id]);document.body.classList.remove('ab')});
 }
 function elegir(s){
-  sel=s;document.body.classList.toggle('sel',!!s);panel();if(!s){objetivo.set(0,3,-4);encuadre();return;}meta.d=13;meta.ph=1.12;meta.th=0;
+  sel=s;document.body.classList.toggle('sel',!!s);panel();if(!s){objetivo.set(0,3,-4);encuadre();return;}meta.d=8;meta.ph=1.32;meta.th=0;
   const j=s.j,k=s.porte,c=$('card');c.className='panel'+(k?' k':'');
   const g=k?[['Partidos',s.cm.size],['Recibidos',s.conc],['Por partido',s.cm.size?(s.conc/s.cm.size).toFixed(1):'—'],['Vallas invictas',s.cs],['Amarillas',s.am],['Rojas',s.ro]]
     :[['Goles',s.g],['Partidos',s.n],['Promedio',s.n?(s.g/s.n).toFixed(2):'—'],['Hat-tricks',s.hat],['Amarillas',s.am],['Rojas',s.ro]];
@@ -418,7 +422,8 @@ function animar(){
   const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
   camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.o.y+cam.d*Math.cos(cam.ph),cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   if(innerWidth<=760&&sel){camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.16,innerWidth,innerHeight)}else if(camera.view?.enabled){camera.clearViewOffset()}
-  camera.lookAt(cam.o);renderer.render(scene,camera);
+  camera.lookAt(cam.o);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
+  renderer.render(scene,camera);
 }
 
 /* ---------- arranque ---------- */
