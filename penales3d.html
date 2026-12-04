@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="GLTFLoader.js"></script>
-<script src="SkeletonUtils.js"></script>
+<script src="nl3d/three.min.js"></script>
+<script src="nl3d/GLTFLoader.js"></script>
+<script src="nl3d/SkeletonUtils.js"></script>
 <script src="futbolistas-next-level.js"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--cian:#2fb8e0;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
@@ -69,6 +69,7 @@ body.sel #card{display:block}
  .grid{margin:8px 0}.grid b{font-size:23px}#lado{height:46dvh}#ban{top:24%}
  #ctl{gap:4px;padding:4px}#ctl button{padding:8px 11px}
 }
+#msg{inset:auto;left:50%;bottom:78px;transform:translateX(-50%);width:max-content;max-width:88vw;padding:10px 18px;border-radius:10px;font:600 15px Roboto,Arial;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -118,7 +119,13 @@ function calcular(ju,pr,ev,pa){
 }
 
 /* ---------- escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.5:2));renderer.setSize(innerWidth,innerHeight);
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({antialias:true});
+}catch(error){
+  $('msg').textContent=window.THREE?'No se pudo iniciar WebGL. Revisa la aceleración gráfica del navegador.':'No se pudo cargar el motor 3D. Recarga la página cuando tengas conexión.';
+  throw error;
+}renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.5:2));renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x85bfea);scene.fog=new THREE.Fog(0x9ac5dd,110,240);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.5,400);
@@ -319,7 +326,7 @@ async function figura(s,i,gk){
  const f={g:exterior,cu:g,s,gk,fase:Math.random()*9,mode:'idle',ry:0,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,bz:[-.16,.16]};
  const nm=texto(corto(s).slice(0,16),50,512,96,gk?'#7fe3ff':'#ffe27a');nm.scale.set(3.5,.66,1);nm.position.y=3.5;exterior.add(nm);
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,4.5,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.f=f;exterior.add(hit);f.hit=hit;
- await FutbolistasNL.vestir({figura:f,contenedor:g,anterior:cuerpo,t:s.t,esc:escudo,pla,col:color,gk:null,numero:numTex(num,lum<.55)});
+ await window.FutbolistasNL?.vestir({figura:f,contenedor:g,anterior:cuerpo,t:s.t,esc:escudo,pla,col:color,gk:null,numero:numTex(num,lum<.55)});
  return f;
 }
 
@@ -405,6 +412,7 @@ $('bV').onclick=()=>{spd=spd==1?2:spd==2?3:1;$('bV').textContent='×'+spd};
 $('bS').onclick=()=>{if(R.st=='esp'||R.st=='res'){R.t=99}};
 
 /* ---------- animación ---------- */
+const movimientoReducido=matchMedia('(prefers-reduced-motion: reduce)');
 const reloj=new THREE.Clock(),aroSel=new THREE.Mesh(new THREE.RingGeometry(1.5,1.9,40),new THREE.MeshBasicMaterial({color:0x5eb50d,transparent:true,opacity:.95,side:THREE.DoubleSide}));
 aroSel.rotation.x=-Math.PI/2;aroSel.position.y=.08;aroSel.visible=false;scene.add(aroSel);
 function animar(){
@@ -422,21 +430,28 @@ function animar(){
   const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
   camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.o.y+cam.d*Math.cos(cam.ph),cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   if(innerWidth<=760&&sel){camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.16,innerWidth,innerHeight)}else if(camera.view?.enabled){camera.clearViewOffset()}
-  camera.lookAt(cam.o);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
+  camera.lookAt(cam.o);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(movimientoReducido.matches?0:dt)});
   renderer.render(scene,camera);
 }
 
 /* ---------- arranque ---------- */
+encuadre();
+cam.d=meta.d;
+animar();
 (async()=>{
   try{
-    const g=k=>fetch(SHEET+GID[k]).then(r=>r.text()).then(csv);
+    const g=async k=>{
+      const respuesta=await fetch(SHEET+GID[k]);
+      if(!respuesta.ok)throw new Error('La hoja respondió '+respuesta.status);
+      return csv(await respuesta.text());
+    };
     const [eq,pa,ju,pr,ev]=await Promise.all([g('eq'),g('pa'),g('ju'),g('pr'),g('ev')]);
     eq.forEach(e=>T[e.ID_Equipo]=e);calcular(ju,pr,ev,pa);
     if(!TOP.length||!KEE.length)throw new Error('faltan goleadores o porteros en la hoja');
     for(let i=0;i<TOP.length;i++){const f=await figura(TOP[i],i,false);f.g.position.copy(espT(i));scene.add(f.g);figs.push(f);tir.push(f);hits.push(f.hit)}
     for(let i=0;i<KEE.length;i++){const f=await figura(KEE[i],i,true);f.g.position.copy(espK(i));scene.add(f.g);figs.push(f);por.push(f);hits.push(f.hit)}
-    encuadre();cam.d=meta.d;panel();R.on=true;$('msg').remove();animar();
-  }catch(e){$('msg').textContent='No se pudo cargar la hoja: '+e.message}
+    panel();R.on=true;$('msg').remove();
+  }catch(e){$('msg').textContent='No se pudo iniciar la tanda: '+e.message}
 })();
 </script>
 </body>
