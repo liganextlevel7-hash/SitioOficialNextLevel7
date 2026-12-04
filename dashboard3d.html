@@ -7,6 +7,9 @@
 <title>Dashboard 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="SkeletonUtils.js"></script>
+<script src="futbolistas-next-level.js"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.84);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -388,6 +391,7 @@ async function crearJugador(t,i){
  const groups=[];g.traverse(o=>{if(o.isGroup)groups.push(o)});groups.reverse().forEach(fusionarMallas);
  g.position.set((Math.random()-.5)*50,0,(Math.random()-.5)*30);scene.add(g);
  const j={t,g,piernaI,piernaD,brazoI,brazoD,cabeza,up,cy:1.15,bz:[-.16,.16],nom,rodillas,codos,fase:Math.random()*9,obj:null,espera:Math.random()*2,vel:.75+Math.random()*.45,sp};
+ await FutbolistasNL.vestir({figura:j,contenedor:g,anterior:cuerpo,t:t,esc:escudo,pla,col:color,gk:null,numero:numTex(num,lum<.55)});
  hit.userData.j=j;hits.push(hit);jugadores.push(j);
 }
 function nuevoDestino(j){j.obj=new THREE.Vector3((Math.random()-.5)*62,0,(Math.random()-.5)*38)}
@@ -421,7 +425,7 @@ function elegir(j){
   document.querySelectorAll('#lista li').forEach(li=>li.classList.toggle('on',!!j&&li.dataset.id==j.t.id));
   ajustarEncuadre();
   if(!j){goal.d=Math.max(goal.d,60);goal.obj.set(0,0,0);return}
-  goal.d=12;goal.ph=1.1;
+  goal.d=8;goal.ph=1.32;
   const t=j.t,s=S[t.id],pos=orden.indexOf(t)+1;
   j.mood=pos==1&&s.p==0&&s.pj>0?'jubilo':pos<=8?'feliz':'triste';j.k=pos<=8?(9-pos)/8:0;
   const dg=s.dg!=null?s.dg:s.gf-s.gc,pr=proximo(t.ID_Equipo);
@@ -498,6 +502,7 @@ function animar(){
   const k=Math.min(1,dt*4);cam.th+=(goal.th-cam.th)*k;cam.ph+=(goal.ph-cam.ph)*k;cam.d+=(goal.d-cam.d)*k;cam.obj.lerp(goal.obj,k);
   camera.position.set(cam.obj.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.obj.y+cam.d*Math.cos(cam.ph)+1.5,cam.obj.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   camera.lookAt(cam.obj.x,cam.obj.y+(sel?2:0),cam.obj.z);
+  scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
   renderer.render(scene,camera);
 }
 
