@@ -6,6 +6,9 @@
 <title>Partidos 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="SkeletonUtils.js"></script>
+<script src="futbolistas-next-level.js"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -305,7 +308,7 @@ async function jugador(t,i,gk){
  if(!pla||gk){const badge=new THREE.Mesh(new THREE.PlaneGeometry(.115,.135),new THREE.MeshStandardMaterial({map:esc,transparent:true,roughness:.8}));badge.position.set(-.16,.62,.2);up.add(badge);}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:esc,transparent:true,depthTest:false}));sp.scale.set(1.15,1.15,1);sp.position.y=3.3;sp.renderOrder=2;g.add(sp);
  const j={g,t,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,col:color,sp};
- const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;return j;
+ const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;await FutbolistasNL.vestir({figura:j,contenedor:g,anterior:cuerpo,t:t,esc:esc,pla,col:color,gk:gk,numero:numTex(num,lum<.55)});return j;
 }
 
 
@@ -378,7 +381,7 @@ function panel(){
 }
 function elegir(t){
  sel=t;document.body.classList.toggle('sel',!!t);if(!t){meta.d=innerWidth<=760?100:70;objetivo.set(0,0,innerWidth<=760?0:5);return;}
- meta.d=innerWidth<=760?30:22;meta.ph=Math.min(meta.ph,1.15);const j=anim.find(x=>x.t.id===t.id);if(j)objetivo.copy(j.g.position);
+ meta.d=innerWidth<=760?9:8;meta.ph=1.32;const j=anim.find(x=>x.t.id===t.id);if(j)objetivo.copy(j.g.position);
  const mios=P.filter(p=>NL7Juegos.involucra(p,t.id)),jug=mios.filter(p=>NL7Juegos.estado(p)==='jugado'),prog=mios.filter(p=>NL7Juegos.estado(p)==='programado'),sin=mios.filter(p=>NL7Juegos.estado(p)==='pendiente'),{r,contado,b}=resumenEquipo(t);
  const lista=a=>a.map(p=>{const rv=T[p.Equipo_Local===t.id?p.Equipo_Visita:p.Equipo_Local];return `<div class="fila"><img src="${esc(rv?.URL||'')}" alt=""><div class="m">${esc(rv?.Nombre||'Por definir')}<small>${esc(juegoTexto(p,t))} · ID ${esc(p.ID_Partido)}<br>${esc(p.Fecha||'Sin fecha')}${p.Hora?' · '+esc(hora(p.Hora)):''}${NL7Juegos.estado(p)==='jugado'?' · '+esc(p.Goles_Local)+' - '+esc(p.Goles_Visita):''}${p.Ganado_Por==='Penales'?' · Penales':''}</small></div><button class="ver-partido" data-ver="${esc(p.ID_Partido)}">Ver partido</button></div>`}).join('')||'<p class="vacio">Ninguno</p>';
  $('card').innerHTML=`<button id="x" aria-label="Cerrar">×</button><div class="cab"><img src="${esc(t.URL)}" alt=""><div><h2>${esc(t.Nombre)}</h2><div class="ds">${esc(t.Descripción||'')}</div></div></div><div class="desc"><b>${esc(resumenTexto(t))}</b><br>${r.local} como local · ${r.visita} como visitante · ${r.programados} programados${b.excedentes?'<br>Hay '+b.excedentes+' cruce(s) de más registrado(s), por revisar.':''}${contado?'<br>El juego contado contra Puebla 450 no fue disputado.':''}${t.id==='18'?'<br>Descanso inicial: 20/09/2026.':''}</div><div class="tit">Jugados (${jug.length})</div>${lista(jug)}<div class="tit">Programados (${prog.length})</div>${lista(prog)}<div class="tit">Pendientes registrados (${sin.length})</div>${lista(sin)}`;
@@ -566,7 +569,8 @@ function animar(){
   idle+=dt;if(!sel&&!reduce&&idle>4&&!ptr.size)meta.th+=dt*.05;
   const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
   camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
-  camera.lookAt(cam.o.x,sel?2:0,cam.o.z);renderer.render(scene,camera);
+  camera.lookAt(cam.o.x,sel?2:0,cam.o.z);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
+  renderer.render(scene,camera);
 }
 
 /* ---------- arranque ---------- */
