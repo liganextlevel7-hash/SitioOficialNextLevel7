@@ -1662,7 +1662,7 @@ async function consultarGoleadores(consulta, alEncontrarEquipo) {
 }
 
 window.NextLevel7Chat = {
-  enlaces: { partidos: 'partidos.html', tabla: 'tablaGeneral.html', pendientes: 'partidos.html', goleadores: 'jugadores.html' },
+  enlaces: { radio: 'radio-oficial.html#input-buscar', partidos: 'partidos.html', tabla: 'tablaGeneral.html', pendientes: 'partidos.html', goleadores: 'jugadores.html' },
   async consultar(tipo, consulta, alEncontrarEquipo) {
     if (tipo === 'goleadores') return consultarGoleadores(consulta, alEncontrarEquipo);
     await cargaCarrusel;
@@ -1726,6 +1726,7 @@ window.NextLevel7Chat = {
     ['goleadores', 'Goleadores', 'consultar los goleadores'],
     ['inscripciones', 'Inscripciones', 'pedir información para inscribir un equipo'],
     ['renta', 'Rentar una cancha', 'consultar disponibilidad para rentar una cancha'],
+    ['radio', 'Pedir música en la Radio Oficial', 'pedir una canción'],
     ['contacto', 'Hablar por WhatsApp', 'pedir información']
   ];
 
@@ -1741,10 +1742,22 @@ window.NextLevel7Chat = {
       button { border: 0; }
       button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #ddff76; outline-offset: 3px; }
       #open, .send { background: #d4ff56; color: #171221; border-radius: 24px; padding: 11px 16px; font-weight: 750; }
-      .avatar { width: 38px; height: 38px; display: inline-block; flex: none; overflow: hidden; border-radius: 50%; background: #503568; vertical-align: middle; }
-      .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+      .avatar { width: 52px; aspect-ratio: 2 / 3; display: block; flex: none; }
+      .avatar picture, .avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }
       .title { display: flex; gap: 9px; align-items: center; }
-      #open { display: flex; gap: 8px; align-items: center; padding: 5px 13px 5px 5px; margin-left: auto; box-shadow: 0 6px 25px #0006; }
+      #open { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 7px; margin-left: auto; background: transparent; padding: 0; }
+      #open .avatar { width: clamp(52px, 8vh, 68px); }
+      #open .etiqueta {
+        position: relative; margin-top: 1px; max-width: 128px; padding: 6px 12px;
+        background: #d4ff56; border: 2px solid #211529; border-radius: 48% / 42%;
+        color: #211529; font-weight: 800; font-style: italic; line-height: 1.15;
+        text-align: center; box-shadow: -1px 3px 0 #211529;
+      }
+      #open .etiqueta::after {
+        content: ''; position: absolute; right: -7px; top: 55%; width: 10px; height: 8px;
+        background: #d4ff56; border-right: 2px solid #211529; border-top: 2px solid #211529;
+        transform: skewX(32deg) rotate(34deg);
+      }
       section { width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 34px); overflow: auto; background: #1d162a; border: 1px solid #655480; border-radius: 20px; box-shadow: 0 12px 40px #0007; }
       header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: #e0ff88; background: #312243; }
       #close { border-radius: 8px; background: transparent; color: white; font-size: 23px; min-width: 40px; min-height: 40px; }
@@ -1758,11 +1771,11 @@ window.NextLevel7Chat = {
       input { min-width: 0; width: 100%; padding: 9px; border: 1px solid #a18cb9; border-radius: 8px; color: white; background: #1d162a; font-size: 16px; }
       a { display: block; width: fit-content; color: #d4ff56; padding: 7px 0; }
     </style>
-    <button id="open" type="button" aria-controls="panel" aria-expanded="false"><span class="avatar" aria-hidden="true"></span>¿En qué te ayudo?</button>
+    <button id="open" aria-label="Abrir el chat de ayuda" type="button" aria-controls="panel" aria-expanded="false"><span class="avatar" aria-hidden="true"></span><span class="etiqueta">Toca aquí para abrir el chat</span></button>
     <section id="panel" aria-labelledby="title" hidden>
       <header><span class="title"><span class="avatar" aria-hidden="true"></span><strong id="title">Asistente Next Level 7</strong></span><button id="close" type="button" aria-label="Cerrar chat">×</button></header>
       <div class="body">
-        <p>¡Hola! ¿Qué quieres consultar?</p>
+        <p>¿Qué quieres consultar?</p>
         <nav aria-label="Opciones del chat"></nav>
         <div id="answer" role="status"></div>
         <form hidden>
@@ -1774,20 +1787,28 @@ window.NextLevel7Chat = {
       </div>
     </section>`;
 
-  const retrato = document.querySelector('#ccard-reglamento .rg-torso');
+  const retrato = document.querySelector('.escudo-con-entrenador picture');
   for (const marco of root.querySelectorAll('.avatar')) {
     if (!retrato) {
       marco.hidden = true;
       continue;
     }
-    const imagen = document.createElement('img');
+    const copia = retrato.cloneNode(true);
+    const imagen = copia.querySelector('img');
+    imagen.removeAttribute('class');
     imagen.alt = '';
     imagen.addEventListener('error', () => { marco.hidden = true; });
-    imagen.src = retrato.src;
-    marco.append(imagen);
+    marco.append(copia);
   }
 
   const open = root.querySelector('#open');
+  const etiqueta = open.querySelector('.etiqueta');
+  const invitacion = etiqueta.textContent;
+  const pregunta = '¿En qué te puedo ayudar?';
+  window.setInterval(() => {
+    if (open.hidden || document.hidden) return;
+    etiqueta.textContent = etiqueta.textContent === invitacion ? pregunta : invitacion;
+  }, 4000);
   const close = root.querySelector('#close');
   const panel = root.querySelector('section');
   const nav = root.querySelector('nav');
@@ -1829,6 +1850,27 @@ window.NextLevel7Chat = {
     }
   }
 
+  async function mostrarRadio(turno) {
+    const pasos = 'Para poner música en la fila de la cancha:\n1. Abre la Radio Oficial.\n2. En «Buscar música», escribe la canción o el artista y toca «Buscar».\n3. Toca «Agregar» junto a tu canción. Si te pide tu nombre, escríbelo.\n4. Verás «¡Canción agregada a la cola!» cuando quede en la fila.';
+    answer.textContent = pasos;
+    try {
+      const base = 'https://liga-next-level-7-default-rtdb.firebaseio.com/jukebox/';
+      const leer = async ruta => {
+        const respuesta = await fetch(base + ruta + '.json', { cache: 'no-store' });
+        if (!respuesta.ok) throw new Error();
+        return respuesta.json();
+      };
+      const [sesion, cancion] = await Promise.all([leer('activeAdminSession/sessionId'), leer('nowPlaying/title')]);
+      if (turno !== request) return;
+      const estado = !sesion ? 'La cabina de la Radio Oficial está desconectada.'
+        : cancion ? 'La Radio Oficial tiene en reproducción: ' + cancion + '.'
+        : 'La cabina está conectada y aún no aparece una canción en reproducción.';
+      answer.textContent = estado + '\n\n' + pasos;
+    } catch {
+      if (turno === request) answer.textContent = 'No pude consultar el estado de la radio.\n\n' + pasos;
+    }
+  }
+
   function select(action, button) {
     request++;
     selected = action;
@@ -1837,6 +1879,12 @@ window.NextLevel7Chat = {
     showPortal(action);
     showWhatsapp(action);
     form.hidden = !['partidos', 'tabla', 'pendientes', 'goleadores'].includes(action[0]) || typeof config.consultar !== 'function';
+    if (action[0] === 'radio') {
+      whatsapp.hidden = true;
+      portal.textContent = 'Abrir la Radio Oficial para agregar música';
+      mostrarRadio(request);
+      return;
+    }
     const termino = action[0] === 'goleadores' ? 'Equipo o jugador' : 'Nombre del equipo';
     input.placeholder = termino;
     input.setAttribute('aria-label', termino);
