@@ -31,9 +31,9 @@ async function cargarEquiposNL7() {
   logosEquipos = logoTmp;
 }
 
-// Se conserva la base de 15 partidos que utiliza la página original.
+const PARTIDOS_BASE_ASISTENCIA = 13;
 function porcentajeAsistencia(asistencias) {
-  return Math.round((asistencias / 15) * 100) + '%';
+  return Math.round((asistencias / PARTIDOS_BASE_ASISTENCIA) * 100) + '%';
 }
 
 // Compatibilidad con el HTML anterior al rediseño.
@@ -81,7 +81,7 @@ function porteroCardHTML(j, asistencias, amarillas, rojas) {
 }
 function jugadorCardHTML(j, goles, porcentaje, suspendido, golesRec, amarillas, rojas) {
   const esPortero = golesRec !== undefined && golesRec !== null;
-  return tarjetaJugador(j, [[esPortero ? 'Goles recibidos' : 'Goles',esPortero ? golesRec : goles],['Asistencia',porcentaje+'%'],['🟨 Amarillas',amarillas||0],['🟥 Rojas',rojas||0],['Suspendido',suspendido]]);
+  return tarjetaJugador(j, [[esPortero ? 'Goles recibidos' : 'Goles',esPortero ? golesRec : goles],['Asistencia',porcentaje],['🟨 Amarillas',amarillas||0],['🟥 Rojas',rojas||0],['Suspendido',suspendido]]);
 }
 
 (function() {
@@ -329,10 +329,16 @@ async function cargarJugadores() {
   });
 
   const asistMap = {};
+  const asistenciasContadas = new Set();
   partFilas.slice(1).forEach(f => {
     const p = f.split(",");
     const id = p[4]?.trim();
-    if (p[5]?.trim() === "TRUE" && id) asistMap[id] = (asistMap[id] || 0) + 1;
+    const partido = p[1]?.trim();
+    if (!partido || !id || p[5]?.trim() !== "TRUE") return;
+    const clave = JSON.stringify([id, partido]);
+    if (asistenciasContadas.has(clave)) return;
+    asistenciasContadas.add(clave);
+    asistMap[id] = (asistMap[id] || 0) + 1;
   });
 
   const golesRecibidosMap = {}, partidosEquipoMap = {}, partidosInfo = {};
@@ -472,7 +478,7 @@ async function cargarJugadores() {
       const rojas = rojasMap[j.id] || 0;
       const amarillas = amarillasMap[j.id] || 0;
       const asist = asistMap[j.id] || 0;
-      const porcentaje = Math.round((asist / 15) * 100);
+      const porcentaje = porcentajeAsistencia(asist);
       const suspendido = rojas > 0 ? "Sí" : "No";
       // Si es portero, se le cargan todos los goles que recibió su equipo (misma regla que el Top 5 Porteros)
       const golesRec = j.posicion === "Portero" ? (golesRecibidosMap[j.equipo] || 0) : null;
@@ -480,7 +486,7 @@ async function cargarJugadores() {
       statsEquipoArr.push(statsFicha(j, [
         golesRec !== null ? { l: '🥅 GOL REC', v: golesRec } : { l: '⚽ GOLES', v: goles },
         ...(golesRec !== null ? [{ l: '🧤 PJ', v: partidosEquipoMap[j.equipo] || 0 }] : []),
-        { l: '🎯 ASISTENCIA', v: porcentaje + '%' },
+        { l: '🎯 ASISTENCIA', v: porcentaje },
         { l: '🟡 AMARILLAS', v: amarillas },
         { l: '🔴 ROJAS', v: rojas },
         { l: '⛔ SUSPENDIDO', v: suspendido }
