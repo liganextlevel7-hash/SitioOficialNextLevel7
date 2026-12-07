@@ -1050,6 +1050,8 @@ async function downloadPNGDescansos(){
 }
 function partidosAtrasadosPNG(fecha) {
  const G = NL7Juegos;
+ const aviso = G.avisoCierreFecha?.(fecha);
+ if (aviso) return aviso;
  const control = G.controlFechas(todosPartidos, todosEquipos, fecha);
  const equipos = control?.equipos.filter(e => e.atrasados > 0) || [];
  if (!equipos.length) return '';
