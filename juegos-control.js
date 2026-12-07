@@ -62,7 +62,24 @@ function controlFechas(partidos,equipos,valor){
  const especial=nombre.includes('galacticos');return {equipo:e.Nombre,antes:previos,delDia,programadosPrevios,esperadosAntes:antes,esperadosCierre:alCierre,atrasados:especial||sinfecha?null:Math.max(0,antes-previos),quedarian:especial||sinfecha?null:Math.max(0,alCierre-previos-programadosPrevios-delDia),especial,sinfecha};});
  return {fecha:valor,antes,alCierre,equipos:lista};
 }
-function leyendaFechas(partidos,equipos,valor){const d=controlFechas(partidos,equipos,valor);if(!d)return '';const atrasados=d.equipos.filter(e=>e.atrasados>0),res=atrasados.map(e=>`<div><b>${esc(e.equipo)}</b>: ${e.antes} jugados/contados; faltan <b>${e.atrasados}</b> para estar al corriente antes de esta fecha. ${e.delDia} en esta fecha${e.programadosPrevios?' y '+e.programadosPrevios+' programados del 6 de diciembre incluidos en la proyección':''}; ${e.quedarian} quedarían atrasados si se juegan los programados.</div>`).join('');
+function avisoCierreFecha(valor){
+ const dia=fmt(fecha(valor));
+ let titulo, primero, segundo;
+ if(dia==='13/12/2026'){
+   titulo='Cierre de jornada · Domingo 13 de diciembre';
+   primero='<b>Deportivo Azul</b> llega con 9 juegos. Este domingo jugará dos y quedará con <b>11</b>. Para que no tenga que disputar tres partidos el mismo día, su encuentro contra Diablos se jugará en enero. <b>Diablos</b> descansa y se queda con <b>11 juegos</b>. También descansan <b>Unión 8, Real Alcohólicos y Real Family Chautenco</b>, que ya tienen <b>12 juegos cada uno</b>. Los demás equipos activos completan sus 12 juegos este domingo.';
+   segundo='El <b>domingo 3 de enero de 2027</b>, Deportivo Azul y Diablos se enfrentarán entre sí y cada uno jugará un segundo partido. Así, <b>los 14 equipos cerrarán con 13 juegos cada uno</b>.';
+ }else if(dia==='03/01/2027'){
+   titulo='Cierre de la fase regular · Domingo 3 de enero de 2027';
+   primero='Deportivo Azul y Diablos llegan con <b>11 juegos cada uno</b>. Hoy disputarán jornada doble. <b>Deportivo Azul</b> jugará a las 9:00 contra Cuervos F.C. y a las 10:00 contra Diablos. <b>Diablos</b> completará su segundo partido a las 11:00 contra Atlético San Francisco.';
+   segundo='Los otros 12 equipos llegan con 12 juegos y disputarán uno más. <b>Al terminar la jornada, los 14 equipos habrán completado sus 13 partidos.</b>';
+ }else return '';
+ return `<div style="font-weight:bold;color:#b5e874;margin-bottom:6px">${titulo}</div><div>${primero}</div><div style="margin-top:6px">${segundo}</div>`;
+}
+function leyendaFechas(partidos,equipos,valor){
+ const aviso=avisoCierreFecha(valor);
+ if(aviso)return aviso;
+ const d=controlFechas(partidos,equipos,valor);if(!d)return '';const atrasados=d.equipos.filter(e=>e.atrasados>0),res=atrasados.map(e=>`<div><b>${esc(e.equipo)}</b>: ${e.antes} jugados/contados; faltan <b>${e.atrasados}</b> para estar al corriente antes de esta fecha. ${e.delDia} en esta fecha${e.programadosPrevios?' y '+e.programadosPrevios+' programados del 6 de diciembre incluidos en la proyección':''}; ${e.quedarian} quedarían atrasados si se juegan los programados.</div>`).join('');
  return `<div style="font-size:16px;font-weight:bold;color:#b5e874;margin-bottom:8px">Control de juegos por fechas · ${esc(valor)}</div><div>Antes de esta fecha debían llevar <b>${d.antes}</b> juegos; al concluirla, <b>${d.alCierre}</b>. Se conserva el inicio del torneo: 20/09/2026, un juego por domingo y meta de ${JORNADAS}.</div><div style="margin-top:8px">${res||'Sin atraso por cantidad de juegos antes de esta fecha entre los equipos con fechas completas.'}</div><div style="margin-top:8px;color:#d5dfcc">Los partidos jugados contra bajas cuentan. Deportivo Azul conserva su juego contado. Galácticos: caso especial, sin atraso automático. Este control compara cantidades a la fecha; no asigna una fecha original a cada ID.</div>`;}
 
 async function pngCarta(canvas){
@@ -75,5 +92,5 @@ async function pngCarta(canvas){
  return new Blob(partes,{type:'image/png'});
 }
 
-window.NL7Juegos={pngCarta,controlFechas,leyendaFechas,text,esc,estado,esCubierto,balance,resumenHTML,fecha,fmt,id,involucra,numero,etiqueta,prevista,control,correcciones,resumen,meta,fechasHTML,tarjetasExtra,tabla,documento};
+window.NL7Juegos={avisoCierreFecha,pngCarta,controlFechas,leyendaFechas,text,esc,estado,esCubierto,balance,resumenHTML,fecha,fmt,id,involucra,numero,etiqueta,prevista,control,correcciones,resumen,meta,fechasHTML,tarjetasExtra,tabla,documento};
 })();
