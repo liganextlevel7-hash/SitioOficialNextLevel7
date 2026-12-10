@@ -63,6 +63,8 @@ body.tc #touch{display:block}
 <div class="help"><b>Mover</b> WASD o flechas · <b>Tiro</b> mantén Espacio y suelta · <b>Pase</b> K · <b>Cambiar jugador</b> L<br>En celular: joystick y botones en pantalla. Partido de 2 minutos, 4 contra 4.</div></div></div>
 <div id="fin"><div class="box panel"><h2 id="fr" style="font-size:52px;color:var(--gold)"></h2><h1 id="fs" style="margin:6px 0 16px"></h1><button class="go" id="again">Revancha</button> <button class="go" id="chg" style="background:#284b15;color:#fff">Cambiar equipos</button></div></div>
 <script>
+window.addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.innerHTML='Error: '+e.message+'<br><small style="font-size:14px;letter-spacing:0">Mándame este texto para arreglarlo</small>'});
+if(typeof THREE==='undefined')document.getElementById('msg').textContent='No cargó three.js (revisa tu conexión)';
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=1894947293';
 const $=id=>document.getElementById(id),DUR=120,PW=74,PH=48.6,BX=PW/2,BZ=PH/2-.8,GW=4.5;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -188,9 +190,9 @@ addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspe
 function llenar(){const o=teams.map((t,i)=>`<option value="${i}">${t.Nombre.replace(/</g,'&lt;')}</option>`).join('');$('sA').innerHTML=o;$('sB').innerHTML=o;$('sB').value=Math.min(1,teams.length-1);
  const ic=()=>{$('iA').src=teams[$('sA').value].URL;$('iB').src=teams[$('sB').value].URL};$('sA').onchange=$('sB').onchange=ic;ic()}
 $('start').onclick=arrancar;$('again').onclick=arrancar;$('chg').onclick=()=>{$('fin').style.display='none';$('hud').style.display='none';$('menu').style.display='grid';st='menu'};
-(async()=>{try{const r=await fetch(SHEET);if(!r.ok)throw 0;teams=parseCSV(await r.text()).filter(e=>(e.Status||'').toLowerCase()=='activo'&&!['11','15'].includes(e.ID_Equipo)).map(e=>({...e,id:e.ID_Equipo,Nombre:e.Nombre||'Equipo'}));if(teams.length<2)throw 0}
+(async()=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);const r=await fetch(SHEET,{signal:ac.signal});clearTimeout(to);if(!r.ok)throw 0;teams=parseCSV(await r.text()).filter(e=>(e.Status||'').toLowerCase()=='activo'&&!['11','15'].includes(e.ID_Equipo)).map(e=>({...e,id:e.ID_Equipo,Nombre:e.Nombre||'Equipo'}));if(teams.length<2)throw 0}
  catch(e){teams=DEMO;$('fuente').textContent='Modo demo: no pude leer tu hoja desde aquí. Al abrir el archivo en tu portal se cargan tus equipos.'}
- llenar();$('msg').remove();requestAnimationFrame(loop)})();
+ try{llenar()}catch(e){document.getElementById('msg').textContent='Error: '+e.message;return}$('msg').remove();requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
