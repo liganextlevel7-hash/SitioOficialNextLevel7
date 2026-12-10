@@ -163,7 +163,7 @@ function fin(){st='fin';$('fin').style.display='grid';$('fr').textContent=score[
 async function arrancar(){const A=teams[$('sA').value],B=teams[$('sB').value];if(A==B)return;$('start').textContent='Cargando…';
  const w=(t,i)=>t.shirt||(async()=>{const def=t.demo?new THREE.Color(t.demo):new THREE.Color().setHSL((i*.137)%1,.55,.42);t.shirt=await colorImg(t.Color_Playera,def);t.short=campo(t,/short|pantalon/)||t.shirt.clone().multiplyScalar(.55);t.sock=campo(t,/calcet|media/)||t.shirt.clone().lerp(new THREE.Color(0xffffff),.4)})();
  await Promise.all([w(A,teams.indexOf(A)),w(B,teams.indexOf(B))]);
- if(A.shirt.distanceTo(B.shirt)<.35){const o=B.shirt.getHSL({}).l>.5?new THREE.Color(0x1b1b1b):new THREE.Color(0xffffff);B.shirt=o;B.short=o.clone().multiplyScalar(.7);B.sock=o}
+ if(Math.hypot(A.shirt.r-B.shirt.r,A.shirt.g-B.shirt.g,A.shirt.b-B.shirt.b)<.35){const o=B.shirt.getHSL({}).l>.5?new THREE.Color(0x1b1b1b):new THREE.Color(0xffffff);B.shirt=o;B.short=o.clone().multiplyScalar(.7);B.sock=o}
  TM=[A,B];$('hL').src=A.URL;$('hV').src=B.URL;$('nL').textContent=A.Nombre;$('nV').textContent=B.Nombre;score=[0,0];$('sc').textContent='0 - 0';tl=DUR;
  build();kickoff(0);$('menu').style.display='none';$('fin').style.display='none';$('hud').style.display='flex';$('start').textContent='Jugar';st='play'}
 /* ---------- entradas ---------- */
