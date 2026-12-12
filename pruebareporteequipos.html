@@ -43,10 +43,12 @@ h1{font-size:clamp(28px,7cqw,80px);line-height:1;letter-spacing:-.04em;font-weig
 #versos{position:relative;background:var(--tone);filter:saturate(1.1);border-radius:8px;padding:28px;margin-top:20px;font:700 clamp(22px,4.5cqw,36px)/1.45 "Helvetica Neue",Arial,sans-serif;color:#ffffff80;max-height:50vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;scroll-behavior:smooth}
 #versos div{padding:4px 0;transition:color .25s}#versos:fullscreen{max-height:none;padding:12vh 10vw;font-size:clamp(26px,4vw,60px)}
 #versos[hidden]+button{display:none}
+body:not(.haylyr) .lyrbtn{display:none}
 #versos+button{margin-top:10px}
-#yt-player-container,#transport,#btn-saltar{display:none}
+#transport,#btn-saltar{display:none}
+#yt-player-container{position:fixed;right:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 .dj #yt-player-container{display:block}.dj #transport{display:flex}.dj #guestNote{display:none}
-#yt-player{width:100%;aspect-ratio:16/9;height:auto;min-height:200px;margin-top:20px;border-radius:8px}
+#yt-player{width:200px;height:200px}
 #diagnosis{font-size:13px;color:#b3b3b3;margin-top:8px}
 #results{padding:20px 16px 8px;background:#0000002e}#results:has(#resultados:empty){display:none}
 #results .head{display:flex;justify-content:space-between;align-items:center;padding:0 8px}
@@ -105,7 +107,7 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 <div id="side"><nav class="panel">
 <button class="links selected" onclick="jump('now-playing')"><svg viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7Q2 12 7 17M17 7Q22 12 17 17"/></svg>Radio oficial</button>
 <button class="links" onclick="pick()"><svg viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M15 15L21 21"/></svg>Buscar</button>
-<button class="links" onclick="showLyrics()"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Letra</button></nav>
+<button class="links lyrbtn" onclick="showLyrics()"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Letra</button></nav>
 <div class="panel"><h3>Tu biblioteca</h3>
 <a class="links lib" href="index.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></span>Inicio del portal</a>
 <a class="links lib" href="radio.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7Q2 12 7 17M17 7Q22 12 17 17M4 4Q-3 12 4 20M20 4Q27 12 20 20"/></svg></span>Otras radios</a>
@@ -157,7 +159,7 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 <footer><div class="track"><img hidden id="mini" alt="" onload="this.hidden=false" onerror="this.hidden=true"><div class="info"><b id="titleMini">Next Level 7</b><small id="artistMini">Radio oficial</small></div></div>
 <div id="meter"><div id="guestNote">EN VIVO · Audio en la cancha</div><div id="transport" class="row"><button id="btn-escuchar">Escuchar</button><button id="pause" aria-label="Pausar o reproducir"></button><button id="btn-saltar" title="Siguiente" aria-label="Siguiente"><svg class="f" viewBox="0 0 24 24"><path d="M6 5L16 12L6 19ZM17 5H19.5V19H17Z"/></svg></button></div>
 <div class="row bar"><small id="elapsed">0:00</small><progress id="timeline" max="1" value="0"></progress><small id="total">–:––</small></div></div>
-<div class="row sound"><button onclick="showLyrics()" aria-label="Letra"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button onclick="jump('queue')" aria-label="Cola"><svg viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H14"/></svg></button><input id="volume" type="range" value="80" aria-label="Volumen"></div></footer>
+<div class="row sound"><button class="lyrbtn" onclick="showLyrics()" aria-label="Letra"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button onclick="jump('queue')" aria-label="Cola"><svg viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H14"/></svg></button><input id="volume" type="range" value="80" aria-label="Volumen"></div></footer>
 <script>
 const el=id=>document.getElementById(id);
 const PLAY='<svg class="f" viewBox="0 0 24 24"><path d="M7 4L20 12L7 20Z"/></svg>',PAUSE='<svg class="f" viewBox="0 0 24 24"><path d="M6 4H10V20H6ZM14 4H18V20H14Z"/></svg>';
@@ -861,11 +863,11 @@ el('elapsed').textContent=clock(t);el('total').textContent=d?clock(d):'–:–�
 el('pause').innerHTML=local&&ytPlayer.getPlayerState()===1?PAUSE:PLAY;
 el('volume').disabled=!local;if(local&&document.activeElement!==el('volume'))el('volume').value=ytPlayer.getVolume();
 },500);
-window.resetLyric=()=>{loaded=false;seq++;words=[];last=-1;lyric.replaceChildren();lyric.hidden=true;toggle.hidden=true};
+window.resetLyric=()=>{loaded=false;seq++;words=[];last=-1;lyric.replaceChildren();lyric.hidden=true;toggle.hidden=true;document.body.classList.remove('haylyr')};
 toggle.onclick=()=>{lyric.hidden=!lyric.hidden;toggle.textContent=lyric.hidden?'Mostrar letra':'Ocultar letra'};
 async function loadWords(){
 let np=estadoActualCache,id=++seq;
-const none=()=>{if(id===seq){lyric.hidden=true;toggle.hidden=true;words=[];lyric.replaceChildren()}};
+const none=()=>{if(id===seq){document.body.classList.remove('haylyr');lyric.hidden=true;toggle.hidden=true;words=[];lyric.replaceChildren()}};
 if(!np)return none();
 try{
 let title=clean(np.title),artist=artistOf(np),qs=[];
@@ -886,7 +888,7 @@ let d=document.createElement('div');d.textContent=m[3].trim()||'♫';tmp.push({e
 if(!tmp.length)return none();
 tmp.sort((a,b)=>a.t-b.t);if(id!==seq)return;
 lyric.replaceChildren(...tmp.map(w=>w.el));words=tmp;last=-1;
-lyric.hidden=false;toggle.hidden=false;toggle.textContent='Ocultar letra';lyric.scrollTop=0;
+document.body.classList.add('haylyr');lyric.hidden=false;toggle.hidden=false;toggle.textContent='Ocultar letra';lyric.scrollTop=0;
 }catch{none()}};
 setInterval(()=>{
  if(!want)return;
