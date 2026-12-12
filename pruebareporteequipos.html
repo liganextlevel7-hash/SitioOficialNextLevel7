@@ -1,60 +1,1042 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Next Level 7 · Radio Oficial</title>
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Next Level 7 - Radio en Vivo</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1050px;padding:4vw 18px;background:radial-gradient(ellipse at top,#243344,transparent 65%),#090e15;color:#edf4fc;font:15px Arial}header,section,.row,form{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{margin-bottom:26px}strong{font:italic 900 23px Arial;letter-spacing:-1px}em,b{color:#bdff55}small,label,summary{font:bold 12px monospace;letter-spacing:1px;color:#adc1d5}main,article{background:linear-gradient(140deg,#293443,#131c28);border:1px solid #46566b;border-radius:15px;padding:18px;box-shadow:0 10px 25px #0004}#screen{background:#061315;border:3px inset #364858;padding:18px;margin:15px 0;border-radius:8px;position:relative;overflow:hidden}canvas{width:100%;height:100px;display:block;margin-top:10px}h1{font:700 clamp(24px,5vw,46px) monospace;color:#bcff60;margin:10px 0;overflow-wrap:anywhere}button,input,select,summary{font:bold 14px Arial;border:1px solid #516278;background:#253347;color:white;border-radius:8px;padding:11px;cursor:pointer}input{min-width:0;background:#101925;flex:1;cursor:text}button:hover,summary:hover{border-color:#bdff55}.lime{background:#bdff55;color:#101820;border-color:transparent}section{flex-wrap:wrap}aside{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}article{min-width:0}h2{margin:0 0 14px;font-size:19px}.song{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff15}.song span{flex:1;overflow-wrap:anywhere}.song i{background:linear-gradient(135deg,#92edc9,#316995);padding:11px;border-radius:6px;color:#0d2028;font:bold 15px monospace}.song:nth-child(even) i{filter:hue-rotate(85deg)}p,footer{color:#b5c5d5;line-height:1.5;font-size:14px}footer{margin:20px 0}form{flex-wrap:wrap}#vol{max-width:140px;accent-color:#bcff55}#msg{color:#ffcc77} [hidden]{display:none!important}@media(max-width:650px){aside{grid-template-columns:1fr}strong{font-size:19px}main,article{padding:12px}header small{font-size:10px}#vol{max-width:90px}}
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #16294a 0%, #0d1b30 60%, #0a1830 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-align: center;
+    padding: 30px 12px;
+    box-sizing: border-box;
+  }
+
+  a.volver {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    color: #111;
+    background: linear-gradient(145deg, #ffd700, #f5c518);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.75rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    z-index: 10;
+  }
+  a.volver:hover { transform: scale(1.05); }
+
+  /* ===== BLOQUE ÚNICO: logo + reproductor + badge ===== */
+  .radio-widget {
+    width: 420px;
+    max-width: 95vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .radio-widget .logo {
+    width: 100%;
+    max-width: 400px;
+    filter: drop-shadow(0 0 15px rgba(0,0,0,0.7));
+    position: relative;
+    z-index: 2;
+  }
+
+  .player-card {
+    background: rgba(10, 10, 10, 0.92);
+    border: 2px solid #ffd700;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    margin-top: -60px;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+  }
+
+  .live-badge {
+    background: #b00020;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 14px;
+    letter-spacing: 1px;
+    box-shadow: 0 0 12px rgba(176,0,32,0.6);
+    animation: pulse 1.5s infinite;
+    display: inline-block;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(176,0,32,0.6); }
+    70% { box-shadow: 0 0 0 12px rgba(176,0,32,0); }
+    100% { box-shadow: 0 0 0 0 rgba(176,0,32,0); }
+  }
+
+  /* Reproductor de YouTube oculto: solo se usa el audio */
+  #yt-player-container {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ===== Ahora suena ===== */
+  .now-playing {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .now-playing .np-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .now-playing img {
+    width: 92px;
+    height: 92px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #111;
+  }
+  .now-playing .info { min-width: 0; flex: 1; }
+  .now-playing .titulo {
+    font-size: 1.15rem;
+    font-weight: bold;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .now-playing .agregado-por {
+    font-size: 0.78rem;
+    color: #9fd8ff;
+    margin-top: 4px;
+  }
+  .now-playing #btn-saltar { align-self: flex-end; }
+
+  /* ===== Buscador ===== */
+  .buscador {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .buscador input {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid #245;
+    background: #071019;
+    color: #fff;
+    font-size: 0.85rem;
+    outline: none;
+    min-width: 0;
+  }
+  .buscador input:focus { border-color: #ffd700; }
+  .buscador button {
+    background: linear-gradient(145deg, #ffd700, #0080c0);
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    border-radius: 12px;
+    padding: 0 14px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .buscador button:disabled { opacity: 0.5; cursor: default; }
+
+  .resultados, .cola-lista {
+    text-align: left;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 4px;
+  }
+
+  .item-fila {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .item-fila img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #111;
+  }
+  .item-fila .info { flex: 1; min-width: 0; }
+  .item-fila .titulo {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-fila .sub {
+    font-size: 0.68rem;
+    color: #8aa;
+  }
+  .item-fila button {
+    background: #ffd700;
+    border: none;
+    color: #111;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .item-fila button:disabled {
+    background: #444;
+    color: #999;
+    cursor: default;
+  }
+
+  .seccion-titulo {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6cf;
+    margin: 14px 0 6px;
+    text-align: left;
+  }
+
+  .estado-msg {
+    font-size: 0.72rem;
+    color: #ff8a65;
+    text-align: left;
+    margin-top: 6px;
+    min-height: 14px;
+  }
+
+  .cupo-msg {
+    font-size: 0.68rem;
+    color: #8aa;
+    text-align: left;
+    margin-top: 8px;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: #245; border-radius: 4px; }
 </style>
-<header><strong>NEXT LEVEL <em>7</em> / RADIO</strong><small>PRUEBA LOCAL</small></header>
-<main><div class=row><small>RADIO OFICIAL • FÚTBOL 7</small><b id=statusText>INVITADO</b></div>
-<div id=screen><div class=row><small id=state>EN ESPERA</small><b id=clock>00:00</b></div><h1 id=titleText>Next Level Radio</h1><small id=by>Elige una canción para la cancha</small><canvas width=950 height=120></canvas></div>
-<details id=login><summary>Tomar la radio con clave</summary><p>Usa la clave de prueba <b>7777</b>. El audio saldrá por este dispositivo.</p><form id=access><input id=pin type=password placeholder="Clave de prueba" required><button class=lime>Entrar y reproducir</button></form></details>
-<section hidden id=controls><button id=play class=lime>Pausa</button><button id=skip>Siguiente ⏭</button><label for=vol>VOL</label><input id=vol type=range value=45><select aria-label="Música de fondo" id=mode><option>Día</option><option>Noche</option><option>Fiesta</option><option>General</option></select><button id=leave>Soltar la radio</button></section><div role=status id=msg></div></main>
-<article style="margin-top:16px"><div class=row><h2>♫ Letra de la canción</h2><small id=kind>DEMO</small></div>
-<div id=lyrics style="height:210px;overflow:auto;background:#081519;border-radius:10px;text-align:center;padding:80px 12px;position:relative;white-space:pre-wrap;font:bold 20px/1.7 Arial;color:#93a6b9"></div>
-<style>#lyrics .active{color:#bcff60;font-size:24px}#hits button{display:block;width:100%;text-align:left;margin-top:6px}</style>
-<p id=note>La muestra es una porra original para cantar sobre la pista instrumental.</p>
-<form id=lookup><input id=query required placeholder="Artista y canción" aria-label="Artista y canción" style="min-width:145px"><button class=lime>Buscar letra</button></form>
-<div id=hits></div><p>Al buscar se envía el texto a LRCLIB. Puedes cargar tu propia letra sin conexión.</p>
-<section><button onclick="document.getElementById('lrc').click()">Abrir .lrc o .txt</button><input hidden type=file id=lrc accept=".lrc,.txt"><button id=early>−0.5 s</button><small id=offset>0 s</small><button id=late>+0.5 s</button></section></article>
-<aside><article><h2>Pide una canción</h2><form><input id=nick placeholder="Tu apodo" maxlength=22 aria-label=Apodo><input type=search id=searchBox placeholder="Buscar en la demo" aria-label=Buscar></form><div id=libraryList></div><p>También puedes probar con tu música.</p><button onclick="document.querySelector('#files').click()">＋ Cargar audio del equipo</button><input type=file id=files accept="audio/*" multiple hidden></article>
-<article><div class=row><h2>A continuación</h2><b id=count></b></div><div id=queueList></div><p>Las solicitudes tienen prioridad. Cuando se acaban, entra la música de fondo.</p></article></aside>
-<footer>Modo de prueba · Solo esta pestaña. Las pistas de muestra son instrumentales de 24 segundos. No se envían solicitudes a la cancha.</footer>
-<script>
-const $=id=>document.getElementById(id),audio=new Audio(),list=['Domingo de gol','Luces de cancha','Tiempo extra','Último minuto'].map((name,i)=>({name,i})),q=[];
-let ctx,an,cur,admin=false,idx=0;
-function sample(i){
-let n=24000*24,buf=new ArrayBuffer(44+n*2),d=new DataView(buf),put=(p,s)=>[...s].forEach((c,j)=>d.setUint8(p+j,c.charCodeAt(0)));
-put(0,'RIFF');put(8,'WAVEfmt ');put(36,'data');for(let [p,x] of [[4,36+n*2],[16,16],[24,24000],[28,48000],[40,n*2]])d.setUint32(p,x,true);for(let [p,x] of [[20,1],[22,1],[32,2],[34,16]])d.setUint16(p,x,true);
-let S=Math.sin,E=Math.exp;
-for(let j=0;j<n;j++){let t=j/24000,h=.6-i*.05,k=Math.floor(t/h),a=t%h,b=a%(h/2),f=[110,87.31,130.81,98][(Math.floor(k/4)+i)%4]*6.283,u=f*[2,3,4,2.3784,3,4,6,3][Math.floor(t*2/h)%8];
-let y=.36*S(305*a+13*(1-E(-35*a)))*E(-12*a)+.25*S(f*a)*E(-4*a)+.17*S(u*b)*E(-10*b)+(.08*E(-65*b)+.14*(k%2)*E(-26*a))*(Math.random()*2-1);
-d.setInt16(44+2*j,31000*y*Math.min(1,b*500,(24-t)*4),true)}
-return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
-function drawRows(root,items,queue){root.replaceChildren();items.forEach((s,i)=>{let row=document.createElement('div');row.className='song';row.innerHTML='<i></i><span></span><button></button>';row.firstChild.textContent=queue?i+1:'♫';row.children[1].textContent=s.name+(queue?' · '+s.user:'');let btn=row.lastChild;btn.hidden=queue&&!admin;btn.textContent=queue?'Quitar':'+ Agregar';btn.onclick=()=>{if(queue)q.splice(i,1);else q.push({...s,user:$('nick').value.trim()||'Invitado',original:s});$('msg').textContent=queue?'Solicitud retirada':s.name+' · En cola #'+q.length;render()};root.append(row)})}
-function render(){drawRows($('libraryList'),list.filter(s=>s.name.toLowerCase().includes($('searchBox').value.toLowerCase())),false);drawRows($('queueList'),q,true);$('count').textContent=q.length;if(!q.length)$('queueList').textContent='Todavía no hay solicitudes.'}
-$('searchBox').oninput=render;$('searchBox').form.onsubmit=e=>e.preventDefault();
-$('files').onchange=e=>{for(let f of e.target.files)list.unshift({name:f.name,url:URL.createObjectURL(f)});$('searchBox').value='';render()};
-function start(){audio.play().catch(e=>{if(e.name!='AbortError')$('msg').textContent='No se pudo reproducir. Prueba con Siguiente.'})}
-const base=list.slice();
-function next(){if(!admin)return;let m=$('mode').selectedIndex;cur=q.shift()||base[m===3?Math.floor(Math.random()*4):(m+idx++)%4];let src=cur.original||cur;audio.src=src.url ||=sample(src.i);songText(src);$('titleText').textContent=cur.name;$('by').textContent=cur.user?'Pedido por '+cur.user:'Auto DJ · '+$('mode').value;$('msg').textContent='';render();start()}
-audio.onended=next;audio.volume=.45;$('vol').oninput=e=>audio.volume=e.target.value/100;
-$('access').onsubmit=e=>{e.preventDefault();if($('pin').value!=='7777')return $('msg').textContent='Clave incorrecta';$('pin').value='';if(!ctx){ctx=new AudioContext();an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaElementSource(audio).connect(an).connect(ctx.destination)}ctx.resume();admin=true;$('login').hidden=true;$('controls').hidden=false;$('statusText').textContent='ADMIN LOCAL';next()};
-$('skip').onclick=next;$('play').onclick=()=>audio.paused?start():audio.pause();$('leave').onclick=()=>{audio.pause();admin=false;songText(base[0]);$('login').hidden=false;$('login').open=false;$('controls').hidden=true;$('statusText').textContent='INVITADO';$('titleText').textContent='Next Level Radio';$('by').textContent='Radio disponible';$('msg').textContent='';render()};
-let g=document.querySelector('canvas').getContext('2d'),data=new Uint8Array(1024);
-let lines=[],active=-2,shift=0,token=0;
-const chant=['Rueda el balón, despierta la cancha','La banda se escucha desde la entrada','Pase de primera, vamos por el gol','Toda la tribuna canta a una voz','¡Next Level, vamos a jugar!','Siete en la cancha, nadie va a aflojar','¡Next Level, vuelve a sonar!','El último minuto nos puede coronar'].map((s,i)=>'[00:'+String(i*3).padStart(2,'0')+']'+s).join('\n');
-function showText(raw,label){
-let box=$('lyrics');box.replaceChildren();lines=[];active=-2;shift=0;$('offset').textContent='0 s';
-for(let row of raw.split(/\r?\n/)){
-let re=/\[(\d+):(\d+(?:\.\d+)?)\]/g;
-for(let m of row.matchAll(re))lines.push({t:+m[1]*60+Number(m[2]),s:row.replace(re,'').trim()||'♫'})}
-lines.sort((a,b)=>a.t-b.t);$('kind').textContent=lines.length?'SINCRONIZADA':'TEXTO';$('note').textContent=label;
-if(!lines.length){box.textContent=raw;box.scrollTop=0;return}
-for(let line of lines){let el=document.createElement('div');el.textContent=line.s;line.el=el;box.append(el)}follow()}
-function follow(){if(!lines.length)return;let i=lines.findLastIndex(l=>l.t+shift<=(admin?audio.currentTime:0));if(i===active)return;if(lines[active])lines[active].el.className='';active=i;let l=lines[i],box=$('lyrics');if(l){l.el.className='active';box.scrollTop=l.el.offsetTop+(l.el.offsetHeight-box.clientHeight)/2}else box.scrollTop=0}
-function songText(src){token++;$('hits').replaceChildren();$('query').value=src.i==null?src.name.replace(/\.[^.]+$/,''):'';let data=src.lyric||{raw:src.i==null?'Busca la letra o abre un archivo LRC.':chant,label:src.i==null?'Elige la versión que coincide con tu audio.':'Porra original de muestra sobre una pista instrumental sin voz.'};showText(data.raw,data.label)}
-function applyText(raw,label){if(!raw)return;let src=admin?(cur.original||cur):q[0]?.original||base[0];src.lyric={raw,label};showText(raw,label);$('hits').replaceChildren()}
-$('lookup').onsubmit=async e=>{e.preventDefault();let n=++token,box=$('hits');box.textContent='Buscando…';try{let res=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent($('query').value.trim()),{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error();let data=await res.json();if(n!==token)return;box.textContent='';for(let x of data.filter(x=>x.syncedLyrics||x.plainLyrics).slice(0,6)){let b=document.createElement('button'),label=x.artistName+' — '+x.trackName+' · '+Math.round(x.duration)+' s';b.textContent=label+(x.syncedLyrics?' · Sincronizada':' · Texto');b.onclick=()=>applyText(x.syncedLyrics||x.plainLyrics,label+' · LRCLIB');box.append(b)}if(!box.children.length)box.textContent='Sin resultados. Prueba otro título o carga un LRC.'}catch{if(n===token)box.textContent='No se pudo conectar con LRCLIB. Puedes abrir un archivo LRC.'}};
-$('lrc').onchange=async e=>{let f=e.target.files[0],n=++token;if(f){let raw=await f.text();if(n===token)applyText(raw,f.name)}e.target.value=''};
-for(let [id,d] of [['early',-.5],['late',.5]])$(id).onclick=()=>{shift+=d;$('offset').textContent=shift+' s';follow()};
-songText(base[0]);
-function frame(){follow();let t=admin?Math.floor(audio.currentTime):0;$('clock').textContent=[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':');$('play').textContent=audio.paused?'Reproducir':'Pausa';$('state').textContent=admin?audio.paused?'PAUSA':'● AL AIRE · DEMO':'EN ESPERA';if(an)an.getByteFrequencyData(data);g.clearRect(0,0,950,120);for(let i=0;i<95;i++){let h=audio.paused?1:data[Math.floor(2*Math.pow(300,i/95))]/12+1;for(let j=0;j<h&&j<20;j++){g.fillStyle='hsl('+(164-j*5)+' 85% 60%)';g.fillRect(i*10,116-j*6,7,4)}}requestAnimationFrame(frame)}render();frame()
-</script></html>
+<style>
+:root{--sp-bg:#0a0c0b;--sp-panel:#141715;--sp-soft:#202621;--sp-text:#f1f4ef;--sp-sub:#a5afa4;--sp-green:#a4db52;--sp-line:#ffffff12}*{box-sizing:border-box}html{background:var(--sp-bg);scroll-padding-top:30px;scroll-behavior:smooth}body{display:block;margin:0;padding:0 0 108px;min-height:100vh;background:var(--sp-bg);color:var(--sp-text);font-family:'Segoe UI',Arial,sans-serif;text-align:left}a,button,input,select{touch-action:manipulation}button,input,select{font:inherit}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sp-green);outline-offset:3px}.sp-shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 108px);gap:8px;padding:8px}.sp-sidebar{background:#101411;border-radius:14px;padding:20px 12px;position:sticky;top:8px;align-self:start;min-height:calc(100vh - 124px);display:flex;flex-direction:column}.sp-brand{display:flex;align-items:center;gap:9px;padding:0 8px 24px;font-weight:800;line-height:1.2;font-size:16px;color:#eef4e9;text-decoration:none}.sp-brand img{width:43px;height:43px;object-fit:contain}.sp-brand small{font-size:9px;display:block;letter-spacing:2px;color:#93a58e;margin-top:4px}.sp-nav-title{font-size:10px;color:#7c8b7d;letter-spacing:1.4px;margin:20px 10px 9px}.sp-nav{display:grid;gap:4px}.sp-nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:#a7b5a5;font-size:12px;padding:12px;border-radius:9px;min-height:46px;font-weight:600}.sp-nav a:hover{background:#1b241c}.sp-nav a[aria-current=page]{color:#f4faec;background:#253420}.sp-icon{width:20px;height:20px;flex:none}.sp-side-note{margin:auto 10px 0;padding-top:35px;font-size:11px;line-height:1.6;color:#7b8b7d}.sp-main{min-width:0;padding:0 0 20px;max-width:1400px;width:100%;margin:auto}.sp-topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#151d16;border-radius:14px 14px 0 0;padding:17px 24px}.sp-topbar a{font-size:11px;color:#b2c2a7;text-decoration:none;border:1px solid #7d9d5b55;border-radius:24px;padding:10px 14px;min-height:40px}.sp-topbar span{font-size:11px;color:#c7d7bb}.sp-cover{position:relative;overflow:hidden;display:flex;gap:28px;align-items:center;min-height:240px;padding:22px 28px 30px;background:radial-gradient(ellipse at 0 0,#547b33,transparent 75%),linear-gradient(145deg,#2d4726,#151d17)}.sp-cover img.logo{width:190px;height:190px;max-width:190px;object-fit:contain;filter:drop-shadow(0 10px 18px #0006);z-index:1}.sp-eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#d8ecc1}.sp-cover h1{font-size:clamp(30px,5vw,62px);font-weight:900;letter-spacing:-1.6px;line-height:1.05;margin:12px 0 15px;color:#fff;text-align:left}.sp-cover p{font-size:13px;line-height:1.6;color:#ccdbc3;max-width:590px;margin:0}.sp-cover-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.sp-cover-tags span{font-size:10px;border:1px solid #cfdfb733;color:#d9e4cf;border-radius:20px;padding:5px 9px}.sp-content{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:18px;padding:24px;background:linear-gradient(#1a2419,#111512 320px);border-radius:0 0 14px 14px;align-items:start}.player-card{margin:0;width:100%;max-width:none;border:0;border-radius:14px;padding:20px;box-shadow:none;position:relative;background:#151b16;color:var(--sp-text);min-width:0}.now-playing{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(120deg,#2b3d23,#202a20);border:1px solid #98bc6b33;padding:18px;border-radius:13px;margin:0 0 20px;width:100%;text-align:left}.np-top{display:flex;align-items:center;gap:16px;width:100%;min-width:0}#np-thumb{width:76px;height:76px;object-fit:cover;border-radius:9px;flex:none;background:#162514}.info{min-width:0;flex:1}.now-playing .titulo{color:#f4f6ed;font-size:16px;font-weight:750;line-height:1.4;white-space:normal;overflow-wrap:anywhere}.now-playing .sub,.agregado-por{font-size:11px!important;color:#abbda0!important;line-height:1.4;margin-top:5px}.seccion-titulo{font-size:12px;letter-spacing:.5px;text-transform:none;color:#d9e5ce;font-weight:700;text-align:left;margin:20px 0 14px}.buscador{display:flex;gap:9px;width:100%;margin:0 0 12px}.buscador input{width:auto;min-width:0;flex:1;background:#242c25;border:1px solid #9cae7f33;color:#fff;border-radius:28px;padding:13px 18px;font-size:13px;min-height:46px;outline:none}.buscador button,.item-fila button{border:0;background:var(--sp-green);color:#16230d;border-radius:24px;padding:11px 17px;font-size:12px;font-weight:750;min-height:44px;cursor:pointer;flex:none;box-shadow:none}.resultados{width:100%;max-height:480px;overflow:auto;margin-top:10px}.item-fila{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 8px;border:0;border-bottom:1px solid #a0b88318;border-radius:7px;background:transparent;margin:0;box-shadow:none}.item-fila:hover{background:#a1b98a0c}.item-fila img{width:48px;height:48px;object-fit:cover;border-radius:5px;flex:none}.item-fila .titulo{color:#e7eee0;font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}.item-fila .sub{font-size:10px;color:#8e9d87;margin-top:4px;line-height:1.4}.sp-queue{background:#141b15;border:1px solid #8caa641c;border-radius:14px;padding:18px;min-width:0;position:sticky;top:15px}.sp-queue .seccion-titulo{margin:0 0 10px;font-size:16px}.sp-queue-sub{font-size:11px;color:#829579;margin:0 0 12px;line-height:1.5}.cola-lista{width:100%;max-height:430px;overflow:auto;counter-reset:turno}.cola-lista .item-fila:before{counter-increment:turno;content:counter(turno);font-size:11px;color:#708668;min-width:12px;text-align:center}.cola-lista .item-fila{padding:11px 0;gap:9px}.cola-lista .item-fila img{width:39px;height:39px}.cola-lista .titulo{font-size:11px}.sp-how{font-size:11px;line-height:1.7;color:#8f9f87;padding-top:18px;margin-top:14px;border-top:1px solid var(--sp-line)}.sp-how b{color:#c5d7b6}.estado-msg{font-size:12px;color:#e6bb78;line-height:1.5;margin-top:10px;min-height:18px}.cupo-msg{font-size:10px;color:#819777;line-height:1.5;margin-top:10px}#admin-box{margin:0 0 20px!important;padding:14px;border:1px solid #8ba36533;border-radius:12px;background:#0e1810}#admin-box button,#admin-box input,#admin-box select{min-height:44px;font-size:12px!important;line-height:1.4}#admin-box button{border-radius:10px!important}#admin-box>div,#admin-box span{line-height:1.5}#admin-guest-view>div{font-size:11px!important;color:#a8b99b!important}#admin-active-view{border-color:#7fa156!important;background:#27391d!important}.nota{font-size:12px;line-height:1.6;color:#a2b697;text-align:left;margin:10px 0 18px}.badge-personal,.live-badge{display:inline-flex;font-size:10px;letter-spacing:1px;border-radius:20px;padding:6px 10px;color:#bbdf98;background:#2e4820;border:1px solid #a4c57333;margin:0 0 12px}#sel-playlist-modo{background:#1f2e20!important;border-color:#7d9b5866!important;color:#dce9d0!important;min-height:44px}#btn-escuchar,#btn-saltar{background:var(--sp-green)!important;color:#13220b!important;border-color:transparent!important;border-radius:24px!important;min-height:44px;padding:10px 17px!important;font-size:12px!important;white-space:nowrap;box-shadow:none!important;width:auto!important;margin:0!important}.sp-playerbar{position:fixed;z-index:50;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:94px;padding:13px 25px calc(13px + env(safe-area-inset-bottom,0px));background:#151c16f5;border-top:1px solid #93b36b2b;backdrop-filter:blur(14px)}.sp-player-info{display:flex;align-items:center;gap:12px;min-width:0;max-width:480px}.sp-player-info img{width:50px;height:50px;object-fit:cover;border-radius:8px;background:#263523}.sp-player-info strong{display:block;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e2ecd8}.sp-player-info small{display:block;font-size:10px;line-height:1.4;color:#8ca37e;margin-top:4px}.sp-player-text{min-width:0}.sp-player-actions{display:flex;align-items:center;gap:10px;flex:none}.sp-player-actions a{color:#bcd7a5;text-decoration:none;border:1px solid #7e9d5d44;font-size:11px;padding:10px 13px;border-radius:25px;min-height:42px}.sp-player-note{font-size:10px;line-height:1.5;color:#8fa383;max-width:260px;text-align:right}#controles-orange{margin:0!important;gap:8px!important}#controles-orange button{width:44px!important;height:44px!important;min-height:44px;border-radius:50%!important;border:1px solid #b0d27e55!important;background:#243a1f!important;color:#daf0b8!important;box-shadow:none!important;font-size:17px!important}.sp-zeno-content{display:block}.sp-zeno-panel{max-width:680px;margin:auto;display:grid;justify-items:center;text-align:center;padding:28px;background:#141f15;border-radius:18px;border:1px solid #a4bc7722;gap:18px}.sp-zeno-panel h2{font-size:21px;margin:0;color:#ebf5df}.sp-zeno-panel p{font-size:12px;color:#9cb18d;line-height:1.6;margin:0;max-width:420px}.sp-zeno-panel iframe{width:300px;max-width:100%;height:250px;border:0;border-radius:18px}.sp-mobile-links{display:none}button:disabled{opacity:.5;cursor:wait}::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#4d6542;border-radius:9px}
+@media(max-width:1180px){.sp-content{grid-template-columns:minmax(0,1fr);padding:20px}.sp-queue{position:static}.sp-shell{grid-template-columns:190px minmax(0,1fr)}.sp-cover{padding:22px;gap:22px}.sp-cover img.logo{width:145px;height:145px;max-width:145px}.sp-cover h1{font-size:46px}.sp-player-note{display:none}}
+@media(max-width:700px){body{padding-bottom:160px}.sp-shell{display:block;padding:6px;min-height:100vh}.sp-sidebar{display:none}.sp-topbar{padding:12px 13px}.sp-topbar a{font-size:10px;padding:9px 11px}.sp-topbar span{font-size:10px}.sp-mobile-links{display:flex;gap:6px;padding:11px 12px;background:#1b2c1c;overflow-x:auto}.sp-mobile-links a{flex:1;white-space:nowrap;text-decoration:none;color:#a7bea0;font-size:10px;min-height:40px;border:1px solid #8baf5a33;border-radius:20px;padding:11px 9px;text-align:center}.sp-mobile-links a[aria-current=page]{background:#a4db52;color:#1c2a12;border-color:#a4db52;font-weight:750}.sp-cover{padding:20px 14px 24px;min-height:190px;gap:15px}.sp-cover img.logo{width:108px;height:125px;max-width:108px}.sp-cover h1{font-size:31px;letter-spacing:-.7px;margin:8px 0 10px}.sp-eyebrow{font-size:8px;letter-spacing:1px}.sp-cover p{font-size:11px;line-height:1.5}.sp-cover-tags{margin-top:11px;gap:4px}.sp-cover-tags span{font-size:8px;padding:4px 6px}.sp-content{padding:12px;gap:14px}.player-card{padding:14px;border-radius:12px}.now-playing{padding:13px;gap:12px;border-radius:12px;margin-bottom:16px}.np-top{gap:12px}#np-thumb{width:60px;height:60px}.now-playing .titulo{font-size:13px;line-height:1.5}.agregado-por{font-size:10px!important}.seccion-titulo{font-size:12px;line-height:1.5}.buscador{gap:6px}.buscador input{padding:11px 12px;font-size:12px}.buscador button{font-size:11px;padding:10px 12px}.item-fila{gap:9px;padding:11px 0}.item-fila img{width:40px;height:40px}.item-fila .titulo{font-size:11px}.item-fila .sub{font-size:10px}.item-fila button{padding:9px 11px;font-size:10px;min-height:40px}.sp-queue{padding:16px}.sp-playerbar{padding:11px 12px calc(11px + env(safe-area-inset-bottom,0px));min-height:120px;flex-wrap:wrap;gap:10px}.sp-player-info{max-width:none;width:100%}.sp-player-info img{width:40px;height:40px}.sp-player-info strong{font-size:11px}.sp-player-info small{font-size:9px}.sp-player-actions{width:100%;justify-content:space-between;gap:7px}.sp-player-actions a{font-size:10px;padding:10px 11px}#btn-escuchar,#btn-saltar{font-size:11px!important;min-height:40px;padding:9px 12px!important}#controles-orange{flex:1;gap:8px!important;justify-content:center!important}#controles-orange button{width:40px!important;height:40px!important;min-height:40px}.sp-zeno-panel{padding:22px 10px;gap:15px}.sp-zeno-panel h2{font-size:19px}.sp-zeno-panel iframe{max-width:100%}}
+@media(max-width:360px){.sp-cover{gap:10px}.sp-cover img.logo{width:84px;max-width:84px;height:110px}.sp-cover h1{font-size:27px}.sp-cover p{font-size:10px}.sp-content{padding:8px}.player-card{padding:12px}.sp-cover-tags span{font-size:7px}.sp-mobile-links a{font-size:9px;padding:11px 7px}#controles-orange{gap:4px!important}#controles-orange button{width:36px!important;min-height:38px!important;height:38px!important}#btn-escuchar{padding:9px 10px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style><style>
+.radio-christmas-art[hidden],.radio-christmas-snow[hidden]{display:none;}
+.radio-christmas-art{
+  position:absolute;top:8px;right:12px;width:114px;height:69px;
+  object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px #0008);
+}
+.radio-christmas-snow{
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20;
+}
+.radio-christmas-flake{
+  position:absolute;top:0;left:var(--left);width:var(--size);height:var(--size);
+  border-radius:50%;background:#f9fdff;opacity:var(--opacity);
+  animation:radio-christmas-fall var(--duration) linear var(--delay) infinite;
+}
+@keyframes radio-christmas-fall{
+  from{transform:translate3d(0,-12px,0);}
+  to{transform:translate3d(var(--drift),calc(100vh + 12px),0);}
+}
+@media(max-width:1180px){
+  .radio-christmas-art{width:84px;height:50px;top:5px;right:7px;}
+}
+@media(max-width:700px){
+  .radio-christmas-art{width:64px;height:38px;top:auto;bottom:4px;right:6px;}
+}
+@media(prefers-reduced-motion:reduce), print{
+  .radio-christmas-snow{display:none;}
+  .radio-christmas-flake{animation:none;}
+}
+</style><style>
+body{background:radial-gradient(ellipse at 25% 0,#302258,transparent 55%),#090912!important;color:white!important}body .sp-shell{display:block;max-width:1190px;margin:auto;padding:2vw}body .sp-main,body .sp-content{background:none!important;padding:0;overflow:visible}.sp-sidebar,.live-badge,.radio-christmas-snow,.sp-player-info img{display:none!important}.mast{display:flex;align-items:center;justify-content:space-between;padding:22px 4px;font:700 12px monospace;letter-spacing:2px;color:#ad9fef}.mast strong{color:white;font:italic 1000 clamp(20px,4vw,38px) Arial;letter-spacing:-1px}.mast i,.album em{color:#ceff49}body .player-card,body .sp-queue{background:#161521!important;border:1px solid #39354f!important;padding:20px!important;border-radius:22px!important;min-width:0}.sp-content{gap:18px!important}body #input-buscar{background:#080810!important;font-size:16px;min-width:0;color:white!important}body #btn-buscar,#letra{background:#ceff49!important;color:#101020!important;font:bold 15px Arial;border:none;padding:13px 18px;border-radius:24px;cursor:pointer}body #now-playing{display:block!important;background:linear-gradient(120deg,#512aa4,#281854 55%,#221d38)!important;padding:24px!important;border-radius:18px!important;margin:14px 0!important}body #now-playing .np-top{display:flex!important;align-items:center;gap:24px;flex-wrap:wrap}.sleeve{position:relative;width:min(100%,280px);aspect-ratio:1.21;margin:auto}.record,.album{position:absolute;inset:0 auto 0 0;aspect-ratio:1;height:100%;box-shadow:0 12px 24px #0006}.record{left:auto;right:0;border-radius:50%;background:repeating-radial-gradient(#161620 0 2px,#353547 3px,#10101a 4px)}.album{overflow:hidden;border-radius:10px;background:repeating-linear-gradient(125deg,transparent 0 12px,#ffffff14 13px 15px),linear-gradient(30deg,#ff4866,#8a32ff 55%,#21dbfa);display:grid;place-items:center;color:white;font:italic 1000 64px Arial;text-align:center}.album small{display:block;font:bold 11px monospace;letter-spacing:3px}body #now-playing #np-thumb{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0}#np-thumb[src=""],#np-thumb[hidden]{display:none!important}#now-playing .info{flex:1 1 190px;min-width:0}body #np-titulo{font:900 clamp(22px,2.3vw,34px)/1.12 Arial!important;color:white!important;white-space:normal!important;overflow-wrap:anywhere;display:block!important}#np-agregado{margin-top:12px;color:#e1daff!important}#versos{max-height:280px;overflow:auto;text-align:center;white-space:pre-wrap;font:bold 19px/1.65 Arial;padding:14px;color:#bbb5d2}#versos b{color:#ceff49}body .sp-playerbar{background:#12111ff5!important}body .item-fila img{width:82px!important;height:55px!important;object-fit:cover} @media(max-width:650px){body .player-card,body .sp-queue{padding:12px!important}.mast{letter-spacing:0}.sleeve{max-width:230px}#now-playing .info{text-align:center}body #btn-buscar{padding:10px}}
+</style></head>
+<body><div class="sp-shell"><aside class="sp-sidebar"><a class="sp-brand" href="radio.html"><img alt="Next Level 7" src="logo-liga.png.png"/><span>Next Level 7<small>RADIO Y COMUNIDAD</small></span></a><div class="sp-nav-title">TU MÚSICA</div><nav aria-label="Radios" class="sp-nav"><a href="index.html"><svg aria-hidden="true" class="sp-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M3 10 12 3l9 7M5 9v12h14V9M9 21v-8h6v8"></path></svg>Inicio del portal</a><a href="radio.html"><svg aria-hidden="true" class="sp-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M4 8h16v13H4zM4 8l14-5M7 12h10M7 17h2M13 17h4"></path></svg>Menú de radios</a><a aria-current="page" href="radio-oficial.html"><svg aria-hidden="true" class="sp-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M4 8h16v13H4zM4 8l14-5M7 12h10M7 17h2M13 17h4"></path></svg>Radio Oficial</a><a href="mi-espacio.html"><svg aria-hidden="true" class="sp-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M4 15v-3a8 8 0 0116 0v3M4 13h4v8H4zM16 13h4v8h-4z"></path></svg>Mi Espacio</a><a href="radio-zeno.html"><svg aria-hidden="true" class="sp-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24"><path d="M9 8a5 5 0 000 8M15 8a5 5 0 010 8M5 4a11 11 0 000 16M19 4a11 11 0 010 16M12 11v2"></path></svg>Radio 24/7</a></nav><p class="sp-side-note">El fútbol nos reúne.<br/>La música nos acompaña.</p></aside><main class="sp-main"><div class="sp-topbar"><a href="radio.html">← Radios</a><span>Next Level 7 Radio</span><a href="index.html">Inicio del portal</a></div><nav aria-label="Cambiar de radio" class="sp-mobile-links"><a aria-current="page" href="radio-oficial.html">Radio Oficial</a><a href="mi-espacio.html">Mi Espacio</a><a href="radio-zeno.html">Radio 24/7</a></nav><header class="mast"><strong>NEXT LEVEL <i>7</i></strong> RADIO × PRUEBA</header><div class="sp-content" id="sp-reproductor"><div class="player-card"><div class="seccion-titulo">BUSCAR EN YOUTUBE</div>
+<div class="buscador">
+<input id="input-buscar" maxlength="80" placeholder="Canción o artista en YouTube" type="text"/>
+<button id="btn-buscar">Buscar</button>
+</div>
+<div class="resultados" id="resultados"></div>
+<div class="estado-msg" id="estado-msg"></div>
+<div id="yt-player-container"><div id="yt-player"></div></div>
+<div class="now-playing" id="now-playing">
+<div class="np-top">
+<div class="sleeve"><div class="record"></div><div class="album"><b>NL<em>7</em><small>RADIO OFICIAL</small></b><img alt="" id="np-thumb" src="" onerror="this.hidden=true" onload="this.hidden=false"/></div></div>
+<div class="info">
+<div class="titulo" id="np-titulo">Next Level Radio</div>
+<div class="agregado-por" id="np-agregado">Conectando con la cancha…</div>
+</div>
+</div>
+
+</div>
+<!-- ===== ADMIN: solo este aparato reproduce el audio real ===== -->
+<div class="desk" style="margin:15px 0"><button id="letra">♫ Ver letra</button><div id="versos" hidden></div></div><div id="admin-box" style="text-align:left; margin-bottom:14px;">
+<div id="admin-switch-wrap" style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+<div id="admin-switch" style="width:46px; height:24px; border-radius:20px; background:#7a1e1e; position:relative; transition:background 0.25s; flex-shrink:0;">
+<div id="admin-switch-knob" style="width:20px; height:20px; border-radius:50%; background:#1a1a1a; position:absolute; top:2px; left:2px; transition:left 0.25s; box-shadow:0 1px 3px rgba(0,0,0,0.5);"></div>
+</div>
+<span id="admin-switch-label" style="font-size:0.7rem; color:#ff6b6b; font-weight:bold;">Sin admin conectado</span>
+</div>
+<div id="admin-guest-view">
+<div style="font-size:0.68rem; color:#8aa; margin-bottom:6px;">🔇 Modo invitado: puedes agregar canciones, pero el audio solo suena en el aparato del administrador.</div>
+<div id="admin-quien-conectado" style="display:none; font-size:0.7rem; color:#ffb366; background:rgba(255,179,102,0.08); border:1px solid rgba(255,179,102,0.35); border-radius:10px; padding:8px 10px; margin-bottom:8px;">
+<div id="admin-quien-conectado-texto"></div>
+</div>
+<button id="btn-abrir-login-admin" style="background:none; border:1px solid #333; color:#8aa; border-radius:10px; padding:6px 12px; font-size:0.7rem; cursor:pointer;">🔐 Entrar como administrador</button>
+<div id="admin-login-form" style="display:none; margin-top:8px; gap:6px; flex-direction:column;">
+<input id="admin-pass-input" placeholder="Contraseña de administrador" style="padding:8px 10px; border-radius:10px; border:1px solid #245; background:#071019; color:#fff; font-size:0.8rem; outline:none;" type="password"/>
+<button id="btn-confirmar-admin" style="background:linear-gradient(145deg,#ffd700,#f5c518); border:none; color:#111; font-weight:bold; border-radius:10px; padding:8px; font-size:0.8rem; cursor:pointer;">Entrar</button>
+<div id="admin-login-error" style="font-size:0.7rem; color:#ff6b6b; min-height:14px;"></div>
+</div>
+</div>
+<div id="admin-active-view" style="display:none; background:rgba(255,215,0,0.1); border:1px solid #ffd700; border-radius:10px; padding:8px 10px;">
+<div style="font-size:0.75rem; font-weight:bold; color:#ffd700;">🎙️ Modo Admin activo — <span id="admin-mi-nombre"></span></div>
+<div style="font-size:0.68rem; color:#9fd8ff; margin:2px 0 6px;">El audio suena en este aparato. Conéctalo a las bocinas. Cuando termines, cierra tu sesión para que otro pueda entrar.</div>
+<div style="margin:8px 0;">
+<label for="sel-playlist-modo" style="font-size:0.7rem; color:#ffe066; display:block; margin-bottom:4px;">🎵 Playlist de fondo (cuando la cola está vacía)</label>
+<select id="sel-playlist-modo" style="width:100%; padding:6px 8px; border-radius:8px; border:1px solid #ffd700; background:#1a1400; color:#fff; font-size:0.8rem; outline:none;">
+<option value="dia">☀️ Día</option>
+<option value="noche">🌙 Noche</option>
+<option value="fiesta">🎉 Fiesta</option>
+<option value="general">🔀 General (aleatorio)</option>
+</select>
+</div>
+<button id="btn-cerrar-admin" style="background:none; border:1px solid #ffd700; color:#ffd700; border-radius:8px; padding:5px 10px; font-size:0.7rem; cursor:pointer;">Cerrar sesión de admin</button>
+</div>
+</div>
+<div class="live-badge">● EN VIVO</div>
+
+
+
+
+
+</div><aside aria-label="Canciones en cola" class="sp-queue"><h2 class="seccion-titulo">A continuación · <span id="cola-count">0</span></h2><p class="sp-queue-sub">Las canciones que la comunidad agregó sonarán en este orden.</p><div class="cola-lista" id="cola-lista"></div><div class="sp-how"><b>Cómo funciona</b><br/>Agrega tu canción y espera tu turno. Solo el administrador reproduce el audio en las bocinas de la cancha.</div><div class="cupo-msg" id="cupo-msg"></div></aside></div></main></div><footer aria-label="Reproductor de radio" class="sp-playerbar"><div class="sp-player-info"><img alt="" id="sp-mini-thumb" src="radio.png"/><div class="sp-player-text"><strong id="sp-mini-title">Radio Oficial</strong><small id="sp-mini-sub">Next Level 7 Radio</small></div></div><span class="sp-player-note">Audio en el equipo del administrador</span><div class="sp-player-actions"><button id="btn-escuchar" style="display:none; margin-top:14px; background:linear-gradient(145deg,#ffd700,#0080c0); border:none; color:#fff; font-weight:bold; border-radius:14px; padding:10px 22px; font-size:0.9rem; cursor:pointer; width:100%;">▶ Escuchar</button><button id="btn-saltar" style="background:#222; border:1px solid #ffd700; color:#ffd700; border-radius:10px; padding:6px 14px; font-size:0.75rem; cursor:pointer; flex-shrink:0; display:none;" title="Saltar canción">⏭ Saltar</button><a href="#sp-reproductor">Buscar música</a></div></footer><audio id="jingle-nl7" preload="auto" src="jingle-nl7.mp3"></audio><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDStSLESm2UbqcIRpqrnHGfTsZJUtCVwc",
+      authDomain: "liga-next-level-7.firebaseapp.com",
+      databaseURL: "https://liga-next-level-7-default-rtdb.firebaseio.com",
+      projectId: "liga-next-level-7",
+      storageBucket: "liga-next-level-7.firebasestorage.app",
+      messagingSenderId: "463941548215",
+      appId: "1:463941548215:web:0d9eb7e517cbc33352b532"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const jukeboxRef = db.ref('jukeboxPrueba');
+    const nowPlayingRef = db.ref('jukeboxPrueba/nowPlaying');
+    const queueRef = db.ref('jukeboxPrueba/queue');
+    const playlistModeRef = db.ref('jukeboxPrueba/playlistMode');
+
+    // ===================== CONFIG =====================
+    // 👉 PEGA AQUÍ TU API KEY DE YOUTUBE DATA API v3
+    const YOUTUBE_API_KEY = "AIzaSyCDStSLESm2UbqcIRpqrnHGfTsZJUtCVwc";
+    const MAX_CANCIONES_POR_USUARIO = 3;
+    const COOLDOWN_MS = 15 * 60 * 1000; // 15 minutos
+
+    // ===================== PLAYLIST DE RESPALDO (desde Google Sheets) =====================
+    // Suena en bucle SOLO en la Radio Oficial cuando la cola de la gente está
+    // vacía. En cuanto alguien agrega una canción, esa se antepone; al
+    // terminarse lo que la gente agregó, se regresa sola aquí.
+    // Las canciones ya NO están escritas a mano: se jalan de tu Sheet "Mis
+    // Playlist" según la playlist que el admin elija (Día/Noche/Fiesta/General).
+    const PUB_HASH_PLAYLIST = "2PACX-1vRocpJhWDteg7BklI14YUOiN9ts96IGWrXJLE-0_BvB11x5uPyiPoVLqI4vGfY7O8t2gMhFFXra1vue";
+    const PLAYLIST_SHEETS = {
+      dia:     `https://docs.google.com/spreadsheets/d/e/${PUB_HASH_PLAYLIST}/pub?gid=0&single=true&output=csv`,
+      noche:   `https://docs.google.com/spreadsheets/d/e/${PUB_HASH_PLAYLIST}/pub?gid=1845988604&single=true&output=csv`,
+      fiesta:  `https://docs.google.com/spreadsheets/d/e/${PUB_HASH_PLAYLIST}/pub?gid=273702186&single=true&output=csv`,
+      general: `https://docs.google.com/spreadsheets/d/e/${PUB_HASH_PLAYLIST}/pub?gid=144814946&single=true&output=csv`
+    };
+
+    let PLAYLIST_RESPALDO = []; // se llena sola al cargar la playlist elegida
+    let PLAYLIST_MODO_ACTUAL = 'dia';
+
+    // Separa una línea de CSV respetando comas dentro de comillas (ej. si un
+    // título de canción trae una coma), a diferencia de un simple split(",").
+    function parsearLineaCSV(linea) {
+      const resultado = [];
+      let actual = '';
+      let dentroComillas = false;
+      for (let i = 0; i < linea.length; i++) {
+        const ch = linea[i];
+        if (ch === '"') {
+          if (dentroComillas && linea[i + 1] === '"') { actual += '"'; i++; }
+          else dentroComillas = !dentroComillas;
+        } else if (ch === ',' && !dentroComillas) {
+          resultado.push(actual); actual = '';
+        } else {
+          actual += ch;
+        }
+      }
+      resultado.push(actual);
+      return resultado.map(s => s.trim());
+    }
+
+    async function cargarPlaylistDesdeSheet(modo) {
+      const url = PLAYLIST_SHEETS[modo] || PLAYLIST_SHEETS.dia;
+      try {
+        const resp = await fetch(url);
+        const texto = await resp.text();
+        const filas = texto.trim().split("\n");
+        const lista = [];
+        for (let i = 1; i < filas.length; i++) {
+          const c = parsearLineaCSV(filas[i]);
+          const artista = (c[0] || '').trim();
+          const cancion = (c[1] || '').trim();
+          const videoId = (c[2] || '').trim();
+          if (!videoId) continue;
+          const titulo = artista && cancion ? `${artista} - ${cancion}` : (cancion || artista || videoId);
+          lista.push({ videoId, title: titulo });
+        }
+        if (lista.length) {
+          PLAYLIST_RESPALDO = lista;
+          PLAYLIST_MODO_ACTUAL = modo;
+        }
+      } catch (e) {
+        console.error('No se pudo cargar la playlist de', modo, e);
+      }
+    }
+
+    // ===================== ADMIN: solo un aparato reproduce el audio real =====================
+    const ADMIN_PASSWORD = 'nl7admin';
+    const adminSessionRef = db.ref('jukeboxPrueba/activeAdminSession');
+    const misSessionId = 'admin_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    let esAdminActivo = false;
+
+    // Evita que el celular del admin se bloquee solo a media transmisión.
+    // No funciona en el 100% de los navegadores, pero cubre la gran mayoría.
+    let wakeLock = null;
+    async function pedirWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (e) { /* si el navegador no lo soporta o lo rechaza, seguimos sin esto */ }
+    }
+    function soltarWakeLock() {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    }
+    // Si la pantalla sí llegó a apagarse (navegadores que no soportan Wake Lock,
+    // o el usuario apagó la pantalla manualmente), lo volvemos a pedir en cuanto
+    // regrese a la pestaña — para no quedarnos sin él el resto de la transmisión.
+    document.addEventListener('visibilitychange', () => {
+      if (esAdminActivo && document.visibilityState === 'visible' && !wakeLock) {
+        pedirWakeLock();
+      }
+    });
+
+    // ===================== IDENTIDAD DEL USUARIO (local, sin login) =====================
+    function getOrCreateUserId() {
+      let id = localStorage.getItem('nl7_user_id');
+      if (!id) {
+        id = 'u_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('nl7_user_id', id);
+      }
+      return id;
+    }
+    function getOrAskNickname() {
+      let nombre = localStorage.getItem('nl7_nickname');
+      if (!nombre) {
+        nombre = prompt('¿Cómo te llamas? (se muestra junto a tus canciones)', '') || 'Anónimo';
+        nombre = nombre.trim().slice(0, 24) || 'Anónimo';
+        localStorage.setItem('nl7_nickname', nombre);
+      }
+      return nombre;
+    }
+    const userId = getOrCreateUserId();
+    let nickname = null; // se pide al primer intento de agregar canción, no al cargar la página
+
+    // ===================== BÚSQUEDA EN YOUTUBE =====================
+    const inputBuscar = document.getElementById('input-buscar');
+    const btnBuscar = document.getElementById('btn-buscar');
+    const resultadosDiv = document.getElementById('resultados');
+    const estadoMsg = document.getElementById('estado-msg');
+
+    async function buscarCanciones() {
+      const q = inputBuscar.value.trim();
+      if (!q) return;
+      if (YOUTUBE_API_KEY.startsWith('PEGA_AQUI')) {
+        estadoMsg.textContent = 'Falta configurar la API Key de YouTube (ver instrucciones).';
+        return;
+      }
+      btnBuscar.disabled = true;
+      estadoMsg.textContent = 'Buscando...';
+      resultadosDiv.innerHTML = '';
+      try {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=8&q=${encodeURIComponent(q)}&key=${YOUTUBE_API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) {
+          estadoMsg.textContent = 'Error al buscar: ' + (data.error?.message || res.status);
+          btnBuscar.disabled = false;
+          return;
+        }
+        estadoMsg.textContent = data.items?.length?'':'Sin resultados en YouTube. Prueba otro título.';
+        (data.items || []).forEach(item => {
+          const fila = document.createElement('div');
+          fila.className = 'item-fila';
+          fila.innerHTML = `
+            <img src="${item.snippet.thumbnails.default.url}">
+            <div class="info">
+              <div class="titulo">${escapeHtml(item.snippet.title)}</div>
+              <div class="sub">${escapeHtml(item.snippet.channelTitle)}</div>
+            </div>
+            <button>Agregar</button>
+          `;
+          fila.querySelector('button').addEventListener('click', (e) => {
+            agregarACola({
+              videoId: item.id.videoId,
+              title: item.snippet.title,
+              thumbnail: item.snippet.thumbnails.default.url
+            }, e.target);
+          });
+          resultadosDiv.appendChild(fila);
+        });
+      } catch (err) {
+        estadoMsg.textContent = 'Error de conexión al buscar.';
+      }
+      btnBuscar.disabled = false;
+    }
+    btnBuscar.addEventListener('click', buscarCanciones);
+    inputBuscar.addEventListener('keydown', (e) => { if (e.key === 'Enter') buscarCanciones(); });
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // ===================== LÍMITE / COOLDOWN POR USUARIO =====================
+    async function puedeAgregarCancion() {
+      const snap = await db.ref('jukeboxPrueba/userAdds/' + userId).once('value');
+      const registros = snap.val() || {};
+      const ahora = Date.now();
+      const recientes = Object.values(registros).filter(ts => (ahora - ts) < COOLDOWN_MS);
+      return { permitido: recientes.length < MAX_CANCIONES_POR_USUARIO, usados: recientes.length };
+    }
+
+    async function registrarUso() {
+      await db.ref('jukeboxPrueba/userAdds/' + userId).push(Date.now());
+    }
+
+    // ===================== AGREGAR A LA COLA =====================
+    async function agregarACola(song, boton) {
+      if (!esAdminActivo) {
+        const check = await puedeAgregarCancion();
+        if (!check.permitido) {
+          estadoMsg.textContent = `Ya agregaste ${MAX_CANCIONES_POR_USUARIO} canciones. Espera unos minutos para volver a agregar.`;
+          return;
+        }
+      }
+      if (!nickname) nickname = esAdminActivo ? (getOrAskAdminNombre() + ' (Admin)') : getOrAskNickname();
+
+      if (boton) boton.disabled = true;
+      await queueRef.push({
+        videoId: song.videoId,
+        title: song.title,
+        thumbnail: song.thumbnail,
+        addedBy: nickname,
+        userId: userId,
+        addedAt: Date.now()
+      });
+      if (!esAdminActivo) await registrarUso();
+
+      // si no hay nada sonando, arrancar de inmediato (avanzarCola ya protege contra doble arranque)
+      nowPlayingRef.once('value', snap => {
+        if (!snap.val()) avanzarCola(null);
+      });
+
+      estadoMsg.textContent = '¡Canción agregada a la cola!';
+      setTimeout(() => { estadoMsg.textContent = ''; }, 2500);
+    }
+
+    // ===================== AVANZAR LA COLA (atómico) =====================
+    function avanzarCola(videoIdQueTermino) {
+      jukeboxRef.transaction(current => {
+        if (!current) current = {};
+        if (videoIdQueTermino) {
+          // Se terminó una canción: solo avanzar si esa sigue siendo la que está marcada como sonando.
+          if (!current.nowPlaying || current.nowPlaying.videoId !== videoIdQueTermino) {
+            return current;
+          }
+        } else {
+          // Arranque automático (cola estaba vacía): solo si de verdad no hay nada sonando ahora.
+          if (current.nowPlaying) {
+            return current;
+          }
+        }
+        const queue = current.queue || {};
+        const entradas = Object.entries(queue).sort((a, b) => (a[1].addedAt || 0) - (b[1].addedAt || 0));
+        if (entradas.length === 0) {
+          // Cola de la gente vacía: seguimos con la playlist de respaldo.
+          if (!PLAYLIST_RESPALDO.length) {
+            // La playlist todavía no ha terminado de cargar desde el Sheet; no avanzamos aún.
+            return current;
+          }
+          const idxAnterior = typeof current.respaldoIndex === 'number' ? current.respaldoIndex : -1;
+          let idx;
+          if (PLAYLIST_MODO_ACTUAL === 'general') {
+            // Modo General: orden aleatorio, evitando repetir la misma dos veces seguidas.
+            do {
+              idx = Math.floor(Math.random() * PLAYLIST_RESPALDO.length);
+            } while (PLAYLIST_RESPALDO.length > 1 && idx === idxAnterior);
+          } else {
+            idx = (idxAnterior + 1) % PLAYLIST_RESPALDO.length;
+          }
+          const song = PLAYLIST_RESPALDO[idx];
+          current.respaldoIndex = idx;
+          current.nowPlaying = {
+            videoId: song.videoId,
+            title: song.title,
+            thumbnail: 'https://i.ytimg.com/vi/' + song.videoId + '/hqdefault.jpg',
+            addedBy: '📻 Radio Next Level 7',
+            startedAt: Date.now(),
+            esRespaldo: true
+          };
+          return current;
+        }
+        const [key, song] = entradas[0];
+        current.nowPlaying = {
+          videoId: song.videoId,
+          title: song.title,
+          thumbnail: song.thumbnail,
+          addedBy: song.addedBy,
+          startedAt: Date.now()
+        };
+        delete current.queue[key];
+        return current;
+      });
+    }
+
+    // ===================== RENDER: cola visible =====================
+    const colaListaDiv = document.getElementById('cola-lista');
+    const colaCountSpan = document.getElementById('cola-count');
+    queueRef.on('value', snap => {
+      const queue = snap.val() || {};
+      const entradas = Object.entries(queue).sort((a, b) => (a[1].addedAt || 0) - (b[1].addedAt || 0));
+      colaCountSpan.textContent = entradas.length;
+      colaListaDiv.innerHTML = '';
+      entradas.forEach(([key, song]) => {
+        const fila = document.createElement('div');
+        fila.className = 'item-fila';
+        fila.innerHTML = `
+          <img src="${song.thumbnail}">
+          <div class="info">
+            <div class="titulo">${escapeHtml(song.title)}</div>
+            <div class="sub">Agregó: ${escapeHtml(song.addedBy || 'Anónimo')}</div>
+          </div>
+        `;
+        colaListaDiv.appendChild(fila);
+      });
+    });
+
+    // ===================== RENDER: ahora suena =====================
+    const npThumb = document.getElementById('np-thumb');
+    const npTitulo = document.getElementById('np-titulo');
+    const npAgregado = document.getElementById('np-agregado');
+
+    // ===================== REPRODUCTOR DE YOUTUBE =====================
+    let ytPlayer = null;
+    let ytListo = false;
+    let ultimoVideoIdCargado = null;
+
+    const tagScript = document.createElement('script');
+    tagScript.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tagScript);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, playsinline: 1 },
+        events: {
+          onReady: () => { ytListo = true; sincronizarConEstadoActual(); },
+          onStateChange: onPlayerStateChange,
+          onError: onPlayerError
+        }
+      });
+    };
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.ENDED && ultimoVideoIdCargado) {
+        avanzarCola(ultimoVideoIdCargado);
+      }
+    }
+
+    // Si un video no se puede reproducir (privado, borrado, con restricción de
+    // edad, o el dueño desactivó "insertar en otros sitios"), lo tratamos igual
+    // que si hubiera terminado, para que la cola/playlist de respaldo no se
+    // quede pegada ahí en silencio para siempre.
+    function onPlayerError(event) {
+      if (ultimoVideoIdCargado) {
+        avanzarCola(ultimoVideoIdCargado);
+      }
+    }
+
+    const btnSaltar = document.getElementById('btn-saltar');
+    btnSaltar.addEventListener('click', () => {
+      if (!esAdminActivo) return;
+      if (estadoActualCache && estadoActualCache.videoId) {
+        avanzarCola(estadoActualCache.videoId);
+      }
+    });
+
+    let estadoActualCache = null;
+    nowPlayingRef.on('value', snap => {
+      estadoActualCache = snap.val();
+      pintarNowPlaying(estadoActualCache);window.resetLyric?.();
+      sincronizarConEstadoActual();
+    });
+
+    function pintarNowPlaying(np) {
+      if (!np) {
+        npTitulo.textContent = 'Nada en cola todavía — ¡agrega la primera canción!';
+        npAgregado.textContent = '';
+        npThumb.src = '';
+        return;
+      }
+      npTitulo.textContent = np.title;
+      npAgregado.textContent = 'Agregó: ' + (np.addedBy || 'Anónimo');
+      npThumb.src='https://i.ytimg.com/vi/'+encodeURIComponent(np.videoId)+'/hqdefault.jpg';
+    }
+
+    function sincronizarConEstadoActual() {
+      if (!esAdminActivo) return; // los invitados no reproducen nada en su aparato
+      if (!ytListo || !estadoActualCache) return;
+      const np = estadoActualCache;
+      if (ultimoVideoIdCargado !== np.videoId) {
+        ultimoVideoIdCargado = np.videoId;
+        // Como ahora solo este aparato reproduce audio real, cada canción arranca
+        // siempre del segundo 0 — ya no hay que "alcanzar" a nadie más. Antes, si
+        // YouTube metía un anuncio antes del video, el reloj seguía corriendo y la
+        // canción terminaba saltándose los primeros segundos al terminar el anuncio.
+        ytPlayer.loadVideoById({ videoId: np.videoId, startSeconds: 0 });
+      }
+    }
+
+    // Ya no hace falta resincronizar periódicamente: solo el aparato del admin
+    // reproduce audio real, y ese ya se actualiza directo cuando cambia la canción
+    // (ver nowPlayingRef.on('value', ...) más arriba).
+
+    // ===================== DESBLOQUEO DE AUDIO (jingle + YouTube) — SOLO ADMIN =====================
+    // Los invitados nunca reproducen nada en su aparato, así que no necesitan desbloquear audio.
+    const jingleAudio = document.getElementById('jingle-nl7');
+    let jingleDesbloqueado = false;
+    let audioCtx = null, jingleGain = null;
+    let jingleIntervalId = null;
+
+    function prepararAudioAdmin() {
+      if (audioCtx) return; // ya está listo
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const jingleSource = audioCtx.createMediaElementSource(jingleAudio);
+      const jingleCompressor = audioCtx.createDynamicsCompressor();
+      jingleCompressor.threshold.value = -24;
+      jingleCompressor.knee.value = 30;
+      jingleCompressor.ratio.value = 12;
+      jingleCompressor.attack.value = 0.003;
+      jingleCompressor.release.value = 0.25;
+      jingleGain = audioCtx.createGain();
+      jingleGain.gain.value = 5;
+      jingleSource.connect(jingleCompressor).connect(jingleGain).connect(audioCtx.destination);
+    }
+
+    function desbloquearAudio() {
+      if (!esAdminActivo) return;
+      prepararAudioAdmin();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!jingleDesbloqueado) {
+        jingleAudio.play().then(() => {
+          jingleDesbloqueado = true;
+          jingleAudio.pause();
+          jingleAudio.currentTime = 0;
+        }).catch(() => {});
+      }
+      if (ytPlayer && ytPlayer.playVideo) {
+        try { ytPlayer.playVideo(); } catch (e) {}
+      }
+    }
+    // Escuchamos el primer toque en CUALQUIER parte de la página (sin bloquear
+    // nada encima) — así los botones reales (como "Mi Espacio") siempre reciben
+    // el toque directo, sin depender de ningún truco para "reenviarlo".
+    document.addEventListener('click', desbloquearAudio);
+    document.addEventListener('touchstart', desbloquearAudio);
+
+    const btnEscuchar = document.getElementById('btn-escuchar');
+    btnEscuchar.addEventListener('click', () => {
+      desbloquearAudio();
+      btnEscuchar.textContent = '🔊 Reproduciendo';
+      btnEscuchar.disabled = true;
+      btnEscuchar.style.opacity = '0.6';
+    });
+
+    const JINGLE_CADA_MS = 10 * 60 * 1000;
+    function iniciarJingleAdmin() {
+      if (jingleIntervalId) return;
+      jingleIntervalId = setInterval(() => {
+        if (!esAdminActivo || !jingleDesbloqueado) return;
+        jingleAudio.currentTime = 0;
+        jingleAudio.play().catch(() => {});
+      }, JINGLE_CADA_MS);
+    }
+    function detenerJingleAdmin() {
+      if (jingleIntervalId) { clearInterval(jingleIntervalId); jingleIntervalId = null; }
+    }
+
+    // ===================== LOGIN / LOGOUT DE ADMIN =====================
+    const adminGuestView = document.getElementById('admin-guest-view');
+    const adminActiveView = document.getElementById('admin-active-view');
+    const adminQuienConectado = document.getElementById('admin-quien-conectado');
+    const adminMiNombre = document.getElementById('admin-mi-nombre');
+    const btnAbrirLoginAdmin = document.getElementById('btn-abrir-login-admin');
+    const adminLoginForm = document.getElementById('admin-login-form');
+    const adminPassInput = document.getElementById('admin-pass-input');
+    const btnConfirmarAdmin = document.getElementById('btn-confirmar-admin');
+    const adminLoginError = document.getElementById('admin-login-error');
+    const btnCerrarAdmin = document.getElementById('btn-cerrar-admin');
+
+    function getOrAskAdminNombre() {
+      let nombre = localStorage.getItem('nl7_admin_nombre');
+      if (!nombre) {
+        nombre = prompt('¿Cómo te llamas? (para que los demás sepan quién está conectado como admin)', '') || 'Admin';
+        nombre = nombre.trim().slice(0, 24) || 'Admin';
+        localStorage.setItem('nl7_admin_nombre', nombre);
+      }
+      return nombre;
+    }
+
+    btnAbrirLoginAdmin.addEventListener('click', () => {
+      adminLoginForm.style.display = adminLoginForm.style.display === 'none' ? 'flex' : 'none';
+      adminPassInput.focus();
+    });
+
+    async function intentarLoginAdmin() {
+      const pass = adminPassInput.value;
+      if (pass !== ADMIN_PASSWORD) {
+        adminLoginError.textContent = 'Contraseña incorrecta.';
+        return;
+      }
+
+      // Revisamos si ya hay alguien conectado como admin antes de dejarte entrar.
+      const snap = await adminSessionRef.once('value');
+      const actual = snap.val();
+      if (actual && actual.sessionId !== misSessionId) {
+        adminLoginError.textContent = `Ya está conectado como admin: ${actual.nombre || 'alguien más'}. Pídele que cierre su sesión primero.`;
+        return;
+      }
+
+      adminLoginError.textContent = '';
+      adminPassInput.value = '';
+
+      const miNombre = getOrAskAdminNombre();
+      await adminSessionRef.set({ sessionId: misSessionId, loggedInAt: Date.now(), nombre: miNombre });
+
+      activarModoAdminLocal(miNombre);
+    }
+    btnConfirmarAdmin.addEventListener('click', intentarLoginAdmin);
+    adminPassInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') intentarLoginAdmin(); });
+
+    function activarModoAdminLocal(nombre) {
+      esAdminActivo = true;
+      adminGuestView.style.display = 'none';
+      adminActiveView.style.display = 'block';
+      adminMiNombre.textContent = nombre || getOrAskAdminNombre();
+      document.getElementById('btn-escuchar').style.display = 'block';
+      document.getElementById('btn-escuchar').textContent = '▶ Escuchar';
+      document.getElementById('btn-escuchar').disabled = false;
+      document.getElementById('btn-escuchar').style.opacity = '1';
+      btnSaltar.style.display = 'inline-block';
+      prepararAudioAdmin();
+      iniciarJingleAdmin();
+      pedirWakeLock();
+      // Si no hay nada sonando todavía (ni cola de la gente ni respaldo activo), arrancamos.
+      nowPlayingRef.once('value', snap => {
+        if (!snap.val()) avanzarCola(null);
+        else if (ytListo) sincronizarConEstadoActual();
+      });
+
+      // Si este aparato pierde la conexión de verdad (se cierra, se apaga,
+      // se va el internet y no vuelve), Firebase libera la sesión solo —
+      // así ya no se queda "atorada" por olvido.
+      adminSessionRef.onDisconnect().remove();
+    }
+
+    function desactivarModoAdminLocal() {
+      esAdminActivo = false;
+      adminActiveView.style.display = 'none';
+      adminGuestView.style.display = 'block';
+      document.getElementById('btn-escuchar').style.display = 'none';
+      btnSaltar.style.display = 'none';
+      detenerJingleAdmin();
+      soltarWakeLock();
+      if (ytPlayer && ytPlayer.pauseVideo) { try { ytPlayer.pauseVideo(); } catch (e) {} }
+    }
+
+    btnCerrarAdmin.addEventListener('click', async () => {
+      // Cancelamos la limpieza automática de desconexión, ya la estamos haciendo a mano.
+      adminSessionRef.onDisconnect().cancel();
+      // Solo limpiamos la sesión compartida si sigue siendo la nuestra.
+      const snap = await adminSessionRef.once('value');
+      const actual = snap.val();
+      if (actual && actual.sessionId === misSessionId) {
+        await adminSessionRef.remove();
+      }
+      desactivarModoAdminLocal();
+    });
+
+    // Ya NO expulsamos a nadie automáticamente (para evitar falsas alarmas por
+    // cortes de conexión). Solo mostramos, a los invitados, quién está
+    // conectado ahora mismo como admin — para que se coordinen entre ustedes.
+    const adminQuienConectadoTexto = document.getElementById('admin-quien-conectado-texto');
+    const adminSwitch = document.getElementById('admin-switch');
+    const adminSwitchKnob = document.getElementById('admin-switch-knob');
+    const adminSwitchLabel = document.getElementById('admin-switch-label');
+    adminSessionRef.on('value', snap => {
+      const actual = snap.val();
+
+      if (actual) {
+        adminSwitch.style.background = '#ffd700';
+        adminSwitchKnob.style.left = '24px';
+        adminSwitchLabel.style.color = '#ffd700';
+        adminSwitchLabel.textContent = `Admin conectado: ${actual.nombre || 'alguien'}`;
+      } else {
+        adminSwitch.style.background = '#7a1e1e';
+        adminSwitchKnob.style.left = '2px';
+        adminSwitchLabel.style.color = '#ff6b6b';
+        adminSwitchLabel.textContent = 'Sin admin conectado';
+      }
+
+      if (!esAdminActivo) {
+        if (actual) {
+          adminQuienConectado.style.display = 'block';
+          adminQuienConectadoTexto.textContent = `🔴 ${actual.nombre || 'Alguien'} está conectado como admin ahora mismo. Pídele que cierre su sesión para poder entrar tú.`;
+        } else {
+          adminQuienConectado.style.display = 'none';
+        }
+      }
+    });
+
+    // ===================== PLAYLIST DE FONDO: solo el admin la cambia, todos la reciben =====================
+    const selPlaylistModo = document.getElementById('sel-playlist-modo');
+    playlistModeRef.on('value', async snap => {
+      const modo = snap.val() || 'dia';
+      if (selPlaylistModo) selPlaylistModo.value = modo;
+      await cargarPlaylistDesdeSheet(modo);
+      // Si el admin está activo y no hay nada sonando (justo se acaba de cargar la playlist), arrancamos.
+      if (esAdminActivo) {
+        nowPlayingRef.once('value', s => { if (!s.val()) avanzarCola(null); });
+      }
+    });
+    if (selPlaylistModo) {
+      selPlaylistModo.addEventListener('change', () => {
+        if (!esAdminActivo) return; // por si acaso; el select solo es visible siendo admin
+        playlistModeRef.set(selPlaylistModo.value);
+      });
+    }
+
+
+const lyric=document.getElementById('versos'),toggle=document.getElementById('letra');
+let seq=0,words=[],last=-1;
+window.resetLyric=()=>{seq++;words=[];last=-1;lyric.hidden=true;toggle.textContent='♫ Ver letra'};
+toggle.onclick=async()=>{
+if(!lyric.hidden)return resetLyric();
+let np=estadoActualCache,id=++seq;
+lyric.hidden=false;toggle.textContent='Cerrar letra';lyric.textContent='Buscando en LRCLIB…';
+if(!np)return lyric.textContent='Primero agrega una canción.';
+try{
+let title=np.title.replace(/\(.*?\)|\[.*?\]/g,'').trim();
+let r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(title),{signal:AbortSignal.timeout(12000)});
+if(!r.ok)throw Error();
+let rows=await r.json();if(id!==seq)return;
+let song=rows.find(x=>x.syncedLyrics)||rows.find(x=>x.plainLyrics);
+if(!song)return lyric.textContent='Sin letra disponible para esta versión.';
+lyric.textContent=song.artistName+' · '+song.trackName+' · LRCLIB\n';
+if(!song.syncedLyrics){lyric.textContent+=song.plainLyrics;return}
+for(let line of song.syncedLyrics.split('\n')){
+let m=line.match(/^\[(\d+):([\d.]+)\](.*)/);if(!m)continue;
+let el=document.createElement('div');el.textContent=m[3]||'♫';lyric.append(el);words.push({el,t:60*m[1]+Number(m[2])})}
+}catch{if(id===seq)lyric.textContent='No se pudo consultar la letra.'}};
+setInterval(()=>{if(!words.length)return;let t=esAdminActivo&&ytListo?ytPlayer.getCurrentTime():(Date.now()-estadoActualCache.startedAt)/1000;
+let i=words.findLastIndex(w=>w.t<=t);if(i===last)return;
+if(words[last])words[last].el.style.color='';last=i;if(i>=0){let el=words[i].el;el.style.color='#ceff49';lyric.scrollTop+=el.getBoundingClientRect().top-lyric.getBoundingClientRect().top-100}},300);
+  </script><script>
+(function(){
+ function reflejar(){var title=document.getElementById('np-titulo'),sub=document.getElementById('np-agregado')||document.getElementById('np-sub'),img=document.getElementById('np-thumb');document.getElementById('sp-mini-title').textContent=title?title.textContent:'Next Level 7 Radio';document.getElementById('sp-mini-sub').textContent=sub&&sub.textContent?sub.textContent:'Cola compartida · el audio suena en el equipo del administrador';var src=img&&img.getAttribute('src');document.getElementById('sp-mini-thumb').src=src||'radio.png';}
+ var target=document.getElementById('now-playing');if(target)new MutationObserver(reflejar).observe(target,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['src']});reflejar();
+ var input=document.getElementById('input-buscar');if(input)input.setAttribute('aria-label','Buscar canción o artista');var estado=document.getElementById('estado-msg');if(estado)estado.setAttribute('role','status');
+})();
+</script><div class="radio-christmas-snow" hidden aria-hidden="true"></div><script>
+(() => {
+  const header = document.querySelector('.sp-cover');
+  const ornament = header.querySelector('.radio-christmas-art');
+  const snow = document.querySelector('.radio-christmas-snow');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pueblaDate = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Mexico_City',
+    month: '2-digit',
+    day: '2-digit'
+  });
+
+  function updateSeason() {
+    const [month, day] = pueblaDate.format(new Date()).split('/').map(Number);
+    const date = month * 100 + day;
+    const isChristmas = date >= 1120 || date <= 104;
+    ornament.hidden = !isChristmas;
+    snow.hidden = !isChristmas || reducedMotion.matches;
+
+    if (snow.hidden) {
+      if (snow.firstChild) snow.replaceChildren();
+      return;
+    }
+
+    if (snow.firstChild) return;
+    const flakes = document.createDocumentFragment();
+    const count = window.matchMedia('(max-width: 600px)').matches ? 24 : 42;
+    for (let index = 0; index < count; index++) {
+      const flake = document.createElement('i');
+      flake.className = 'radio-christmas-flake';
+      const duration = 9 + Math.random() * 15;
+      flake.style.setProperty('--left', Math.random() * 100 + '%');
+      flake.style.setProperty('--size', 2 + Math.random() * 4 + 'px');
+      flake.style.setProperty('--opacity', 0.25 + Math.random() * 0.55);
+      flake.style.setProperty('--drift', Math.random() * 100 - 50 + 'px');
+      flake.style.setProperty('--duration', duration + 's');
+      flake.style.setProperty('--delay', -Math.random() * duration + 's');
+      flakes.append(flake);
+    }
+    snow.append(flakes);
+  }
+
+  updateSeason();
+  reducedMotion.addEventListener('change', updateSeason);
+  window.addEventListener('pageshow', updateSeason);
+  document.addEventListener('visibilitychange', updateSeason);
+  window.setInterval(updateSeason, 60_000);
+})();
+</script></body>
+</html>
