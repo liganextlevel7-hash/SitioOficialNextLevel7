@@ -135,12 +135,6 @@ function jugadorCardHTML(j, goles, porcentaje, suspendido, golesRec, amarillas, 
     .pj-dot { width:28px; height:28px; border:0; background:transparent; cursor:pointer; padding:9px; }
     .pj-dot:after { content:''; display:block; width:8px; height:8px; border-radius:50%; background:#4c5a4c; }
     .pj-dot.pj-on:after { background:#a7e267; }
-    .foto-lightbox-overlay { position:fixed; inset:0; z-index:99999; background:#050b15f5; display:none; align-items:center; justify-content:center; padding:65px 16px 20px; box-sizing:border-box; overflow-y:auto; }
-    .foto-lightbox-overlay.activo { display:flex; }
-    .foto-lightbox-wrap { width:100%; max-width:480px; max-height:100%; }
-    .foto-lightbox-img { display:block; width:100%; max-height:48dvh; object-fit:contain; border-radius:12px; background:#122139; }
-    .foto-lightbox-cerrar { position:absolute; top:12px; right:16px; width:44px; height:44px; background:#172a40; color:#edf3fc; border:1px solid #7d713e; border-radius:50%; font-size:26px; cursor:pointer; }
-    .foto-lightbox-stats { margin-top:12px; padding:15px; border-radius:12px; background:#132139; }
     .fls-top { text-align:center; } .fls-nombre { display:block; font-size:19px; color:#fff; }
     .fls-equipo { color:#ddca92; text-align:center; margin:8px 0 12px; }
     .fls-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -163,6 +157,7 @@ function jugadorCardHTML(j, goles, porcentaje, suspendido, golesRec, amarillas, 
 // ===== HELPER: crear carrusel generico =====
 function crearCarrusel(containerId, cardsHTML, statsArr) {
   const wrap = document.getElementById(containerId);
+  fichasNL[containerId] = statsArr;
   if (!cardsHTML.length) {
     wrap.innerHTML = '<p style="color:rgba(255,255,255,0.4);text-align:center;padding:20px;">Sin datos disponibles</p>';
     return;
@@ -209,7 +204,7 @@ function crearCarrusel(containerId, cardsHTML, statsArr) {
   slides.forEach((slide, i) => {
     slide.querySelector('.pcard-ver-ficha').addEventListener('click', e => {
       e.stopPropagation();
-      abrirFotoCompleta(slide.querySelector('.pcard-foto-grande').src, statsArr && statsArr[i]);
+      abrirFotoCompleta(containerId, i);
     });
     slide.addEventListener('click', e => {
       if (!slide.classList.contains('pj-c')) {
@@ -219,7 +214,7 @@ function crearCarrusel(containerId, cardsHTML, statsArr) {
     });
     slide.addEventListener('dblclick', e => {
       const img = slide.querySelector('.pcard-foto-grande');
-      if (img) abrirFotoCompleta(img.src, statsArr && statsArr[i]);
+      if (img) abrirFotoCompleta(containerId, i);
     });
   });
 
@@ -245,50 +240,202 @@ function crearCarrusel(containerId, cardsHTML, statsArr) {
 }
 
 function statsFicha(j, items) {
-  return { nombre: j.nombre, posicion: j.posicion, equipo: equiposID[Number(j.equipo)] || '', items };
+  return { jugador: j, nombre: j.nombre, posicion: j.posicion, equipo: equiposID[Number(j.equipo)] || '', items };
 }
 
-function abrirFotoCompleta(src, stats) {
-  if (!src) return;
-  let overlay = document.getElementById('foto-lightbox-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'foto-lightbox-overlay';
-    overlay.className = 'foto-lightbox-overlay';
-    overlay.innerHTML = `
-      <button type="button" class="foto-lightbox-cerrar" aria-label="Cerrar ficha">&times;</button>
-      <div class="foto-lightbox-wrap" id="foto-lightbox-wrap">
-        <img class="foto-lightbox-img" id="foto-lightbox-img">
-        <div class="foto-lightbox-stats" id="foto-lightbox-stats"></div>
-      </div>
-    `;
-    overlay.setAttribute('role','dialog');
-    overlay.setAttribute('aria-modal','true');
-    overlay.setAttribute('aria-label','Ficha del jugador');
-    const cerrar = () => { overlay.classList.remove('activo'); if (overlay.returnFocus) overlay.returnFocus.focus(); };
-    overlay.addEventListener('click', e => { if (e.target === overlay || e.target.closest('.foto-lightbox-cerrar')) cerrar(); });
-    overlay.addEventListener('keydown', e => {
-      if (e.key === 'Escape') cerrar();
-      if (e.key === 'Tab') { e.preventDefault(); overlay.querySelector('button').focus(); }
-    });
-    document.body.appendChild(overlay);
+const fichasNL = {};
+// Ajustes por imagen, incluidos los uniformes de portero.
+const coloresNL = {
+  "https://i.imgur.com/AQI1Xrh.png": "465161 db1646",
+  "https://i.imgur.com/WqN4dd3.png": "087571 ec9161",
+  "https://i.imgur.com/MmMPdSI.png": "164491 bdcaf1",
+  "https://i.imgur.com/IKsHER9.png": "ba1639 119867",
+  "https://i.imgur.com/i4Jo9ML.png": "164491 bdcaf1",
+  "https://i.imgur.com/91LTpHx.png": "00ac65 1e4190",
+  "https://i.imgur.com/Osx3S91.png": "8997b4 324484",
+  "https://i.imgur.com/EQAfs6O.png": "b11140 dfbd87",
+  "https://i.imgur.com/alaDvjs.png": "223fa1 e51c44",
+  "https://i.imgur.com/DM5peTr.png": "223fa1 e51c44",
+  "https://i.imgur.com/pmtgNxa.png": "343844 e8ae37",
+  "https://i.imgur.com/zqeaL5I.png": "008465 d22037",
+  "https://i.imgur.com/khTpZLG.png": "455170 e41d33",
+  "https://i.imgur.com/jk6zT46.png": "008465 d22037"
+};
+function detectarColoresNL(src, aplicar) {
+  if (coloresNL[src]) return aplicar(coloresNL[src]);
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 48;
+      const ctx = canvas.getContext('2d');
+      // Muestrear la camiseta sin tomar el rostro ni los bordes.
+      ctx.drawImage(img,img.width*.18,img.height*.38,img.width*.64,img.height*.49,0,0,48,48);
+      const px = ctx.getImageData(0,0,48,48).data;
+      const bins = new Map();
+      for(let k=0;k<px.length;k+=4){
+        if(px[k+3]<160) continue;
+        const rgb = Array.from(px.slice(k,k+3));
+        const key = rgb.map(v=>v>>6).join('');
+        const bin = bins.get(key) || {n:0,rgb:[0,0,0]};
+        bin.n++;
+        rgb.forEach((v,c)=>bin.rgb[c]+=v);
+        bins.set(key,bin);
+      }
+      const tones = [...bins.values()].sort((a,b)=>b.n-a.n)
+        .map(b=>b.rgb.map(v=>Math.round(v/b.n)));
+      if(!tones.length) return;
+      const a = tones[0], b = tones.find(t=>Math.hypot(...t.map((v,k)=>v-a[k]))>110) || a;
+      const hex = t=>t.map(v=>Math.round(36+v*.64).toString(16).padStart(2,'0')).join('');
+      aplicar(coloresNL[src] = hex(a)+' '+hex(b));
+    } catch { /* Conservar el fondo base si el servidor impide leer píxeles. */ }
+  };
+  img.src = src;
+}
+
+function abrirFotoCompleta(containerId, index) {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = host.attachShadow({mode:'open'});
+  root.innerHTML = `<style>
+*{box-sizing:border-box}dialog{margin:0;background:#06080f;color:white;font:16px Arial,sans-serif}dialog:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 43% 48%,var(--a),transparent 57%),radial-gradient(ellipse at 68% 65%,var(--b),transparent 48%),linear-gradient(#070913,#06060a);opacity:.77;z-index:-2}
+header,nav,footer,.club,main,section{display:flex;align-items:center}header,footer{justify-content:space-between;padding:3vh 5vw}strong,h1,h2,big,b{font-weight:1000;font-style:italic;text-transform:uppercase}strong{font-size:24px;letter-spacing:-1px}small,footer,#pos{font-size:12px;text-transform:uppercase;letter-spacing:2px}nav{border:1px solid #ffffff38;border-radius:40px;padding:4px;background:#05060955}button{border:none;border-radius:30px;padding:12px 18px;font:bold 14px Arial;background:transparent;color:white;cursor:pointer}button:hover{background:#ffffff26}button.on{background:white;color:#111}
+main{position:relative;min-height:75svh;justify-content:space-between;padding:0 8vw;isolation:isolate;overflow:hidden}article,aside{width:28%;z-index:1;text-shadow:0 2px 9px #0007}.club{font-size:clamp(15px,1.5vw,27px);gap:12px;margin-bottom:4vh}#logo{width:5vw;height:6vw;object-fit:contain}h1{font-size:clamp(25px,4vw,82px);line-height:1;letter-spacing:-.045em;overflow-wrap:anywhere;margin:15px 0}big{font-size:5vw;color:transparent;-webkit-text-stroke:1.5px white}h2{font-size:2vw}section{justify-content:space-between;padding:15px 0;border-bottom:1px solid #ffffff42;font-size:clamp(15px,1.4vw,26px)}section b{font-size:1.55em}aside{padding:2vw;border-radius:20px;background:#07091566}p{font-size:13px;margin-bottom:0}
+figure{margin:0;position:relative;width:44%;height:71svh;display:grid;place-items:center;perspective:950px;touch-action:pan-y;cursor:grab;user-select:none}figure:active{cursor:grabbing}figure img{position:absolute;object-fit:contain;pointer-events:none}#mark{width:125%;height:100%;opacity:.19;filter:grayscale(1);z-index:-1}#player{width:94%;height:82%;top:4%;filter:drop-shadow(0 20px 18px #0009)}figure:after{content:'';position:absolute;width:84%;height:6%;bottom:9%;border-radius:100%;border:1px solid #fffd;box-shadow:0 0 23px var(--b),inset 0 0 16px var(--b);background:radial-gradient(#000b,transparent 65%);z-index:-1}figcaption{position:absolute;bottom:1%;font-size:14px}
+.arrow{position:absolute;top:46%;width:44px;height:44px;border:1px solid #fff9;padding:0;font:32px/1 Arial;background:#05061050;z-index:3}#prev{left:2%}#next{right:2%}footer button{border:1px solid #fff6}#count{font-size:16px}
+@media(max-width:800px){header{flex-wrap:wrap;gap:14px;padding:16px 5vw}nav{order:3;width:100%}nav button{flex:1;font-size:12px;padding:10px 4px}main{flex-direction:column;padding:0 5vw;min-height:0}article,aside{width:100%}article{text-align:center}.club{justify-content:center;margin:0 0 6px}#logo{width:37px;height:40px}h1{display:inline;font-size:clamp(20px,5.6vw,36px)}big{font-size:6vw;margin-left:10px}#pos{display:block;margin-bottom:4px;font-size:10px}figure{width:82%;height:43svh;min-height:270px}.arrow{top:43%}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:6px 14px;margin-top:12px}h2{display:none}section{font-size:13px;padding:8px 0}aside p{grid-column:1/-1}footer{font-size:10px;letter-spacing:1px;padding:16px 5vw}footer button{font-size:12px;padding:10px}strong{font-size:20px}}
+
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;isolation:isolate;overflow:auto}
+dialog::backdrop{background:#06080f}
+#close,select{background:#151925;color:white;border:1px solid #fff5;border-radius:24px;padding:10px 15px}
+select{display:block;margin:auto;max-width:84%} [hidden]{display:none!important}
+header,footer{padding-block:12px}section{padding:10px 0}
+@media(max-width:800px){select{margin-bottom:10px}section{font-size:12px;gap:4px}aside{gap:0 10px}}
+</style>
+<dialog aria-label="Ficha del jugador"><header><strong>Next Level</strong><nav><button>Por equipo</button><button>Goleadores</button><button>Porteros</button></nav><button id="close" aria-label="Cerrar ficha" autofocus>✕</button></header><select aria-label="Equipo" id="teams"></select>
+<main><button class=arrow id=prev aria-label=Anterior>‹</button><article><div class=club><img id=logo alt=""><b id=club></b></div><span id=pos></span><h1 id=nombre></h1><big id=num></big></article>
+<figure id=stage><img id=mark alt=""><img id=player alt=""><figcaption>↔ &nbsp; Arrastra para girar</figcaption></figure><aside><h2>Estadísticas</h2><div id=stats style="display:contents"></div></aside><button class=arrow id=next aria-label=Siguiente>›</button></main>
+<footer><span>Fútbol 7</span><span id=count></span><button id=pause></button></footer>
+</dialog>`;
+  const $ = id=>root.getElementById(id);
+  const dialog = root.querySelector('dialog'), tabs = root.querySelectorAll('nav button');
+  const stage = $('stage'), photo = $('player'), selector = $('teams');
+  const ids = ['carrusel-equipo','carrusel-goleadores','carrusel-porteros'];
+  const original = document.getElementById('selector-equipo-jugador');
+  let group = ids.indexOf(containerId), i = index, list = fichasNL[containerId];
+  let angle=0, phase=0, drag=null, frame, last=performance.now(), revision=0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let auto = !reduced;
+  const previousOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow='hidden';
+  for(const option of original.options) if(option.value) selector.add(new Option(option.text,option.value));
+  selector.value = group===0 ? original.value : list[i].jugador.equipo;
+  if(selector.selectedIndex<0) selector.selectedIndex=0;
+
+  function show(){
+    const token = ++revision;
+    tabs.forEach((tab,k)=>tab.classList.toggle('on',group===k));
+    selector.hidden = group!==0;
+    for(const id of ['prev','next']) $(id).hidden=list.length<2;
+    if(!list.length){
+      $('nombre').textContent='Sin jugadores';
+      for(const id of ['club','pos','num','stats','count']) $(id).textContent='';
+      for(const id of ['logo','mark','player','stage']) $(id).hidden=true;
+      return;
+    }
+    i=(i+list.length)%list.length;
+    const {jugador:j,equipo,items}=list[i];
+    const logo=logosEquipos[j.equipo]||j.logo;
+    const src=j.foto||logo;
+    function paint(pair){
+      if(token!==revision)return;
+      const [a,b]=pair.split(' ');
+      dialog.style.setProperty('--a','#'+a);
+      dialog.style.setProperty('--b','#'+b+'a8');
+    }
+    paint('27466a 396553');
+    if(src) detectarColoresNL(src,paint);
+    for(const id of ['logo','mark','player']){
+      const el=$(id);
+      el.hidden=false;
+      el.onerror=()=>{
+        el.onerror=()=>{el.hidden=true};
+        if(id==='player' && logo && src!==logo) el.src=logo;
+        else el.hidden=true;
+      };
+      el.src=id==='player'?src:logo;
+    }
+    stage.hidden=false;
+    photo.alt=j.nombre;
+    $('nombre').textContent=j.nombre;
+    $('num').textContent=j.numero?'#'+j.numero:'';
+    $('club').textContent=equipo;
+    $('pos').textContent=(group?'Puesto '+(i+1)+' · ':'')+(j.posicion||'Jugador');
+    $('stats').replaceChildren();
+    for(const item of items){
+      const row=document.createElement('section'), value=document.createElement('b');
+      const key=item.l.replace(/^[^A-Z]+/i,'').toLowerCase();
+      row.textContent=({'gol rec':'Goles recibidos',pj:'Partidos',prom:'Promedio'})[key]||key.charAt(0).toUpperCase()+key.slice(1);
+      value.textContent=item.v;
+      row.append(value);
+      $('stats').append(row);
+    }
+    if(items.some(item=>item.l.includes('GOL REC'))){
+      const note=document.createElement('p');
+      note.textContent='Goles recibidos y partidos del equipo.';
+      $('stats').append(note);
+    }
+    $('count').textContent=(i+1)+' / '+list.length;
+    angle=phase=0;
+    drag=null;
+    if(!reduced) photo.animate([{opacity:0,translate:'40px'},{opacity:1,translate:'0px'}],{duration:400});
   }
-  document.getElementById('foto-lightbox-img').src = src;
-  const wrap = document.getElementById('foto-lightbox-wrap');
-  const box = document.getElementById('foto-lightbox-stats');
-  if (stats && stats.items && stats.items.length) {
-    box.innerHTML = `
-      <div class="fls-top"><span class="fls-nombre">${stats.nombre}</span>${stats.posicion ? `<span class="pcard-posicion">${stats.posicion}</span>` : ''}</div>
-      ${stats.equipo ? `<div class="fls-equipo">${stats.equipo}</div>` : ''}
-      <div class="fls-grid">${stats.items.map(i => `<div class="fls-item"><span class="pcard-lbl">${i.l}</span><span class="pcard-val">${i.v}</span></div>`).join('')}</div>`;
-    wrap.classList.add('con-stats');
-  } else {
-    box.innerHTML = '';
-    wrap.classList.remove('con-stats');
+  function switchGroup(k){
+    group=k;
+    if(k===0){
+      original.value=selector.value;
+      original.dispatchEvent(new Event('change'));
+    }
+    document.querySelectorAll('[data-jugadores-tab]').forEach(tab=>{if(tab.dataset.jugadoresTab===ids[k].slice(9))tab.click()});
+    list=fichasNL[ids[k]]||[];
+    i=0;
+    show();
   }
-  overlay.returnFocus = document.activeElement;
-  overlay.classList.add('activo');
-  overlay.querySelector('button').focus();
+  tabs.forEach((tab,k)=>tab.onclick=()=>switchGroup(k));
+  selector.onchange=()=>switchGroup(0);
+  $('prev').onclick=()=>{i--;show()};
+  $('next').onclick=()=>{i++;show()};
+  dialog.onkeydown=e=>{
+    if(e.target===selector)return;
+    if(e.key==='ArrowRight')$('next').click();
+    if(e.key==='ArrowLeft')$('prev').click();
+  };
+  $('close').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    cancelAnimationFrame(frame);
+    document.documentElement.style.overflow=previousOverflow;
+    host.remove();
+  };
+  function label(){$('pause').textContent=auto?'Ⅱ  Pausar giro':'▷  Activar giro'}
+  $('pause').onclick=()=>{auto=!auto;label()};
+  stage.onpointerdown=e=>{drag=[e.clientX,angle];stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{if(drag)angle=Math.max(-54,Math.min(54,drag[1]+(e.clientX-drag[0])*.35))};
+  stage.onlostpointercapture=()=>drag=null;
+  function loop(t){
+    const dt=Math.min(50,t-last);
+    last=t;
+    if(auto&&!drag){
+      phase+=dt*.00082;
+      angle+=(25*Math.sin(phase)-angle)*dt*.006;
+    }
+    photo.style.transform='translateY('+4*Math.sin(phase*2)+'px) rotateY('+angle+'deg)';
+    frame=requestAnimationFrame(loop);
+  }
+  show();
+  label();
+  dialog.showModal();
+  frame=requestAnimationFrame(loop);
 }
 
 async function cargarJugadores() {
