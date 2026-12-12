@@ -265,7 +265,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 }
 </style>
 <style>
-</style><style>.arena .escudo-con-entrenador{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.arena .escudo-con-entrenador picture{display:block}.arena .saludo-bajo-escudo{display:block;width:auto;height:clamp(68px,9vw,112px);object-fit:contain}</style>
+</style><style>.arena .escudo-con-entrenador{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}.arena .escudo-con-entrenador picture{display:block;position:relative;top:20px}.arena .saludo-bajo-escudo{transform-origin:50% 100%;transform:scale(1.5);display:block;width:auto;height:clamp(68px,9vw,112px);object-fit:contain}</style>
 </head>
 <body class="arena">
 <header class="arena-header">
@@ -278,6 +278,29 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
  <a href="mensaje-navideno.html" style="display:inline-block;margin:14px auto 0;padding:11px 20px;border-radius:9px;background:#a4e55f;color:#18260c;font-weight:800;text-decoration:none;position:relative;z-index:5">🎄 Ver mensaje navideño</a>
  <div class="arena-selected"><span>EXPLORA</span><b id="arena-current" aria-live="polite">Tabla General</b></div>
 </header>
+<script>
+(() => {
+  const photo = document.querySelector('.arena-header .escudo-con-entrenador picture');
+  const button = document.querySelector('.arena-header a[href="mensaje-navideno.html"]');
+  if (!photo || !button) return;
+  function alignFeet() {
+    photo.style.top = '0px';
+    const feet = photo.getBoundingClientRect();
+    const link = button.getBoundingClientRect();
+    if (!feet.height || !link.height) return;
+    const scale = feet.height / photo.offsetHeight;
+    photo.style.top = ((link.top + link.height / 2 - feet.bottom) / scale) + 'px';
+  }
+  alignFeet();
+  window.addEventListener('resize', alignFeet);
+  window.addEventListener('load', alignFeet);
+  if (document.fonts) document.fonts.ready.then(alignFeet);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(alignFeet);
+    [photo, button, photo.closest('header'), photo.closest('.arena-brand-row')].forEach(el => observer.observe(el));
+  }
+})();
+</script>
 <main>
 <div class="carrusel-seccion" id="carrusel-wrap">
 
