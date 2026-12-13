@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Next Level 7 • Radio</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Next Level 7 - Radio en Vivo</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#000;color:#fff;font:14px "Helvetica Neue",Helvetica,Arial,sans-serif;--green:#1ed760;--tone:#285748}
@@ -9,7 +9,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 svg.f{fill:currentColor;stroke:none}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 header{display:grid;grid-template-columns:1fr minmax(0,480px) 1fr;align-items:center;gap:12px;padding:8px 16px;height:64px;flex:none}
-.logo{font:900 italic 22px Arial;letter-spacing:-1px}.logo em{color:var(--green)}
+.logo{display:flex;align-items:center;gap:10px;font:900 italic 22px Arial;letter-spacing:-1px}.logo img{height:34px;width:auto}.logo em{color:var(--green)}
 .search{display:flex;align-items:center;height:48px;background:#1f1f1f;border-radius:500px;padding:0 6px;border:2px solid transparent}
 .search:hover{background:#2a2a2a}.search:focus-within{border-color:#fff}
 .search button{padding:9px;color:#b3b3b3;display:grid;place-items:center}.search button:hover{color:#fff}.search button:disabled{opacity:.4}
@@ -49,6 +49,9 @@ body:not(.haylyr) .lyrbtn{display:none}
 #yt-player-container{position:fixed;right:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 .dj #yt-player-container{display:block}.dj #transport{display:flex}.dj #guestNote{display:none}
 #yt-player{width:200px;height:200px}
+#pl-picker{display:none;margin-top:24px}.dj #pl-picker{display:block}
+#pl-cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.plcard{padding:14px 20px;border-radius:8px;background:#ffffff14;font-weight:700;font-size:15px;min-width:120px;text-align:left}.plcard:hover{background:#ffffff26}.plcard.sel{background:var(--green);color:#000}
 #diagnosis{font-size:13px;color:#b3b3b3;margin-top:8px}
 #results{padding:20px 16px 8px;background:#0000002e}#results:has(#resultados:empty){display:none}
 #results .head{display:flex;justify-content:space-between;align-items:center;padding:0 8px}
@@ -100,7 +103,7 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 #estado-msg{bottom:96px}#adminPop{left:8px;right:8px;width:auto}
 }
 </style></head><body>
-<header><a class="logo" href="#">NEXT LEVEL <em>7</em></a>
+<header><a class="logo" href="radio.html"><img src="logo-liga.png.png" alt="" onerror="this.remove()">NEXT LEVEL <em>7</em></a>
 <div class="search"><button id="btn-buscar" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M15 15L21 21"/></svg></button><input id="input-buscar" placeholder="¿Qué quieres escuchar en la cancha?" aria-label="Buscar en YouTube"></div>
 <button id="mastAdmin" onclick="toggleAdmin()">Tomar la radio</button></header>
 <main>
@@ -110,12 +113,16 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 <button class="links lyrbtn" onclick="showLyrics()"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Letra</button></nav>
 <div class="panel"><h3>Tu biblioteca</h3>
 <a class="links lib" href="index.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></span>Inicio del portal</a>
-<a class="links lib" href="radio.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7Q2 12 7 17M17 7Q22 12 17 17M4 4Q-3 12 4 20M20 4Q27 12 20 20"/></svg></span>Otras radios</a>
-<a class="links lib" href="mi-espacio.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21Q4 14 12 14T20 21"/></svg></span>Mi espacio</a></div></div>
+<a class="links lib" href="radio.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z"/></svg></span>Menú de radios</a>
+<a class="links lib" href="radio-oficial.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7Q2 12 7 17M17 7Q22 12 17 17M4 4Q-3 12 4 20M20 4Q27 12 20 20"/></svg></span>Radio Oficial</a>
+<a class="links lib" href="mi-espacio.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21Q4 14 12 14T20 21"/></svg></span>Mi Espacio</a>
+<a class="links lib" href="radio-zeno.html"><span class="tile"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7V12L15 14"/></svg></span>Radio 24/7</a>
+</div></div>
 <article id="stage"><div id="estado-msg" role="status"></div>
 <section id="results"><div class="head"><h2>Resultados</h2><button class="txt" onclick="document.getElementById('resultados').replaceChildren()">Cerrar</button></div><div id="resultados"></div></section>
 <section class="hero" id="now-playing"><div class="cover">NL7<img id="np-thumb" hidden alt="" onload="this.hidden=false" onerror="this.hidden=true"></div><div style="min-width:0"><small id="label" style="color:#fff">Radio oficial</small><h1 id="np-titulo">Next Level 7</h1><div class="meta"><b id="performer"></b><span id="np-agregado">Fútbol y música en la cancha</span></div></div></section>
 <div class="area"><div class="row" style="flex-wrap:wrap"><button class="fab" onclick="pick()" aria-label="Pedir canción"><svg viewBox="0 0 24 24"><path d="M3 12H21M12 3V21"/></svg></button><button class="pill" id="letra" hidden>Ocultar letra</button><button class="pill" onclick="jump('queue')">Ver cola</button></div>
+<div id="pl-picker"><h2>Playlist de fondo</h2><p style="margin:6px 0 0">Suena cuando no hay canciones en la cola. Elige cuál.</p><div id="pl-cards"><button class="plcard" data-m="dia">☀️ Día</button><button class="plcard" data-m="noche">🌙 Noche</button><button class="plcard" data-m="fiesta">🎉 Fiesta</button><button class="plcard" data-m="general">🔀 General</button></div></div>
 <div id="versos" hidden></div><button class="txt" onclick="document.getElementById('versos').requestFullscreen?.()">Ampliar letra</button>
 <div id="yt-player-container"><div id="yt-player"></div></div><div id="diagnosis"></div>
 <h2 style="margin-top:32px">Pide una canción</h2><p>Busca arriba y pulsa <b>+ Cola</b>. Suena en las bocinas de la cancha.</p></div></article>
@@ -152,6 +159,7 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 <option value="general">🔀 General (aleatorio)</option>
 </select>
 </div>
+<div style="margin:10px 0"><label style="display:block;margin-bottom:4px;color:#ffe066">➕ Agregar una de mis listas (link de YouTube o YouTube Music)</label><input id="pl-link" placeholder="https://music.youtube.com/playlist?list=..." style="padding:8px 10px;border-radius:8px;border:0"><button id="btn-guardar-lista" style="margin-top:6px">Guardar lista</button><button id="btn-quitar-lista" style="margin-top:6px;display:none">Quitar la lista seleccionada</button><div id="pl-msg" style="min-height:14px;margin-top:4px;color:#b3b3b3"></div></div>
 <button id="btn-cerrar-admin" style="background:none; border:1px solid #ffd700; color:#ffd700; border-radius:8px; padding:5px 10px; font-size:0.7rem; cursor:pointer;">Cerrar sesión de admin</button>
 </div>
 </div>
@@ -192,10 +200,10 @@ window.addEventListener('error',e=>{if(e.target?.src?.includes('gstatic.com'))el
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const jukeboxRef = db.ref('jukeboxPrueba');
-    const nowPlayingRef = db.ref('jukeboxPrueba/nowPlaying');
-    const queueRef = db.ref('jukeboxPrueba/queue');
-    const playlistModeRef = db.ref('jukeboxPrueba/playlistMode');
+    const jukeboxRef = db.ref('jukebox');
+    const nowPlayingRef = db.ref('jukebox/nowPlaying');
+    const queueRef = db.ref('jukebox/queue');
+    const playlistModeRef = db.ref('jukebox/playlistMode');
 
     // ===================== CONFIG =====================
     // 👉 PEGA AQUÍ TU API KEY DE YOUTUBE DATA API v3
@@ -219,6 +227,7 @@ window.addEventListener('error',e=>{if(e.target?.src?.includes('gstatic.com'))el
 
     let PLAYLIST_RESPALDO = []; // se llena sola al cargar la playlist elegida
     let PLAYLIST_MODO_ACTUAL = 'dia';
+    let modoFirebase = 'dia';
 
     // Separa una línea de CSV respetando comas dentro de comillas (ej. si un
     // título de canción trae una coma), a diferencia de un simple split(",").
@@ -241,7 +250,33 @@ window.addEventListener('error',e=>{if(e.target?.src?.includes('gstatic.com'))el
       return resultado.map(s => s.trim());
     }
 
+    async function cargarPlaylistYouTube(id) {
+      try {
+        let lista = [], tok = '';
+        for (let n = 0; n < 6; n++) {
+          const r = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(id)}${tok ? '&pageToken=' + tok : ''}&key=${YOUTUBE_API_KEY}`);
+          const d = await r.json();
+          if (!r.ok) throw Error(d.error?.message || r.status);
+          for (const it of d.items || []) {
+            const sn = it.snippet, vid = sn.resourceId?.videoId;
+            if (!vid || sn.title === 'Private video' || sn.title === 'Deleted video') continue;
+            lista.push({ videoId: vid, title: decodeHtml(sn.title), channel: decodeHtml(sn.videoOwnerChannelTitle || '') });
+          }
+          tok = d.nextPageToken;
+          if (!tok) break;
+        }
+        if (!lista.length) throw Error('vacía');
+        PLAYLIST_RESPALDO = lista;
+        PLAYLIST_MODO_ACTUAL = 'yt:' + id;
+      } catch (e) {
+        console.error('No se pudo cargar la lista de YouTube', e);
+        const m = document.getElementById('estado-msg');
+        if (m) { m.textContent = 'No se pudo leer la lista de YouTube. Debe ser pública o no listada.'; setTimeout(() => { m.textContent = ''; }, 5000); }
+      }
+    }
+
     async function cargarPlaylistDesdeSheet(modo) {
+      if (modo.startsWith('yt:')) return cargarPlaylistYouTube(modo.slice(3));
       const url = PLAYLIST_SHEETS[modo] || PLAYLIST_SHEETS.dia;
       try {
         const resp = await fetch(url);
@@ -268,7 +303,7 @@ window.addEventListener('error',e=>{if(e.target?.src?.includes('gstatic.com'))el
 
     // ===================== ADMIN: solo un aparato reproduce el audio real =====================
     const ADMIN_PASSWORD = 'nl7admin';
-    const adminSessionRef = db.ref('jukeboxPrueba/activeAdminSession');
+    const adminSessionRef = db.ref('jukebox/activeAdminSession');
     const misSessionId = 'admin_' + Date.now() + '_' + Math.random().toString(36).slice(2);
     let esAdminActivo = false;
 
@@ -388,7 +423,7 @@ fila.querySelector('.add').addEventListener('click', (e) => {const b=e.currentTa
 
     // ===================== LÍMITE / COOLDOWN POR USUARIO =====================
     async function puedeAgregarCancion() {
-      const snap = await db.ref('jukeboxPrueba/userAdds/' + userId).once('value');
+      const snap = await db.ref('jukebox/userAdds/' + userId).once('value');
       const registros = snap.val() || {};
       const ahora = Date.now();
       const recientes = Object.values(registros).filter(ts => (ahora - ts) < COOLDOWN_MS);
@@ -396,7 +431,7 @@ fila.querySelector('.add').addEventListener('click', (e) => {const b=e.currentTa
     }
 
     async function registrarUso() {
-      await db.ref('jukeboxPrueba/userAdds/' + userId).push(Date.now());
+      await db.ref('jukebox/userAdds/' + userId).push(Date.now());
     }
 
     // ===================== AGREGAR A LA COLA =====================
@@ -456,7 +491,7 @@ fila.querySelector('.add').addEventListener('click', (e) => {const b=e.currentTa
           }
           const idxAnterior = typeof current.respaldoIndex === 'number' ? current.respaldoIndex : -1;
           let idx;
-          if (PLAYLIST_MODO_ACTUAL === 'general') {
+          if (PLAYLIST_MODO_ACTUAL === 'general' || PLAYLIST_MODO_ACTUAL.startsWith('yt:')) {
             // Modo General: orden aleatorio, evitando repetir la misma dos veces seguidas.
             do {
               idx = Math.floor(Math.random() * PLAYLIST_RESPALDO.length);
@@ -800,6 +835,7 @@ function onPlayerError(e){if(!esAdminActivo)return;confirmed=false;window.resetL
     const selPlaylistModo = document.getElementById('sel-playlist-modo');
     playlistModeRef.on('value', async snap => {
       const modo = snap.val() || 'dia';
+      modoFirebase = modo; marcarPl();
       if (selPlaylistModo) selPlaylistModo.value = modo;
       await cargarPlaylistDesdeSheet(modo);
       // Si el admin está activo y no hay nada sonando (justo se acaba de cargar la playlist), arrancamos.
@@ -815,6 +851,43 @@ function onPlayerError(e){if(!esAdminActivo)return;confirmed=false;window.resetL
     }
 
 
+const playlistsRef=db.ref('jukebox/playlists');
+const plLink=el('pl-link'),plMsg=el('pl-msg'),btnQuitar=el('btn-quitar-lista');
+let misListas={};
+function marcarPl(){document.querySelectorAll('.plcard').forEach(b=>b.classList.toggle('sel',b.dataset.m===modoFirebase))}
+el('pl-cards').onclick=e=>{const b=e.target.closest('.plcard');if(b&&esAdminActivo)playlistModeRef.set(b.dataset.m)};
+function refrescarQuitar(){btnQuitar.style.display=selPlaylistModo.value.startsWith('yt:')?'block':'none'}
+selPlaylistModo.addEventListener('change',refrescarQuitar);
+playlistsRef.on('value',snap=>{
+misListas=snap.val()||{};
+selPlaylistModo.querySelectorAll('optgroup').forEach(o=>o.remove());
+const keys=Object.keys(misListas);
+if(keys.length){const g=document.createElement('optgroup');g.label='Mis listas';
+keys.forEach(k=>{const o=document.createElement('option');o.value='yt:'+misListas[k].id;o.textContent='🎵 '+misListas[k].name;g.appendChild(o)});
+selPlaylistModo.appendChild(g)}
+selPlaylistModo.value=modoFirebase;refrescarQuitar();
+document.querySelectorAll('.plcard.extra').forEach(b=>b.remove());
+keys.forEach(k=>{const b=document.createElement('button');b.className='plcard extra';b.dataset.m='yt:'+misListas[k].id;b.textContent='🎵 '+misListas[k].name;el('pl-cards').appendChild(b)});
+marcarPl()});
+el('btn-guardar-lista').onclick=async()=>{
+if(!esAdminActivo)return;
+let txt=plLink.value.trim(),id=txt;
+try{id=new URL(txt).searchParams.get('list')||txt}catch{}
+if(!/^[\w-]{10,}$/.test(id)){plMsg.textContent='Pega el link completo de la lista (debe incluir list=...).';return}
+if(Object.values(misListas).some(x=>x.id===id)){plMsg.textContent='Esa lista ya está guardada.';return}
+plMsg.textContent='Revisando la lista…';
+try{
+const r=await fetch(`https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${encodeURIComponent(id)}&key=${YOUTUBE_API_KEY}`);
+const d=await r.json(),it=d.items?.[0];
+if(!r.ok||!it){plMsg.textContent='No se encontró. Debe ser pública o no listada (las privadas y los Mix automáticos no se pueden leer).';return}
+const name=decodeHtml(it.snippet.title).slice(0,40);
+await playlistsRef.push({id,name,addedAt:Date.now()});
+plLink.value='';plMsg.textContent='Lista guardada: '+name;
+}catch{plMsg.textContent='No se pudo guardar la lista (revisa los permisos de Firebase).'}};
+btnQuitar.onclick=async()=>{
+if(!esAdminActivo)return;
+const k=Object.keys(misListas).find(k=>'yt:'+misListas[k].id===selPlaylistModo.value);if(!k)return;
+try{await playlistsRef.child(k).remove();await playlistModeRef.set('dia');plMsg.textContent='Lista quitada.'}catch{plMsg.textContent='No se pudo quitar la lista.'}};
 function clean(s){return String(s||'').replace(/&amp;/gi,'&').replace(/&#39;/g,"'").replace(/\([^)]*(?:oficial|official|lyrics?|letra|audio|video)[^)]*\)|\[[^\]]*(?:oficial|official|lyrics?|letra|audio|video)[^\]]*\]/gi,' ').replace(/\b(?:video oficial|official video|official audio|lyrics|letra)\b/gi,' ').trim()}
 function norm(s){return String(s||'').normalize('NFC').toLocaleLowerCase('es').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
 function artistOf(np){return String(np.channel||'').replace(/(?: - Topic|VEVO| oficial)$/i,'').trim()}
@@ -835,7 +908,7 @@ function estimate(p,np,now){
  return Math.min(p.len,p.pos+Math.max(0,now-p.at)/1000*p.rate)
 }
 function lineAt(lines,t){return lines.findLastIndex(w=>w.t<=t)}
-const syncRef=db.ref('jukeboxPrueba/playbackClock');
+const syncRef=db.ref('jukebox/playbackClock');
 let offset=0,remote=null,sent=null,want=true,loaded=false;
 db.ref('.info/serverTimeOffset').on('value',snap=>offset=snap.val()||0);
 syncRef.on('value',snap=>remote=snap.val(),()=>{el('diagnosis').textContent='Sin permiso para sincronizar la letra en este equipo.'});
