@@ -505,6 +505,10 @@ async function cargarCatalogoCarrusel(){
   carLogosID = idLogoTmp;
   carDesc = descTmp;
 }
+function jugadorVisibleNL(fila) {
+  return !Object.entries(fila).some(([campo, valor]) =>
+    /^(satus|status|estatus|estado)$/i.test(campo.trim()) && /^baja$/i.test(String(valor).trim()));
+}
 function carParseCSV(text) {
   const lines = text.replace(/\r/g,'').trim().split('\n');
   const headers = lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
@@ -660,7 +664,7 @@ async function cargarCarrusel() {
       document.getElementById('car-proxima').innerHTML = '<div class="car-cargando">Sin partidos programados</div>';
     }
 
-    const jugadores=carParseCSV(tJ), eventos=carParseCSV(tEv), partic=carParseCSV(tPart);
+    const jugadores=carParseCSV(tJ).filter(jugadorVisibleNL), eventos=carParseCSV(tEv), partic=carParseCSV(tPart);
     const golMap={}, partMap={};
     eventos.filter(e=>e.Tipo_Evento==='Gol').forEach(e=>{golMap[e.Jugador]=(golMap[e.Jugador]||0)+1;});
     partic.filter(p=>p.Asistio==='TRUE').forEach(p=>{partMap[p.Jugador]=(partMap[p.Jugador]||0)+1;});
@@ -849,7 +853,8 @@ function cargarGoleadoresChat() {
     if (!respuesta.ok) throw new Error('Hoja no disponible');
     const csv = await respuesta.text();
     if (!csv.includes(',') || /^\s*</.test(csv)) throw new Error('Formato de hoja inesperado');
-    return carParseCSV(csv).map(fila => Object.values(fila));
+    const filasCSV = carParseCSV(csv);
+    return (url === CAR_JUGADORES ? filasCSV.filter(jugadorVisibleNL) : filasCSV).map(fila => Object.values(fila));
   }
   async function catalogo() {
     try {
