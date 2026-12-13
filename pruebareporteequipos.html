@@ -14,7 +14,7 @@ header{display:grid;grid-template-columns:1fr minmax(0,480px) 1fr;align-items:ce
 .search:hover{background:#2a2a2a}.search:focus-within{border-color:#fff}
 .search button{padding:9px;color:#b3b3b3;display:grid;place-items:center}.search button:hover{color:#fff}.search button:disabled{opacity:.4}
 .search input{flex:1;outline:none;padding:0 8px;font-size:15px}.search input::placeholder{color:#8a8a8a}
-#mastAdmin{justify-self:end;background:#fff;color:#000;font-weight:700;padding:10px 20px;border-radius:500px}
+#mastAdmin{display:none}#escudo{padding:0;display:grid;place-items:center;background:none;border-radius:50%}
 #mastAdmin:hover{transform:scale(1.04)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:8px;padding:0 8px}
 #side{display:flex;flex-direction:column;gap:8px;min-height:0}
@@ -67,7 +67,7 @@ h2{font-size:22px;margin:0}.txt{color:#b3b3b3;font-weight:700}.txt:hover{color:#
 #queue{padding:8px}#queue h3{font-size:18px;margin:12px 8px}.on{color:var(--green)}
 #queue .item-fila{grid-template-columns:28px 44px minmax(0,1fr)}
 .empty{padding:20px 12px}.empty .pill{margin-top:8px;background:#fff;color:#000;border:0}#cola-lista:not(:empty)+.empty{display:none}
-#adminPop{position:fixed;top:60px;right:16px;z-index:25;width:320px;max-height:80vh;overflow:auto;background:#282828;border-radius:8px;padding:16px;box-shadow:0 16px 40px #000c}
+#adminPop{position:fixed;top:64px;left:16px;z-index:25;width:320px;max-height:80vh;overflow:auto;background:#282828;border-radius:8px;padding:16px;box-shadow:0 16px 40px #000c}
 #adminPop[hidden]{display:none}
 #admin-box *{font-size:13px!important;line-height:1.45}
 #admin-box button{border-radius:22px!important;color:#fff!important;background:#333!important;border:none!important;padding:10px!important}
@@ -103,9 +103,9 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 #estado-msg{bottom:96px}#adminPop{left:8px;right:8px;width:auto}
 }
 </style></head><body>
-<header><a class="logo" href="radio.html"><img src="logo-liga.png.png" alt="" onerror="this.remove()">NEXT LEVEL <em>7</em></a>
+<header><div class="logo"><button id="escudo" aria-label="Escudo" onclick="toggleAdmin()"><img src="logo-liga.png.png" alt="" onerror="this.parentNode.innerHTML='<svg viewBox=&quot;0 0 24 24&quot; style=&quot;width:30px;height:30px&quot;><path d=&quot;M12 3L20 6V12C20 16.5 16.5 20 12 21C7.5 20 4 16.5 4 12V6Z&quot;/></svg>'"></button><a href="radio.html">NEXT LEVEL <em>7</em></a></div>
 <div class="search"><button id="btn-buscar" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M15 15L21 21"/></svg></button><input id="input-buscar" placeholder="¿Qué quieres escuchar en la cancha?" aria-label="Buscar en YouTube"></div>
-<button id="mastAdmin" onclick="toggleAdmin()">Tomar la radio</button></header>
+<button id="mastAdmin" hidden></button></header>
 <main>
 <div id="side"><nav class="panel">
 <button class="links selected" onclick="jump('now-playing')"><svg viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 7Q2 12 7 17M17 7Q22 12 17 17"/></svg>Radio oficial</button>
@@ -174,7 +174,7 @@ const PLAY='<svg class="f" viewBox="0 0 24 24"><path d="M7 4L20 12L7 20Z"/></svg
 el('pause').innerHTML=PAUSE;
 function jump(id){el(id).scrollIntoView({block:'nearest',behavior:'smooth'})}
 function toggleAdmin(){el('adminPop').hidden=!el('adminPop').hidden}
-document.addEventListener('click',e=>{const p=el('adminPop');if(!p.hidden&&!p.contains(e.target)&&e.target!==el('mastAdmin')&&!e.target.closest('#mastAdmin'))p.hidden=true});
+document.addEventListener('click',e=>{const p=el('adminPop');if(!p.hidden&&!p.contains(e.target)&&e.target!==el('mastAdmin')&&!e.target.closest('#escudo'))p.hidden=true});
 function pick(){el('input-buscar').focus();el('input-buscar').select()}
 function showLyrics(){if(el('versos').hidden)el('letra').click();if(!el('versos').hidden)jump('versos')}
 new MutationObserver(()=>{if(el('resultados').children.length){el('stage').scrollTop=0;if(innerWidth<=740)el('results').scrollIntoView({behavior:'smooth'})}}).observe(el('resultados'),{childList:true});
