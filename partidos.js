@@ -58,6 +58,10 @@ async function confirmarAsistencia(idPartido, lado, idEquipo, nombreEquipo) {
   } catch (e) { alert('No se pudo guardar, revisa tu conexión.'); }
 }
 
+function jugadorVisibleNL(fila) {
+  return !Object.entries(fila).some(([campo, valor]) =>
+    /^(satus|status|estatus|estado)$/i.test(campo.trim()) && /^baja$/i.test(String(valor).trim()));
+}
 function parseCSV(text) {
   const lines = text.replace(/\r/g, '').trim().split('\n');
   const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
@@ -220,7 +224,8 @@ function abrirPopupPartido(partido) {
   const partVisita = todasParticipaciones.filter(p => String(p.Partido).trim() === idPartido && String(p.Equipo).trim() === String(partido.Equipo_Visita).trim());
   const eventosPartido = todosEventos.filter(e => String(e.Partido).trim() === idPartido);
   function getJugador(id) { return todosJugadores.find(j => String(j.ID_Jugador).trim() === String(id).trim()) || {}; }
-  function renderJugadores(participaciones) {
+  function renderJugadores(registros) {
+    const participaciones = registros.filter(p => jugadorVisibleNL(getJugador(p.Jugador)));
     if (!participaciones.length) return '<div style="color:rgba(255,255,255,0.3);font-size:11px;text-align:center;padding:8px;">Sin registro</div>';
     const jugadoresVistos = new Set();
     const participacionesUnicas = participaciones.filter(p => {
