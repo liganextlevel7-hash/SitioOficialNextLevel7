@@ -454,9 +454,25 @@ async function cargarJugadores() {
   const partFilas      = txtP.replace(/\r/g,'').trim().split("\n");
   const partidosFilas  = txtPart.replace(/\r/g,'').trim().split("\n");
 
+  function camposJugador(linea) {
+    const campos = [];
+    let valor = '', comillas = false;
+    for (let i=0; i<linea.length; i++) {
+      const ch=linea[i];
+      if (ch === '"') {
+        if (comillas && linea[i+1] === '"') { valor += ch; i++; }
+        else comillas = !comillas;
+      } else if (ch === ',' && !comillas) { campos.push(valor.trim()); valor=''; }
+      else valor+=ch;
+    }
+    campos.push(valor.trim());
+    return campos;
+  }
+  const estadoJugador = camposJugador(jugadoresFilas[0]).findIndex(h=>/^(satus|status|estatus|estado)$/i.test(h));
   const jugadores = [];
   for (let i = 1; i < jugadoresFilas.length; i++) {
-    const c = jugadoresFilas[i].split(",");
+    const c = camposJugador(jugadoresFilas[i]);
+    if (/^baja$/i.test(c[estadoJugador] || '')) continue;
     if (!c[1]?.trim()) continue;
     jugadores.push({
       id: c[0]?.trim(), nombre: c[1]?.trim(), equipo: c[2]?.trim(),
