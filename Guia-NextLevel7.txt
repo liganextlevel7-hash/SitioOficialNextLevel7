@@ -1,0 +1,51 @@
+NEXT LEVEL 7 • Guía para futuras correcciones
+https://github.com/liganextlevel7-hash/SitioOficialNextLevel7
+
+Antes de hacer cambios, revisa la versión vigente en GitHub. Dime qué archivos necesitas revisar, cuáles modificarías y por qué. Pídeme solo los que no puedas consultar o que tenga más recientes sin subir.
+
+Puntos de partida según la sección
+• Cédulas — cedula.html, cedula.js y armar-jornada.html
+• Jugadores y bajas — jugadores.js, jugadores.html, jugadores3d.html, goleadores.js y lideres.js
+• Equipos — equipos.html y equipos.js
+• Marcadores y clasificación — partidos.js, tablaGeneral.html y tablaGeneral.js
+• Portada y chat — index.html y chatbot-next-level-7.js
+• Liguilla — liguilla.html y liguilla.js
+
+Confirma las dependencias reales en el código. Los jugadores con Baja deben quedar fuera de los listados y conservar sus goles en los totales históricos del equipo.
+
+Índice parcial compartido el 13 de diciembre de 2026. El extracto original estaba recortado.
+Directory structure:
+└── liganextlevel7-hash-sitiooficialnextlevel7/
+    ├── admin.html
+    ├── backfill-participaciones.html
+    ├── cedula.html
+    ├── cedula.js
+    ├── chatbot-next-level-7.js
+    ├── comunicado.html
+    ├── correcciones-jugadores.html
+    ├── dashboard3d.html
+    ├── equipos.html
+    ├── equipos.js
+    ├── goleadores.js
+    ├── juegos-control.js
+    ├── jugadores.js
+    ├── jugadores3d.html
+    ├── lideres.js
+    ├── liguilla.html
+    ├── liguilla.js
+    ├── mundial.html
+    ├── partidos.css
+    ├── penales3d.html
+    ├── radio-zeno.html
+    ├── radio.html
+    ├── reporteliga15jornadas.html
+    ├── script.js
+    ├── SkeletonUtils.js
+    ├── styles.css
+    ├── tablaGeneral.html
+    ├── tablaGeneral.js
+    ├── torneo-next-level.html
+    ├── tutorial.html
+    ├── ver-registros.html
+    └── nl3d/
+        ├── LICENSE
