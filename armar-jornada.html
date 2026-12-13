@@ -414,6 +414,7 @@ async function cargarJugadores(){
     const porNombre = {};
     Object.values(S.teams).forEach(t=>{ porNombre[normTxt(t.nombre)] = String(t.id); });
     filas.forEach(r=>{
+      if (/^baja$/i.test(pick(r,['satus','status','estatus','estado']))) return;
       const nombre = pick(r,['nombre','jugador']);
       if(!nombre) return;
       const eqRaw = pick(r,['equipo','id_equipo']);
