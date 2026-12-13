@@ -407,8 +407,16 @@ async function fetchCSV(gid){
 function normTxt(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
 function pick(r, keys){ for(const k of keys){ if(r[k]!==undefined && String(r[k]).trim()!=='') return String(r[k]).trim(); } return ''; }
 
+let cargaJugadoresPendiente = null;
 async function cargarJugadores(){
-  S.players = {}; S.playersError = false;
+  if (cargaJugadoresPendiente) return cargaJugadoresPendiente;
+  cargaJugadoresPendiente = leerPlantillas();
+  try { await cargaJugadoresPendiente; }
+  finally { cargaJugadoresPendiente = null; }
+}
+async function leerPlantillas(){
+  const plantillas = {};
+  const vistos = new Set();
   try{
     const filas = await fetchCSV(GID_JUGADORES);
     const porNombre = {};
@@ -420,7 +428,11 @@ async function cargarJugadores(){
       const eqRaw = pick(r,['equipo','id_equipo']);
       const eqId = S.teams[eqRaw] ? eqRaw : (porNombre[normTxt(eqRaw)] || '');
       if(!eqId) return;   // equipo dado de baja o no encontrado
-      (S.players[eqId] = S.players[eqId] || []).push({
+      const id = pick(r,['id_jugador','id jugador','idjugador']);
+      const clave = JSON.stringify([eqId, id || r]);
+      if(vistos.has(clave)) return;
+      vistos.add(clave);
+      (plantillas[eqId] = plantillas[eqId] || []).push({
         nombre,
         numero: pick(r,['numero','número','n°','no','num']),
         posicion: pick(r,['posicion','posición']),
@@ -428,11 +440,14 @@ async function cargarJugadores(){
         foto: pick(r,['foto','url_foto','foto_url','foto url','url foto','foto del jugador','foto_jugador','imagen','photo'])
       });
     });
-    Object.values(S.players).forEach(l=>l.sort((a,b)=>{
+    Object.values(plantillas).forEach(l=>l.sort((a,b)=>{
       const na = parseInt(a.numero,10), nb = parseInt(b.numero,10);
       return (isNaN(na)?9999:na)-(isNaN(nb)?9999:nb) || a.nombre.localeCompare(b.nombre,'es');
     }));
+    S.players = plantillas;
+    S.playersError = false;
   }catch(e){
+    S.players = {};
     console.error(e);
     S.playersError = true;
   }
@@ -1391,7 +1406,21 @@ function cedulaOrdenarPartidos(partidos){
   });
 }
 
+let generandoCedulas = false;
 async function generarCedulaJornada(modo){
+  if (generandoCedulas) return;
+  generandoCedulas = true;
+  const controles = [...document.querySelectorAll('button[onclick^="generarCedulaJornada"], #cedula-fecha')];
+  const anteriores = controles.map(c=>c.disabled);
+  try {
+    controles.forEach(c=>c.disabled=true);
+    await emitirCedulas(modo);
+  } finally {
+    controles.forEach((c,i)=>c.disabled=anteriores[i]);
+    generandoCedulas = false;
+  }
+}
+async function emitirCedulas(modo){
   const aviso = document.getElementById('cedula-aviso');
   const f = document.getElementById('cedula-fecha').value;
   if(!f){ aviso.textContent='Selecciona una fecha primero.'; return; }
@@ -1400,6 +1429,10 @@ async function generarCedulaJornada(modo){
   if(!partidos.length){ aviso.textContent = 'No hay encuentros programados en esa selección.'; return; }
   aviso.textContent = 'Actualizando jugadores y fotos…';
   await cargarJugadores();
+  if(S.playersError){
+    aviso.textContent='No se pudo cargar la plantilla. Vuelve a generar las cédulas.';
+    return;
+  }
   let avisoHistorial = '';
   aviso.textContent = 'Consultando árbitro y capitanes…';
   try {
@@ -1419,7 +1452,13 @@ async function generarCedulaJornada(modo){
   } catch (error) {
     avisoHistorial = ' No se pudo consultar el historial de árbitros y capitanes.';
   }
-  partidos = cedulaOrdenarPartidos(partidos);
+  const emitidos = new Set();
+  partidos = cedulaOrdenarPartidos(partidos).filter(m=>{
+    const clave = JSON.stringify([String(m.id??'').trim(),m.fecha,m.local,m.visita,m.hora,m.cancha]);
+    if (emitidos.has(clave)) return false;
+    emitidos.add(clave);
+    return true;
+  });
   const total = partidos.length;
   const equiposSinJugadores = [...new Set(partidos.flatMap(m => [m.local, m.visita]))]
     .filter(id => !S.players[String(id)]?.length)
@@ -1901,3 +1940,4 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 </script>
 </body>
 </html>
+
