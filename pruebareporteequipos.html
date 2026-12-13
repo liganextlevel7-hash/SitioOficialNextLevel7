@@ -898,7 +898,7 @@ let best,bd=1e9;
 for(const x of rows){
 if(!x.syncedLyrics?.trim()||!Number.isFinite(x.duration))continue;
 const a=norm(x.artistName),t=norm(x.trackName),d=Math.abs(duration-x.duration);
-if(!t||!a||d>3||!v.includes(t))continue;
+if(!t||!a||d>2||!v.includes(t))continue;
 if(!(v.includes(a)||(c&&(c.includes(a)||a.includes(c)))))continue;
 if(d<bd){bd=d;best=x}}
 return best}
@@ -909,6 +909,7 @@ function estimate(p,np,now){
 }
 function lineAt(lines,t){return lines.findLastIndex(w=>w.t<=t)}
 const syncRef=db.ref('jukebox/playbackClock');
+const lyricShift=0.5; // segundos que se adelanta la letra respecto al audio
 let offset=0,remote=null,sent=null,want=true,loaded=false;
 db.ref('.info/serverTimeOffset').on('value',snap=>offset=snap.val()||0);
 syncRef.on('value',snap=>remote=snap.val(),()=>{el('diagnosis').textContent='Sin permiso para sincronizar la letra en este equipo.'});
@@ -921,7 +922,7 @@ function publishTime(){
  const np=estadoActualCache,now=Date.now()+offset,pos=ytPlayer.getCurrentTime(),len=ytPlayer.getDuration(),rate=ytPlayer.getPlayerState()===1?ytPlayer.getPlaybackRate():0;
  if(!len||!Number.isFinite(pos))return;
  const predicted=estimate(sent,np,now);
- if(predicted!==null&&sent.rate===rate&&now-sent.at<4000&&Math.abs(predicted-pos)<.28)return;
+ if(predicted!==null&&sent.rate===rate&&now-sent.at<4000&&Math.abs(predicted-pos)<.12)return;
  sent={video:np.videoId,start:np.startedAt,pos,rate,len,at:now};
  syncRef.set(sent).catch(()=>{diag.textContent='Sin permiso para compartir la posición. La letra solo se sincroniza en este equipo.'})
 }
@@ -965,7 +966,7 @@ document.body.classList.add('haylyr');lyric.hidden=false;toggle.hidden=false;tog
 }catch{none()}};
 setInterval(()=>{
  if(!want)return;
- const t=position();
+ let t=position();if(t!==null)t+=lyricShift;
  if(t===null){if(words[last])words[last].el.style.color='';last=-1;return}
  if(!loaded){loaded=true;loadWords();return}
  if(!words.length)return;
