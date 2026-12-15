@@ -1,3 +1,27 @@
+
+// Solo lecturas públicas de las hojas. Nunca almacenar accesos ni confirmaciones.
+async function nlHoja(url,opciones){
+ const guardar=/[?&]gid=(979195152|1894947293|1362473459|1783955716)(&|$)/.test(url) && !opciones;
+ const clave='nl7-v1:'+url;
+ const copia=csv=>({ok:true,status:200,text:async()=>csv});
+ if(guardar)try{
+   const d=JSON.parse(sessionStorage.getItem(clave));
+   if(d && Date.now()>=d.fecha && Date.now()-d.fecha<60000 && typeof d.csv==='string')return copia(d.csv);
+ }catch(e){}
+ const ctrl=typeof AbortController==='function'?new AbortController():null;
+ const config=Object.assign({},opciones);
+ if(ctrl)config.signal=ctrl.signal;
+ let reloj;
+ try{
+   const texto=await Promise.race([
+     fetch(url,config).then(r=>{if(!r.ok)throw Error('Hoja no disponible');return r.text()}),
+     new Promise((_,fallo)=>{reloj=setTimeout(()=>{fallo(Error('La consulta tardó demasiado. Vuelve a intentarlo.'));if(ctrl)ctrl.abort()},18000)})
+   ]);
+   if(/^\s*</.test(texto)||!texto.includes(','))throw Error('La hoja no devolvió datos válidos');
+   if(guardar)try{sessionStorage.setItem(clave,JSON.stringify({fecha:Date.now(),csv:texto}))}catch(e){}
+   return copia(texto);
+ }finally{clearTimeout(reloj)}
+}
 const CSV_PARTIDOS = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?gid=1362473459&single=true&output=csv';
 const CSV_EQUIPOS  = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?gid=1894947293&single=true&output=csv';
 const CSV_JUGADORES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?gid=1940220650&single=true&output=csv';
@@ -25,6 +49,11 @@ async function cargarClavesEquipos() {
   } catch (e) { console.error('No se pudieron cargar las contraseñas de equipos:', e); }
 }
 
+let lecturaConfirmaciones=null;
+function confirmarLecturaNL(){
+ if(!lecturaConfirmaciones)lecturaConfirmaciones=cargarConfirmaciones().finally(()=>{lecturaConfirmaciones=null});
+ return lecturaConfirmaciones;
+}
 async function cargarConfirmaciones() {
   try { S_CONFIRM = (await (await fetch(FB_BASE + '/confirmaciones.json')).json()) || {}; }
   catch (e) { console.error('No se pudieron leer las confirmaciones:', e); }
@@ -121,8 +150,8 @@ function poblarSelectores() {
 async function cargarFechasYEquipos() {
   try {
     const [resP, resE, resJ, resPart, resEv] = await Promise.all([
-      fetch(CSV_PARTIDOS), fetch(CSV_EQUIPOS), fetch(CSV_JUGADORES),
-      fetch(CSV_PARTICIPACIONES), fetch(CSV_EVENTOS)
+      nlHoja(CSV_PARTIDOS), nlHoja(CSV_EQUIPOS), nlHoja(CSV_JUGADORES),
+      nlHoja(CSV_PARTICIPACIONES), nlHoja(CSV_EVENTOS)
     ]);
     todosPartidos        = NL7Juegos.correcciones(parseCSV(await resP.text()));
     todosEquipos         = parseCSV(await resE.text());
@@ -134,7 +163,9 @@ async function cargarFechasYEquipos() {
     poblarSelectores();
     document.getElementById('statusMsg').textContent = 'Selecciona filtro y presiona Cargar Datos';
   } catch(e) {
-    document.getElementById('statusMsg').textContent = '❌ Error: ' + e.message;
+    const st=document.getElementById('statusMsg');
+    st.textContent='Error: '+e.message+' ';
+    const btn=document.createElement('button');btn.textContent='Reintentar';btn.onclick=()=>{btn.disabled=true;cargarFechasYEquipos()};st.append(btn);
   }
 }
 
@@ -305,7 +336,7 @@ async function cargarDatos() {
     if (!filtrados.length) { statusEl.textContent = '⚠️ No hay partidos vigentes con ese filtro (los pendientes contra equipos dados de baja ya no cuentan)'; return; }
     filtrados = filtrados.filter(p=>!NL7Juegos.esCubierto(p,todosEquipos));
     ultimosFiltrados = filtrados;
-    await Promise.all([cargarClavesEquipos(), cargarConfirmaciones()]);
+    await Promise.all([cargarClavesEquipos(), confirmarLecturaNL()]);
     renderStack(filtrados);
     statusEl.textContent = `✅ ${filtrados.length} partido(s) cargado(s)`;
   } catch(e) {

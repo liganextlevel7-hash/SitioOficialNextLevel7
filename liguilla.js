@@ -1,3 +1,27 @@
+
+// Solo lecturas públicas de las hojas. Nunca almacenar accesos ni confirmaciones.
+async function nlHoja(url,opciones){
+ const guardar=/[?&]gid=(979195152|1894947293|1362473459|1783955716)(&|$)/.test(url) && !opciones;
+ const clave='nl7-v1:'+url;
+ const copia=csv=>({ok:true,status:200,text:async()=>csv});
+ if(guardar)try{
+   const d=JSON.parse(sessionStorage.getItem(clave));
+   if(d && Date.now()>=d.fecha && Date.now()-d.fecha<60000 && typeof d.csv==='string')return copia(d.csv);
+ }catch(e){}
+ const ctrl=typeof AbortController==='function'?new AbortController():null;
+ const config=Object.assign({},opciones);
+ if(ctrl)config.signal=ctrl.signal;
+ let reloj;
+ try{
+   const texto=await Promise.race([
+     fetch(url,config).then(r=>{if(!r.ok)throw Error('Hoja no disponible');return r.text()}),
+     new Promise((_,fallo)=>{reloj=setTimeout(()=>{fallo(Error('La consulta tardó demasiado. Vuelve a intentarlo.'));if(ctrl)ctrl.abort()},18000)})
+   ]);
+   if(/^\s*</.test(texto)||!texto.includes(','))throw Error('La hoja no devolvió datos válidos');
+   if(guardar)try{sessionStorage.setItem(clave,JSON.stringify({fecha:Date.now(),csv:texto}))}catch(e){}
+   return copia(texto);
+ }finally{clearTimeout(reloj)}
+}
 /* Los cruces, marcadores y ganadores se leen de la hoja de Liguilla; no se calculan ni se escriben. */
 (()=>{
 'use strict';
@@ -21,6 +45,6 @@ function renderBracket(lista,vista='Completa'){
  let html='';for(const [k,titulo,n,cl] of seleccionadas){const a=lista.filter(p=>ronda(p.ronda)===k);let contenido;if(k==='Cuartos'){contenido='';for(let i=0;i<a.length;i+=2)contenido+='<div class="lg-pair">'+a.slice(i,i+2).map(p=>'<div class="lg-cell">'+card(p)+'</div>').join('')+'</div>';}else contenido=a.map(p=>'<div class="lg-cell">'+card(p)+'</div>').join('');if(!a.length)contenido='<p class="lg-empty">Todavía no hay encuentros registrados en esta ronda.</p>';if(k==='Final')contenido+=copa(a[0]);html+=`<section class="lg-round ${cl}" aria-label="${titulo}"><div class="lg-round-head"><span>${n}</span><h3>${titulo}</h3></div><div class="lg-games">${contenido}</div></section>`;}
  $('contenedor-bracket').innerHTML='<div class="lg-bracket '+(vista!=='Completa'?'lg-single':'')+'">'+html+'</div>';
 }
-async function cargarLiguilla(){const id=++solicitud;$('lg-status').textContent='Cargando la liguilla…';try{const r=await fetch(URL_LIGUILLA,{cache:'no-store'});if(!r.ok)throw Error('Respuesta '+r.status);const rows=csv(await r.text());if(rows.length&&!('ronda' in rows[0]))throw Error('Formato de hoja no reconocido');if(id!==solicitud)return;partidos=rows.filter(r=>r.id_liguilla||r.ronda).map(adaptar);renderBracket(partidos,$('selector-ronda').value);const extras=partidos.filter(p=>!ronda(p.ronda));$('lg-status').textContent=extras.length?'Hay '+extras.length+' registro(s) con una ronda no reconocida; revisa su nombre en la hoja.':partidos.length?'':'Todavía no hay encuentros registrados.';}catch(e){if(id!==solicitud)return;$('lg-status').innerHTML='No se pudo cargar la liguilla. <button class="lg-retry" id="lg-retry">Reintentar</button>';$('lg-retry').onclick=cargarLiguilla;}}
+async function cargarLiguilla(){const id=++solicitud;$('lg-status').textContent='Cargando la liguilla…';try{const r=await nlHoja(URL_LIGUILLA,{cache:'no-store'});if(!r.ok)throw Error('Respuesta '+r.status);const rows=csv(await r.text());if(rows.length&&!('ronda' in rows[0]))throw Error('Formato de hoja no reconocido');if(id!==solicitud)return;partidos=rows.filter(r=>r.id_liguilla||r.ronda).map(adaptar);renderBracket(partidos,$('selector-ronda').value);const extras=partidos.filter(p=>!ronda(p.ronda));$('lg-status').textContent=extras.length?'Hay '+extras.length+' registro(s) con una ronda no reconocida; revisa su nombre en la hoja.':partidos.length?'':'Todavía no hay encuentros registrados.';}catch(e){if(id!==solicitud)return;$('lg-status').innerHTML='No se pudo cargar la liguilla. <button class="lg-retry" id="lg-retry">Reintentar</button>';$('lg-retry').onclick=cargarLiguilla;}}
 $('selector-ronda').addEventListener('change',e=>renderBracket(partidos,e.target.value));window.cargarLiguilla=cargarLiguilla;window.renderBracket=renderBracket;cargarLiguilla();
 })();

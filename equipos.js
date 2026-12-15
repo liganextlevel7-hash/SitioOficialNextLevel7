@@ -1,3 +1,27 @@
+
+// Solo lecturas públicas de las hojas. Nunca almacenar accesos ni confirmaciones.
+async function nlHoja(url,opciones){
+ const guardar=/[?&]gid=(979195152|1894947293|1362473459|1783955716)(&|$)/.test(url) && !opciones;
+ const clave='nl7-v1:'+url;
+ const copia=csv=>({ok:true,status:200,text:async()=>csv});
+ if(guardar)try{
+   const d=JSON.parse(sessionStorage.getItem(clave));
+   if(d && Date.now()>=d.fecha && Date.now()-d.fecha<60000 && typeof d.csv==='string')return copia(d.csv);
+ }catch(e){}
+ const ctrl=typeof AbortController==='function'?new AbortController():null;
+ const config=Object.assign({},opciones);
+ if(ctrl)config.signal=ctrl.signal;
+ let reloj;
+ try{
+   const texto=await Promise.race([
+     fetch(url,config).then(r=>{if(!r.ok)throw Error('Hoja no disponible');return r.text()}),
+     new Promise((_,fallo)=>{reloj=setTimeout(()=>{fallo(Error('La consulta tardó demasiado. Vuelve a intentarlo.'));if(ctrl)ctrl.abort()},18000)})
+   ]);
+   if(/^\s*</.test(texto)||!texto.includes(','))throw Error('La hoja no devolvió datos válidos');
+   if(guardar)try{sessionStorage.setItem(clave,JSON.stringify({fecha:Date.now(),csv:texto}))}catch(e){}
+   return copia(texto);
+ }finally{clearTimeout(reloj)}
+}
 /* Catálogo de Equipos. Conserva la hoja de estadísticas como fuente de sus cifras. */
 (()=>{
 'use strict';
@@ -6,7 +30,7 @@ const URL_EQUIPOS='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lW
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function csv(text){const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);if(row.some(x=>x.trim()))rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}const headers=(rows.shift()||[]).map(h=>norm(h.replace(/^\uFEFF/,'')));return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])));}
-async function leer(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('La hoja respondió '+r.status);const data=csv(await r.text());if(!data.length||!('nombre' in data[0]))throw Error('La hoja no contiene el catálogo esperado.');return data;}
+async function leer(url){const r=await nlHoja(url,{cache:'no-store'});if(!r.ok)throw Error('La hoja respondió '+r.status);const data=csv(await r.text());if(!data.length||!('nombre' in data[0]))throw Error('La hoja no contiene el catálogo esperado.');return data;}
 let equipos=[],estadisticas={},vista='escudos',detalle='escudos',seleccion=null,carga=0,token=0,visor=null,threePromise=null,errorStats='';
 const imagen=(src,alt,cls='')=>`<img src="${esc(src)}" alt="${esc(alt)}" class="${cls}" loading="lazy" decoding="async">`;
 const miniaturas3D=new Map();let turnoCatalogo=0;
@@ -39,7 +63,23 @@ async function prepararCatalogo3D(turno){
  }catch(e){if(vigente())$('lista-equipos').querySelectorAll('.eq-sin').forEach(n=>n.textContent='Toca para abrir el jugador 3D');}
  finally{preview?.destruir();host?.remove();}
 }
-async function cargarThree(){if(window.THREE)return;if(!threePromise)threePromise=new Promise((ok,no)=>{const s=document.createElement('script');s.src='three.min.js';s.onload=ok;s.onerror=()=>{s.remove();threePromise=null;no(Error('No se pudo cargar la vista 3D. Puedes volver a pulsar Jugador 3D.'))};document.head.append(s)});await threePromise;}
+function cargarThree(){
+ if(!threePromise){
+   const cargarScript=src=>new Promise((ok,no)=>{
+     const tag=document.createElement('script');
+     tag.src=src;tag.onload=ok;
+     tag.onerror=()=>{tag.remove();no(Error('No se pudo cargar la vista 3D. Vuelve a intentarlo.'))};
+     document.head.append(tag);
+   });
+   threePromise=(async()=>{
+     if(!window.THREE)await cargarScript('three.min.js');
+     if(!THREE.GLTFLoader)await cargarScript('GLTFLoader.js');
+     if(!THREE.SkeletonUtils)await cargarScript('SkeletonUtils.js');
+     if(!window.FutbolistasNL)await cargarScript('futbolistas-next-level.js?v=modelo-nl-2');
+   })().catch(e=>{threePromise=null;throw e});
+ }
+ return threePromise;
+}
 async function verDetalle(modo){detalle=modo;const v=++token,t=seleccion;if(!t)return;visor?.detener();document.querySelectorAll('[data-detalle]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.detalle===modo)));$('eq-stage').hidden=modo!=='3d';$('eq-controls').hidden=true;$('eq-detail-image').hidden=modo==='3d';$('eq-model-status').textContent='';
  if(modo!=='3d'){const src=modo==='playeras'?t.Color_Playera:t.URL;$('eq-detail-image').src=src||t.URL;$('eq-detail-image').alt=(modo==='playeras'&&src?'Playera':'Escudo')+' de '+t.Nombre;if(modo==='playeras'&&!src)$('eq-model-status').textContent='Este equipo todavía no tiene una playera registrada.';return;}
  $('eq-model-status').textContent='Preparando uniforme…';try{await cargarThree();if(v!==token||!$('popup-equipo').open)return;if(!visor)visor=crearVisor($('eq-stage'));const modelo=await visor.mostrar(t,equipos.indexOf(t),()=>v===token&&$('popup-equipo').open&&detalle==='3d');if(v!==token||!$('popup-equipo').open)return;$('eq-controls').hidden=false;$('eq-spin').setAttribute('aria-pressed','false');$('eq-spin').textContent='Activar giro';$('eq-model-status').textContent=modelo?.uniformeDisponible?'Arrastra horizontalmente para girar al jugador.':'No hay imagen de playera disponible: se muestra el escudo del equipo.';}catch(e){console.error('Vista 3D:',e);if(v===token)$('eq-model-status').textContent='No se pudo mostrar el jugador 3D. Puedes seguir viendo el escudo, la playera y sus estadísticas.';}
@@ -124,7 +164,7 @@ async function jugador(t,i,gk){
    await FutbolistasNL.vestir({figura:j,contenedor:raiz,anterior:g,t,esc,pla,col,gk,numero:null});
    if(j.actualizarModelo){
      soltar({g});
-     j.uniformeDisponible ||= !!FutbolistasNL.uniformeLocal(t.Nombre);
+     j.uniformeDisponible = j.uniformeDisponible || !!FutbolistasNL.uniformeLocal(t.Nombre);
    }
  }
  return j;

@@ -1,3 +1,27 @@
+
+// Solo lecturas públicas de las hojas. Nunca almacenar accesos ni confirmaciones.
+async function nlHoja(url,opciones){
+ const guardar=/[?&]gid=(979195152|1894947293|1362473459|1783955716)(&|$)/.test(url) && !opciones;
+ const clave='nl7-v1:'+url;
+ const copia=csv=>({ok:true,status:200,text:async()=>csv});
+ if(guardar)try{
+   const d=JSON.parse(sessionStorage.getItem(clave));
+   if(d && Date.now()>=d.fecha && Date.now()-d.fecha<60000 && typeof d.csv==='string')return copia(d.csv);
+ }catch(e){}
+ const ctrl=typeof AbortController==='function'?new AbortController():null;
+ const config=Object.assign({},opciones);
+ if(ctrl)config.signal=ctrl.signal;
+ let reloj;
+ try{
+   const texto=await Promise.race([
+     fetch(url,config).then(r=>{if(!r.ok)throw Error('Hoja no disponible');return r.text()}),
+     new Promise((_,fallo)=>{reloj=setTimeout(()=>{fallo(Error('La consulta tardó demasiado. Vuelve a intentarlo.'));if(ctrl)ctrl.abort()},18000)})
+   ]);
+   if(/^\s*</.test(texto)||!texto.includes(','))throw Error('La hoja no devolvió datos válidos');
+   if(guardar)try{sessionStorage.setItem(clave,JSON.stringify({fecha:Date.now(),csv:texto}))}catch(e){}
+   return copia(texto);
+ }finally{clearTimeout(reloj)}
+}
 const URL_ESTADISTICAS =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?gid=979195152&single=true&output=csv";
 
@@ -8,7 +32,7 @@ let logos = {}; // nombre -> logo, se llena solo desde la hoja "Equipos"
 let bajas = new Set(); // nombres de equipos con Status = Baja (no se muestran)
 
 async function cargarCatalogoEquipos(){
-  const respuesta = await fetch(URL_EQUIPOS);
+  const respuesta = await nlHoja(URL_EQUIPOS);
   const texto = await respuesta.text();
   const filas = texto.trim().split("\n");
   const logosTmp = {};
@@ -177,8 +201,7 @@ function cerrarPopup() {
 let movimientosTablaPendientes = Promise.resolve();
 
 async function cargarTablaCompleta() {
-  await cargarCatalogoEquipos(); // primero traemos equipos/logos reales del Sheet
-  const respuesta = await fetch(URL_ESTADISTICAS);
+  const [,respuesta]=await Promise.all([cargarCatalogoEquipos(),nlHoja(URL_ESTADISTICAS)]);
   const texto = await respuesta.text();
   const filas = texto.replace(/\r/g,'').trim().split("\n");
   const equipos = [];
@@ -240,7 +263,7 @@ async function cargarTablaCompleta() {
       <td class="td-movimiento"></td>
       <td class="td-team">
         <div class="team-inner">
-          <img class="team-logo" src="${logo}" alt="${e.equipo}">
+          <img decoding="async" loading="lazy" class="team-logo" src="${logo}" alt="${e.equipo}">
           <span class="team-name">${e.equipo}</span>
         </div>
       </td>
@@ -627,7 +650,7 @@ function animarCambiosTabla(posiciones, cambios) {
 }
 
 async function mostrarCambiosTabla(equipos, ordenHoja) {
-  const respuesta = await fetch(URL_PARTIDOS_TABLA);
+  const respuesta = await nlHoja(URL_PARTIDOS_TABLA);
   if (!respuesta.ok) throw new Error('No se pudo leer la hoja de partidos.');
   const cambios = cambiosDePosicionTabla(await respuesta.text(), equipos, ordenHoja);
   if (!cambios) {
@@ -650,4 +673,6 @@ async function mostrarCambiosTabla(equipos, ordenHoja) {
   animarCambiosTabla(posiciones, cambios);
 }
 
-cargarTablaCompleta();
+cargarTablaCompleta().catch(()=>{
+ document.getElementById('tabla-general-completa').innerHTML='<p>No se pudo cargar la tabla. <a href="">Reintentar</a></p>';
+});
