@@ -35,6 +35,7 @@ let equipos=[],estadisticas={},vista='escudos',detalle='escudos',seleccion=null,
 const imagen=(src,alt,cls='')=>`<img src="${esc(src)}" alt="${esc(alt)}" class="${cls}" loading="lazy" decoding="async">`;
 const miniaturas3D=new Map();let turnoCatalogo=0;
 function pintar(){
+ if(vista!=='3d'&&$('eq-status').textContent.startsWith('Vista 3D'))$('eq-status').textContent=errorStats||'Elige un equipo para ver sus detalles.';
  const turno=++turnoCatalogo;
  $('lista-equipos').innerHTML=equipos.map(t=>{const src=vista==='3d'?miniaturas3D.get(t.id):vista==='playeras'?t.Color_Playera:t.URL;return `<button class="eq-card" data-id="${esc(t.id)}" data-modo="${vista}" aria-label="${esc(t.Nombre)}: ${vista==='3d'?'ver jugador 3D':'ver estadísticas'}"><span class="eq-picture">${src?imagen(src,vista==='3d'?'Jugador 3D de '+t.Nombre:vista==='playeras'?'Playera de '+t.Nombre:'Escudo de '+t.Nombre):'<span class="eq-sin">'+(vista==='3d'?'Preparando jugador 3D…':'Playera aún no disponible')+'</span>'}</span>${vista==='playeras'&&t.URL?imagen(t.URL,'','eq-mini'):''}<span class="eq-name">${esc(t.Nombre)}</span><span class="eq-action">${vista==='3d'?'Ver jugador 3D · estadísticas':'Ver equipo y estadísticas'}</span></button>`}).join('');
  $('lista-equipos').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>abrir(equipos.find(t=>t.id===b.dataset.id)));
@@ -60,7 +61,13 @@ async function prepararCatalogo3D(turno){
  try{await cargarThree();if(!vigente())return;const pendientes=equipos.filter(t=>!miniaturas3D.has(t.id));if(!pendientes.length)return;
  host=document.createElement('div');host.style.cssText='position:absolute;left:-12000px;top:0;width:240px;height:300px;pointer-events:none;';host.setAttribute('aria-hidden','true');document.body.append(host);preview=crearVisor(host);
  for(const t of pendientes){if(!vigente())break;const modelo=await preview.mostrar(t,equipos.indexOf(t),vigente);if(!modelo||!vigente())break;const foto=preview.foto();preview.detener();miniaturas3D.set(t.id,foto);const card=[...$('lista-equipos').querySelectorAll('[data-id]')].find(c=>c.dataset.id===t.id);if(card&&vista==='3d')card.querySelector('.eq-picture').innerHTML=imagen(foto,'Jugador 3D de '+t.Nombre);}
- }catch(e){if(vigente())$('lista-equipos').querySelectorAll('.eq-sin').forEach(n=>n.textContent='Toca para abrir el jugador 3D');}
+ }catch(e){if(vigente()){
+ $('eq-status').textContent='Vista 3D no disponible. Toca un equipo para ver su ficha.';
+ $('lista-equipos').querySelectorAll('[data-id]').forEach(card=>{
+ const t=equipos.find(t=>String(t.id)===card.dataset.id);
+ if(t&&card.querySelector('.eq-sin'))card.querySelector('.eq-picture').innerHTML=imagen(t.Color_Playera||t.URL,t.Nombre);
+ });
+}}
  finally{preview?.destruir();host?.remove();}
 }
 function cargarThree(){
@@ -82,7 +89,11 @@ function cargarThree(){
 }
 async function verDetalle(modo){detalle=modo;const v=++token,t=seleccion;if(!t)return;visor?.detener();document.querySelectorAll('[data-detalle]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.detalle===modo)));$('eq-stage').hidden=modo!=='3d';$('eq-controls').hidden=true;$('eq-detail-image').hidden=modo==='3d';$('eq-model-status').textContent='';
  if(modo!=='3d'){const src=modo==='playeras'?t.Color_Playera:t.URL;$('eq-detail-image').src=src||t.URL;$('eq-detail-image').alt=(modo==='playeras'&&src?'Playera':'Escudo')+' de '+t.Nombre;if(modo==='playeras'&&!src)$('eq-model-status').textContent='Este equipo todavía no tiene una playera registrada.';return;}
- $('eq-model-status').textContent='Preparando uniforme…';try{await cargarThree();if(v!==token||!$('popup-equipo').open)return;if(!visor)visor=crearVisor($('eq-stage'));const modelo=await visor.mostrar(t,equipos.indexOf(t),()=>v===token&&$('popup-equipo').open&&detalle==='3d');if(v!==token||!$('popup-equipo').open)return;$('eq-controls').hidden=false;$('eq-spin').setAttribute('aria-pressed','false');$('eq-spin').textContent='Activar giro';$('eq-model-status').textContent=modelo?.uniformeDisponible?'Arrastra horizontalmente para girar al jugador.':'No hay imagen de playera disponible: se muestra el escudo del equipo.';}catch(e){console.error('Vista 3D:',e);if(v===token)$('eq-model-status').textContent='No se pudo mostrar el jugador 3D. Puedes seguir viendo el escudo, la playera y sus estadísticas.';}
+ $('eq-model-status').textContent='Preparando uniforme…';try{await cargarThree();if(v!==token||!$('popup-equipo').open)return;if(!visor)visor=crearVisor($('eq-stage'));const modelo=await visor.mostrar(t,equipos.indexOf(t),()=>v===token&&$('popup-equipo').open&&detalle==='3d');if(v!==token||!$('popup-equipo').open)return;$('eq-controls').hidden=false;$('eq-spin').setAttribute('aria-pressed','false');$('eq-spin').textContent='Activar giro';$('eq-model-status').textContent=modelo?.uniformeDisponible?'Arrastra horizontalmente para girar al jugador.':'No hay imagen de playera disponible: se muestra el escudo del equipo.';}catch(e){console.error('Vista 3D:',e);if(v===token&&$('popup-equipo').open){
+ const alternativa=t.Color_Playera?'playeras':'escudos';
+ verDetalle(alternativa);
+ $('eq-model-status').textContent='Vista 3D no disponible. Se muestra '+(t.Color_Playera?'la playera.':'el escudo.');
+}}
 }
 $('cerrar-popup').onclick=()=>$('popup-equipo').close();$('popup-equipo').addEventListener('close',()=>{token++;visor?.detener();seleccion=null;if(vista==='3d')prepararCatalogo3D(++turnoCatalogo);});$('popup-equipo').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))e.currentTarget.close()});
  document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{vista=b.dataset.vista;pintar()});document.querySelectorAll('[data-detalle]').forEach(b=>b.onclick=()=>verDetalle(b.dataset.detalle));
