@@ -9,7 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=rf-torso-1"></script>
+<script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.84);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -337,7 +337,7 @@ function parseColor(v){v=String(v==null?'':v).trim().toLowerCase();if(!v)return 
   m=v.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);if(m)return new THREE.Color(m[1]/255,m[2]/255,m[3]/255);return null}
 function colorDeHoja(t,re){for(const k of Object.keys(t)){if(re.test(k.normalize('NFD').replace(/[\u0300-\u036f]/g,''))){const c=parseColor(t[k]);if(c)return c}}return null}
 function textura(t,i){return cacheTex[t.id]||(cacheTex[t.id]=(async()=>{const def=new THREE.Color().setHSL((i*.137)%1,.55,.42);
-  const [escudo,pla]=await Promise.all([cargar(t.URL,()=>fbTex((t.Nombre||'?').charAt(0),'#'+def.getHexString())),cargar((/^real family chautenco$/i.test(String(t.Nombre||'').trim())?'real-family-chautenco.webp':t.Color_Playera),()=>null)]);
+  const [escudo,pla]=await Promise.all([cargar(t.URL,()=>fbTex((t.Nombre||'?').charAt(0),'#'+def.getHexString())),cargar((/^(?:atletico)?sanfrancisco(?:fc)?$/.test(String(t.Nombre||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,''))?'atletico-san-francisco.webp':/^real family chautenco$/i.test(String(t.Nombre||'').trim())?'real-family-chautenco.webp':t.Color_Playera),()=>null)]);
   const an=pla?promedio(pla,def):{col:def,manga:def};return {escudo,pla,col:an.col,manga:an.manga,caja:an.caja,short:colorDeHoja(t,/short|pantalon/i),calc:colorDeHoja(t,/calcet|media/i)}})())}
 async function crearJugador(t,i){
  const {escudo,pla,col:color,manga:mcol,caja,short:sCol,calc:cCol}=await textura(t,i),g=new THREE.Group(),L=c=>c.clone().convertSRGBToLinear();
@@ -436,7 +436,7 @@ function elegir(j){
    <div class="grid">${[['PJ',s.pj],['G',s.g],['E',s.e],['P',s.p],['GF',s.gf],['GC',s.gc],['DG',(dg>0?'+':'')+dg],['Efect.',s.pj?Math.round(s.pts/(s.pj*3)*100)+'%':'—']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
    <div class="forma">Últimos:${s.forma.slice(-5).map(f=>`<i class="${f}">${f}</i>`).join('')||' sin partidos jugados'}</div>
    <div class="prox">${pr?`${rival&&rival.URL?`<img src="${esc(rival.URL)}" alt="">`:''}Próximo: <b>${esc(rival?rival.Nombre:'Por definir')}</b><br>${esc(pr.Fecha)}${pr.Hora?' · '+esc(pr.Hora.slice(0,-3)):''}${pr.Cancha?' · '+esc(pr.Cancha):''}`:'Sin próximo partido programado'}</div>
-   ${(/^real family chautenco$/i.test(String(t.Nombre||'').trim())?'real-family-chautenco.webp':t.Color_Playera)?`<div class="prox"><img src="${esc((/^real family chautenco$/i.test(String(t.Nombre||'').trim())?'real-family-chautenco.webp':t.Color_Playera))}" alt="" style="height:70px"> Playera oficial</div>`:''}`;
+   ${(/^(?:atletico)?sanfrancisco(?:fc)?$/.test(String(t.Nombre||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,''))?'atletico-san-francisco.webp':/^real family chautenco$/i.test(String(t.Nombre||'').trim())?'real-family-chautenco.webp':t.Color_Playera)?`<div class="prox"><img src="${esc((/^(?:atletico)?sanfrancisco(?:fc)?$/.test(String(t.Nombre||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,''))?'atletico-san-francisco.webp':/^real family chautenco$/i.test(String(t.Nombre||'').trim())?'real-family-chautenco.webp':t.Color_Playera))}" alt="" style="height:70px"> Playera oficial</div>`:''}`;
   $('x').onclick=()=>elegir(null);
 }
 function lista(){

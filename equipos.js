@@ -45,7 +45,7 @@ function pintar(){
 }
 async function cargarEquipos(){const v=++carga;$('eq-status').textContent='Cargando equipos…';const [catalogo,stats]=await Promise.allSettled([leer(URL_EQUIPOS),leer(URL_ESTADISTICAS)]);if(v!==carga)return;
  if(catalogo.status==='rejected'){$('eq-status').innerHTML='No se pudieron cargar los equipos. <button class="eq-retry" id="eq-retry">Reintentar</button>';$('eq-retry').onclick=cargarEquipos;return;}
- equipos=catalogo.value.filter(r=>norm(r.status)!=='baja'&&r.nombre&&r.nombre!=='Descansa').map((r,i)=>({...r,id:r.id_equipo||String(i+1),Nombre:r.nombre,Descripción:r.descripcion||'',URL:r.url||r.logo||'',Color_Playera:(/^real family chautenco$/i.test(String(r.nombre||'').trim())?'real-family-chautenco.webp':r.color_playera||'')}));
+ equipos=catalogo.value.filter(r=>norm(r.status)!=='baja'&&r.nombre&&r.nombre!=='Descansa').map((r,i)=>({...r,id:r.id_equipo||String(i+1),Nombre:r.nombre,Descripción:r.descripcion||'',URL:r.url||r.logo||'',Color_Playera:(/^(?:atletico)?sanfrancisco(?:fc)?$/.test(String(r.nombre||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,''))?'atletico-san-francisco.webp':/^real family chautenco$/i.test(String(r.nombre||'').trim())?'real-family-chautenco.webp':r.color_playera||'')}));
  estadisticas={};errorStats='';if(stats.status==='fulfilled'){for(const r of stats.value)estadisticas[norm(r.nombre)]=r;}else errorStats='Las estadísticas no pudieron cargarse; los equipos y uniformes siguen disponibles.';
  window.datosEquipos=Object.fromEntries(equipos.filter(t=>estadisticas[norm(t.Nombre)]).map(t=>[t.Nombre,estadisticas[norm(t.Nombre)]]));
  pintar();$('eq-status').textContent=errorStats||'Elige un equipo para ver sus detalles.';
@@ -82,7 +82,7 @@ function cargarThree(){
      if(!window.THREE)await cargarScript('three.min.js');
      if(!THREE.GLTFLoader)await cargarScript('GLTFLoader.js');
      if(!THREE.SkeletonUtils)await cargarScript('SkeletonUtils.js');
-     if(!window.FutbolistasNL)await cargarScript('futbolistas-next-level.js?v=rf-torso-1');
+     if(!window.FutbolistasNL)await cargarScript('futbolistas-next-level.js?v=asf-celeste-1');
    })().catch(e=>{threePromise=null;throw e});
  }
  return threePromise;

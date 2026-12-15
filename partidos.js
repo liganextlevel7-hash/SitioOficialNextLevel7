@@ -156,6 +156,7 @@ async function cargarFechasYEquipos() {
     todosPartidos        = NL7Juegos.correcciones(parseCSV(await resP.text()));
     todosEquipos         = parseCSV(await resE.text());
     for(const e of todosEquipos) if(/^real family chautenco$/i.test(String(e.Nombre||'').trim())) e.Color_Playera='real-family-chautenco.webp';
+    for(const e of todosEquipos) e.Color_Playera=/^(?:atletico)?sanfrancisco(?:fc)?$/.test(String(e.Nombre||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,''))?'atletico-san-francisco.webp':e.Color_Playera;
     todosJugadores       = parseCSV(await resJ.text());
     todasParticipaciones = parseCSV(await resPart.text());
     todosEventos         = parseCSV(await resEv.text());
