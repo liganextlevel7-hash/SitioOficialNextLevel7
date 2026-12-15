@@ -82,7 +82,7 @@ function cargarThree(){
      if(!window.THREE)await cargarScript('three.min.js');
      if(!THREE.GLTFLoader)await cargarScript('GLTFLoader.js');
      if(!THREE.SkeletonUtils)await cargarScript('SkeletonUtils.js');
-     if(!window.FutbolistasNL)await cargarScript('futbolistas-next-level.js?v=modelo-nl-2');
+     if(!window.FutbolistasNL)await cargarScript('futbolistas-next-level.js?v=rf-torso-1');
    })().catch(e=>{threePromise=null;throw e});
  }
  return threePromise;
