@@ -38,10 +38,24 @@ body{grid-template-columns:100%;grid-template-rows:53% 47%}main{grid-row:1}aside
 .bar{font-size:12px;top:4px}footer{bottom:4px;gap:3px}footer button{padding:7px}
 }
 @media(max-height:510px) and (orientation:landscape){body{grid-template-columns:245px 1fr;grid-template-rows:100%}main{grid-column:2}aside{grid-row:1;padding:6px}}
+canvas{cursor:grab}canvas:active{cursor:grabbing}
+#camara{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;gap:4px}
+#camara button{background:#081b15ec;font-size:12px;padding:9px 6px}
+#camara #mas,#camara #menos{font-size:20px;padding:4px}
+@media(max-height:450px){#camara button{padding:6px 4px}}
+#horarios{display:flex;gap:5px;overflow-x:auto;flex:none;padding:3px 0 7px}
+#horarios button{flex:1 0 auto;padding:9px;color:#c5ff8a;font-weight:700}
+#horarios button[aria-pressed=true]{background:#bef570;color:#102513}
+.hour:not(:disabled){border:1px solid #659445;background:#20421f;padding:10px;margin:6px 0}
+.hour small{color:white}
+#porHora{color:#c5ff8a;font-size:12px;margin:3px 0}
 </style></head><body>
 <aside><header><h1>Rol 3D</h1><a href="partidos.html">← Partidos</a></header>
-<select id="fecha" aria-label="Fecha del rol"></select><div id="lista"></div></aside>
+<select id="fecha" aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
+<div id="camara" role="group" aria-label="Cámara">
+<button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button>
+<button id="lateral">Lateral</button><button id="frente">Frente</button></div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="otra" disabled>↻ Entrada</button></footer></main>
 <script src="juegos-control.js?v=20261202-cupo13"></script>
 <script>
@@ -322,13 +336,52 @@ async function jugador(t,i,gk){
 const vista=$('vista'),grupo=new THREE.Group();scene.add(grupo);
 const reloj=new THREE.Clock(),reducido=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let turno=0,activos=[],actual=[],tiempo=0,modo=0;
+const lienzo=renderer.domElement, dedos=new Map(),limitar=THREE.MathUtils.clamp;
+let giro,altura,radio,cx,cz;
+function enfocar(){
+ const plano=radio*Math.cos(altura);
+ camera.position.set(cx+plano*Math.sin(giro),radio*Math.sin(altura),cz+plano*Math.cos(giro));
+ camera.lookAt(cx,0,cz);
+}
+function zoom(factor){radio=limitar(radio*factor,8,Math.max(260,200/camera.aspect));enfocar()}
+function mover(dx,dy){
+ const k=radio*.89/vista.clientHeight;
+ cx=limitar(cx+k*(-dx*Math.cos(giro)-dy*Math.sin(giro)),-39,39);
+ cz=limitar(cz+k*(dx*Math.sin(giro)-dy*Math.cos(giro)),Z2-28,28);
+}
+lienzo.oncontextmenu=e=>e.preventDefault();
+lienzo.addEventListener('wheel',e=>{
+ e.preventDefault();zoom(Math.exp(limitar(e.deltaY*(e.deltaMode?16:1)*.0014,-.5,.5)));
+},{passive:false});
+lienzo.onpointerdown=e=>{
+ lienzo.setPointerCapture(e.pointerId);dedos.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
+};
+lienzo.onpointermove=e=>{
+ const antes=dedos.get(e.pointerId);if(!antes)return;
+ const ahora=new THREE.Vector2(e.clientX,e.clientY),dx=ahora.x-antes.x,dy=ahora.y-antes.y;
+ if(dedos.size===2){
+  const otro=[...dedos.values()].find(p=>p!==antes);
+  mover(dx/2,dy/2);
+  zoom(Math.max(5,antes.distanceTo(otro))/Math.max(5,ahora.distanceTo(otro)));
+ }else if(e.buttons===2||e.shiftKey)mover(dx,dy);
+ else{giro-=dx*.008;altura=limitar(altura+dy*.006,.14,1.54)}
+ antes.copy(ahora);enfocar();
+};
+lienzo.onpointerup=lienzo.onpointercancel=lienzo.onlostpointercapture=e=>dedos.delete(e.pointerId);
+$('mas').onclick=()=>zoom(.8);$('menos').onclick=()=>zoom(1.25);
+$('frente').onclick=()=>encuadre(modo);
+$('lateral').onclick=()=>{
+ giro=modo===2?Math.PI:0;altura=modo ? .55 : .83;
+ cx=0;cz=modo===1?0:modo===2?Z2:Z2/2;
+ radio=Math.max(modo?74:146,(modo?23:39)+44/(camera.aspect*.445));enfocar();
+};
 function encuadre(m){
  modo=m;
  const w=vista.clientWidth,h=vista.clientHeight;
  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=48;camera.updateProjectionMatrix();
  const z=m===1?0:m===2?Z2:Z2/2;
  const d=Math.max(85+4000/h,29+(m?30:65)/(camera.aspect*.445));
- camera.position.set(d*.72,d*.695,z);camera.lookAt(4,0,z);
+ cx=4;cz=z;giro=Math.PI/2;altura=Math.atan2(d*.695,d*.72-4);radio=Math.hypot(d*.695,d*.72-4);enfocar();
  for(const [i,id] of ['ambos','uno','dos'].entries())$(id).setAttribute('aria-pressed',m===i);
 }
 new ResizeObserver(()=>encuadre(modo)).observe(vista);
@@ -348,8 +401,10 @@ function limpiarRol(){
  ++turno;grupo.clear();activos=[];actual=[];$('otra').disabled=true;
 }
 function etiqueta(p){return T[p.Equipo_Local].Nombre+' vs '+T[p.Equipo_Visita].Nombre}
-async function entrada(partidos){
- limpiarRol();const token=turno;actual=partidos;
+async function entrada(partidos,porHora=false){
+ limpiarRol();const token=turno;
+ document.querySelectorAll('#horarios button').forEach(b=>b.setAttribute('aria-pressed',porHora&&b.dataset.min===String(horaMin(partidos[0].Hora))));
+ actual=partidos;
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
  $('estado').textContent='Preparando las alineaciones…';
@@ -373,7 +428,7 @@ async function entrada(partidos){
  $('otra').disabled=false;
  }catch(e){if(token===turno){$('estado').textContent='No se pudo cargar el equipo. Pulsa Entrada para intentar de nuevo.';$('otra').disabled=false}}
 }
-$('otra').onclick=()=>entrada(actual);
+$('otra').onclick=()=>entrada(actual,!!document.querySelector('#horarios [aria-pressed=true]'));
 function animar(){
  requestAnimationFrame(animar);
  const dt=Math.min(.12,reloj.getDelta());tiempo+=dt;
@@ -391,7 +446,7 @@ function animar(){
 }
 function horaRol(p){return horaMin(p.Hora)===1440?'Sin hora':p.Hora.split(':').slice(0,2).join(':')}
 function mostrar(){
- limpiarRol();encuadre(0);$('lista').replaceChildren();
+ limpiarRol();encuadre(0);$('lista').replaceChildren();$('horarios').replaceChildren();
  $('estado').textContent='Elige un horario o un partido para ver la entrada';
  const porHora=new Map();
  for(const p of P.filter(p=>p.Fecha===$('fecha').value).sort((a,b)=>horaMin(a.Hora)-horaMin(b.Hora)||campoRol(a).localeCompare(campoRol(b)))){
@@ -403,7 +458,13 @@ function mostrar(){
   const ambos=h!==1440&&juntos.length===2&&campoRol(juntos[0])!==campoRol(juntos[1]);
   const boton=document.createElement('button');boton.className='hour';
   boton.textContent=horaRol(partidos[0]);boton.disabled=!ambos&&juntos.length!==1;
-  if(!boton.disabled){boton.textContent="";boton.innerHTML=esc(horaRol(partidos[0]))+'<small>'+(ambos?'Ver ambos campos':'Ver entrada')+' ▶</small>';boton.onclick=()=>entrada(juntos)}
+  if(!boton.disabled){boton.textContent="";boton.innerHTML=esc(horaRol(partidos[0]))+'<small>'+(ambos?'Ver ambos campos':'Ver entrada')+' ▶</small>';const seleccionarHora=()=>entrada(juntos,true);
+   boton.onclick=seleccionarHora;
+   if(h!==1440){
+    const chip=document.createElement('button');chip.textContent=horaRol(partidos[0]);chip.dataset.min=h;
+    chip.onclick=()=>{seleccionarHora();$('lista').scrollTop=boton.getBoundingClientRect().top-$('lista').getBoundingClientRect().top+$('lista').scrollTop};
+    $('horarios').append(chip);
+   }}
   $('lista').append(boton);
   for(const p of partidos){
    const b=document.createElement('button');b.className='game';b.dataset.id=p.ID_Partido;b.disabled=!apto(p);
