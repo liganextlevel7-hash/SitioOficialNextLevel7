@@ -39,34 +39,16 @@ body{grid-template-columns:100%;grid-template-rows:53% 47%}main{grid-row:1}aside
 }
 @media(max-height:510px) and (orientation:landscape){body{grid-template-columns:245px 1fr;grid-template-rows:100%}main{grid-column:2}aside{grid-row:1;padding:6px}}
 canvas{cursor:grab}canvas:active{cursor:grabbing}
-#camara{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;gap:4px}
-#camara button{background:#081b15ec;font-size:12px;padding:9px 6px}
-#camara #mas,#camara #menos{font-size:20px;padding:4px}
-@media(max-height:450px){#camara button{padding:6px 4px}}
 #horarios{display:flex;gap:5px;overflow-x:auto;flex:none;padding:3px 0 7px}
 #horarios button{flex:1 0 auto;padding:9px;color:#c5ff8a;font-weight:700}
 #horarios button[aria-pressed=true]{background:#bef570;color:#102513}
 .hour:not(:disabled){border:1px solid #659445;background:#20421f;padding:10px;margin:6px 0}
 .hour small{color:white}
 #porHora{color:#c5ff8a;font-size:12px;margin:3px 0}
-#tomas{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,36px);gap:4px}
-#tomas button{background:#081b15eb;padding:8px 0;font-size:17px}
-#tomas .ancho{grid-column:span 2;font-size:12px}
-#tomas button[aria-pressed=true]{background:#b5ee74;color:#102313}
-#tomas button:hover,#camara button:hover{border-color:#bef570}
-@media(max-height:440px),(max-width:460px){#tomas{left:3px;grid-template-columns:repeat(2,31px)}#tomas button{padding:5px 0}#tomas .ancho{font-size:11px}}
 </style></head><body>
 <aside><header><h1>Rol 3D</h1><a href="partidos.html">← Partidos</a></header>
 <select id="fecha" aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
-<div id="tomas" role="group" aria-label="Mover cámara">
-<button id="rotar" class="ancho" aria-pressed="false">Giro 360°</button>
-<button id="izq" aria-label="Girar a la izquierda">↶</button><button id="der" aria-label="Girar a la derecha">↷</button>
-<button id="subir" aria-label="Elevar cámara">↑</button><button id="bajar" aria-label="Bajar cámara">↓</button>
-<button id="aerea" class="ancho">Aérea</button>
-</div><div id="camara"  role="group" aria-label="Cámara">
-<button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button>
-<button id="lateral">Lateral</button><button id="frente">Frente</button></div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="otra" disabled>↻ Entrada</button></footer></main>
 <script src="juegos-control.js?v=20261202-cupo13"></script>
 <script>
@@ -393,36 +375,31 @@ const vista=$('vista'),grupo=new THREE.Group();scene.add(grupo);
 const reloj=new THREE.Clock(),reducido=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let turno=0,activos=[],actual=[],tiempo=0,modo=0;
 const lienzo=renderer.domElement, dedos=new Map(),limitar=THREE.MathUtils.clamp;
-let giro,altura,radio,cx,cz,automatico=false;
-function rotacion(activa){
- automatico=activa;
- $('rotar').setAttribute('aria-pressed',String(activa));
- $('rotar').textContent=activa?'Pausar':'Giro 360°';
+let giro,altura,radio,cx,cz,idle=0;
+const cam={};
+function orbitar(dx,dy){
+ idle=0;giro-=dx*.006;altura=limitar(altura+dy*.005,Math.PI/2-1.45,Math.PI/2-.25);
 }
-$('rotar').onclick=()=>rotacion(!automatico);
-function orbitar(angulo,elevacion){
- rotacion(false);giro+=angulo;altura=limitar(altura+elevacion,.14,1.54);enfocar();
-}
-$('izq').onclick=()=>orbitar(-Math.PI/6,0);
-$('der').onclick=()=>orbitar(Math.PI/6,0);
-$('subir').onclick=()=>orbitar(0,.18);
-$('bajar').onclick=()=>orbitar(0,-.18);
-$('aerea').onclick=()=>{
- encuadre(modo);cx=0;altura=1.569;
- radio=Math.max(112,(modo?32:65)/(.445*camera.aspect));enfocar();
-};
 lienzo.tabIndex=0;
 lienzo.setAttribute('aria-label','Arrastra para girar la cámara y usa la rueda para acercarte');
 lienzo.onkeydown=e=>{
- const accion={ArrowLeft:'izq',ArrowRight:'der',ArrowUp:'subir',ArrowDown:'bajar','+':'mas','-':'menos'}[e.key];
- if(accion){e.preventDefault();$(accion).click()}
+ const paso={ArrowLeft:[-35,0],ArrowRight:[35,0],ArrowUp:[0,35],ArrowDown:[0,-35]}[e.key];
+ if(paso)orbitar(...paso);
+ else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?1.2:.8);
+ else return;
+ e.preventDefault();
 };
-function enfocar(){
- const plano=radio*Math.cos(altura);
- camera.position.set(cx+plano*Math.sin(giro),radio*Math.sin(altura),cz+plano*Math.cos(giro));
- camera.lookAt(cx,0,cz);
+function enfocar(dt){
+ idle+=dt;
+ if(!reducido&&!dedos.size&&idle>6)giro+=dt*.05;
+ const k=Math.min(1,dt*4);
+ cam.g+=(giro-cam.g)*k;cam.a+=(altura-cam.a)*k;cam.r+=(radio-cam.r)*k;
+ cam.x+=(cx-cam.x)*k;cam.z+=(cz-cam.z)*k;
+ const plano=cam.r*Math.cos(cam.a);
+ camera.position.set(cam.x+plano*Math.sin(cam.g),cam.r*Math.sin(cam.a)+1.5,cam.z+plano*Math.cos(cam.g));
+ camera.lookAt(cam.x,0,cam.z);
 }
-function zoom(factor){radio=limitar(radio*factor,8,Math.max(260,200/camera.aspect));enfocar()}
+function zoom(factor){idle=0;radio=limitar(radio*factor,9,350)}
 function mover(dx,dy){
  const k=radio*.89/vista.clientHeight;
  cx=limitar(cx+k*(-dx*Math.cos(giro)-dy*Math.sin(giro)),-39,39);
@@ -430,10 +407,10 @@ function mover(dx,dy){
 }
 lienzo.oncontextmenu=e=>e.preventDefault();
 lienzo.addEventListener('wheel',e=>{
- e.preventDefault();zoom(Math.exp(limitar(e.deltaY*(e.deltaMode?16:1)*.0014,-.5,.5)));
+ e.preventDefault();zoom(1+e.deltaY*(e.deltaMode?16:1)*.001);
 },{passive:false});
 lienzo.onpointerdown=e=>{
- rotacion(false);lienzo.setPointerCapture(e.pointerId);dedos.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
+ idle=0;lienzo.setPointerCapture(e.pointerId);dedos.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
 };
 lienzo.onpointermove=e=>{
  const antes=dedos.get(e.pointerId);if(!antes)return;
@@ -443,24 +420,19 @@ lienzo.onpointermove=e=>{
   mover(dx/2,dy/2);
   zoom(Math.max(5,antes.distanceTo(otro))/Math.max(5,ahora.distanceTo(otro)));
  }else if(e.buttons===2||e.shiftKey)mover(dx,dy);
- else{giro-=dx*.008;altura=limitar(altura+dy*.006,.14,1.54)}
- antes.copy(ahora);enfocar();
+ else orbitar(dx,dy);
+ antes.copy(ahora);idle=0;
 };
-lienzo.onpointerup=lienzo.onpointercancel=lienzo.onlostpointercapture=e=>dedos.delete(e.pointerId);
-$('mas').onclick=()=>zoom(.8);$('menos').onclick=()=>zoom(1.25);
-$('frente').onclick=()=>encuadre(modo);
-$('lateral').onclick=()=>{
- rotacion(false);giro=modo===2?Math.PI:0;altura=modo ? .55 : .83;
- cx=0;cz=modo===1?0:modo===2?Z2:Z2/2;
- radio=Math.max(modo?74:146,(modo?23:39)+44/(camera.aspect*.445));enfocar();
-};
+lienzo.onpointerup=lienzo.onpointercancel=lienzo.onlostpointercapture=e=>{if(dedos.delete(e.pointerId))idle=0};
 function encuadre(m){
- rotacion(false);modo=m;
+ idle=0;modo=m;
  const w=vista.clientWidth,h=vista.clientHeight;
  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=48;camera.updateProjectionMatrix();
  const z=m===1?0:m===2?Z2:Z2/2;
  const d=Math.max(85+4000/h,29+(m?30:65)/(camera.aspect*.445));
- cx=4;cz=z;giro=Math.PI/2;altura=Math.atan2(d*.695,d*.72-4);radio=Math.hypot(d*.695,d*.72-4);enfocar();
+ cx=4;cz=z;giro=Math.PI/2;altura=Math.atan2(d*.695,d*.72-4);radio=Math.hypot(d*.695,d*.72-4);
+ if(cam.g===undefined)Object.assign(cam,{g:giro,a:altura,r:radio,x:cx,z:cz});
+ else giro+=Math.round((cam.g-giro)/(2*Math.PI))*2*Math.PI;
  for(const [i,id] of ['ambos','uno','dos'].entries())$(id).setAttribute('aria-pressed',m===i);
 }
 new ResizeObserver(()=>encuadre(modo)).observe(vista);
@@ -511,7 +483,7 @@ $('otra').onclick=()=>entrada(actual,!!document.querySelector('#horarios [aria-p
 function animar(){
  requestAnimationFrame(animar);
  const dt=Math.min(.12,reloj.getDelta());tiempo+=dt;
- if(automatico){giro+=dt*.36;enfocar()}
+ enfocar(dt);
  for(const {j,origen,destino,signo,espera,duracion} of activos){
   const u=reducido?1:THREE.MathUtils.clamp((tiempo-espera)/duracion,0,1);
   j.g.position.lerpVectors(origen,destino,u);
