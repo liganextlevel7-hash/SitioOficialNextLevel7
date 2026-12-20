@@ -8,7 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=uniforme-v3"></script>
+<script src="futbolistas-next-level.js?v=abiertas4"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071610;color:white;font:14px Roboto,Arial;display:grid;height:100dvh;grid-template-columns:340px 1fr;overflow:hidden}
@@ -397,12 +397,12 @@ const nombreCampo=p=>p.previa?'Vista previa · cancha por definir':campoRol(p)?'
 })();
 
 const campoDos=campoBase.clone();campoDos.position.z=Z2;scene.add(campoDos);
-/* Entorno aproximado inspirado en la foto: vegetación, mallas, luminarias y juegos. */
+/* Entorno aproximado inspirado en la foto: vegetación, luminarias y juegos. */
 const entorno=new THREE.Group();scene.add(entorno);
 const madera=new THREE.MeshStandardMaterial({color:0x65513b,roughness:1});
 function cilindro(r,h,material,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,7),material);m.position.set(x,y,z);entorno.add(m);return m;}
 const metal=new THREE.MeshStandardMaterial({color:0x798a83,roughness:.65});
-// Malla perimetral: líneas compartidas para mantener ligero el modelo.
+// Reja solo en el fondo, frente a la vegetación.
 const netPoints=[];
 function tramoMalla(x1,z1,x2,z2){
  const w=Math.hypot(x2-x1,z2-z1),h=5.2,dx=(x2-x1)/w,dz=(z2-z1)/w;
@@ -411,7 +411,7 @@ function tramoMalla(x1,z1,x2,z2){
  for(let q=0;q<=w;q+=6)cilindro(.07,h,metal,x1+dx*q,h/2,z1+dz*q);
  netPoints.push(x1,h,z1,x2,h,z2);
 }
-tramoMalla(-39,-26,39,-26);tramoMalla(-39,26,39,26);tramoMalla(-39,-26,-39,26);tramoMalla(39,-26,39,26);
+tramoMalla(-39,-26,-39,26);
 const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.Float32BufferAttribute(netPoints,3));entorno.add(new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({color:0x355443,transparent:true,opacity:.42})));
 const copia=entorno.clone();
 copia.position.z=Z2;scene.add(copia);
@@ -595,8 +595,7 @@ function camisetaMesh(mat){
  for(let r=0;r<rings.length-1;r++)for(let a=0;a<N;a++){const i=r*(N+1)+a;idx.push(i,i+1,i+N+1,i+1,i+N+2,i+N+1);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat);
 }
-const numCache={};
-function numTex(n,claro){const k=n+(claro?'c':'o');return numCache[k]||(numCache[k]=(()=>{const c=document.createElement('canvas');c.width=64;c.height=80;const x=c.getContext('2d');x.font='bold 62px Roboto,Arial';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=7;x.strokeStyle=claro?'rgba(0,0,0,.55)':'rgba(255,255,255,.7)';x.strokeText(n,32,42);x.fillStyle=claro?'#fff':'#111';x.fillText(n,32,42);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return tx})())}
+const {numTex}=FutbolistasNL;
 async function jugador(t,i,gk){
  const {esc,pla,col,manga,caja,short:sCol,calc:cCol}=await textura(t,i),color=gk?new THREE.Color(gk):col,mcol=gk?color:manga,g=new THREE.Group();
  const h=((i+1)*2654435761+(parseInt(t.id,10)||0)*40503)>>>0,estilo=(h>>>4)%6,pCol=peloCol[(h>>>9)%6],alto=.95+((h>>>13)%11)*.01,ancho=.93+((h>>>17)%12)*.012;

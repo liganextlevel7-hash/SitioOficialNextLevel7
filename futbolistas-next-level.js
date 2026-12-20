@@ -77,7 +77,7 @@ async function vestir({figura,contenedor,anterior,t,esc,pla,col,gk,numero}){
    uniforme.textura ??= new Promise((ok,no)=>loader.load(uniforme.frente,t=>{
      t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
      ok(t);
-   },undefined,no));
+   },undefined,()=>{const c=document.createElement("canvas");c.width=c.height=64;const ctx=c.getContext("2d");ctx.fillStyle=uniforme.color;ctx.fillRect(0,0,64,64);ok(texTela(c))}));
    tex=await uniforme.textura;
  }else if(est)tex=est.tex||(est.tex=texTela(est.tela));
  else{const tela=document.createElement('canvas');tela.width=tela.height=512;const x=tela.getContext('2d');x.fillStyle='#'+base.getHexString();x.fillRect(0,0,512,512);
@@ -188,6 +188,11 @@ ${uniforme===uniformesLocales.sanfrancisco ? `
  const mixer=new THREE.AnimationMixer(modelo),idle=mixer.clipAction(MODELO.clips[0]),walk=mixer.clipAction(MODELO.clips[1]);
  walk.timeScale=1.3;idle.play();walk.play();idle.setEffectiveWeight(1);walk.setEffectiveWeight(0);mixer.update(Math.random()*3);
 
+  if(figura.desfile){
+    contenedor.add(g);
+    Object.assign(figura,{mixer,idle,walk});
+    return;
+  }
   g.scale.copy(anterior.scale);
   contenedor.remove(anterior);
   contenedor.add(g);
@@ -233,8 +238,26 @@ ${uniforme===uniformesLocales.sanfrancisco ? `
   };
   figura.g.userData.actualizarModelo=figura.actualizarModelo;
  }catch(error){
+   if(figura.desfile)throw error;
    if(!vestir.avisado){console.warn('Modelo 3D no disponible. Se usa la figura de respaldo.',error);vestir.avisado=true}
  }
 }
-window.FutbolistasNL={vestir,uniformeLocal};
+const numCache={};
+function numTex(n,claro){const k=n+(claro?'c':'o');return numCache[k]||(numCache[k]=(()=>{const c=document.createElement('canvas');c.width=64;c.height=80;const x=c.getContext('2d');x.font='bold 62px Roboto,Arial';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=7;x.strokeStyle=claro?'rgba(0,0,0,.55)':'rgba(255,255,255,.7)';x.strokeText(n,32,42);x.fillStyle=claro?'#fff':'#111';x.fillText(n,32,42);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return tx})())}
+const preparar=()=>carga??=cargarModelo();
+async function representante(t,i,{esc,pla,col}){
+ const g=new THREE.Group(),j={g,t,desfile:true,fase:Math.random()*9,w:0,marcha:false};
+ const color=new THREE.Color(uniformeLocal(t.Nombre)?.color||col);
+ const numero=numTex(t.id==='pd'?'':i+1,color.r*.3+color.g*.59+color.b*.11<.55);
+ await vestir({figura:j,contenedor:g,t,esc,pla,col,numero});
+ g.scale.setScalar(1.96);
+ const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));
+ hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;
+ return j;
+}
+function animarFigura(j,dt){
+ j.w+=((j.marcha?1:0)-j.w)*Math.min(1,dt*8);
+ j.walk.setEffectiveWeight(j.w);j.idle.setEffectiveWeight(1-j.w);j.mixer.update(dt);
+}
+window.FutbolistasNL={vestir,uniformeLocal,preparar,representante,animarFigura,numTex};
 })();
