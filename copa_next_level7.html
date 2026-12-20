@@ -118,7 +118,7 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 <script src="juegos-control.js?v=20261202-cupo13"></script>
 <script>
 if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
- document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:space-evenly;height:40px;background:#091618;font:bold 14px system-ui;color:white"><strong>Copa 3D</strong><a style="color:#ffdb75" href="?vista=cuadro">Cuadro y desfile</a><a style="color:white" href="index.html">Inicio</a></div><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - 40px)" src="rol3d.html?competencia=2&v=abiertas4"></iframe>';
+ document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:space-evenly;height:40px;background:#091618;font:bold 14px system-ui;color:white"><strong>Copa 3D</strong><a style="color:#ffdb75" href="?vista=cuadro">Cuadro y desfile</a><a style="color:white" href="index.html">Inicio</a></div><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - 40px)" src="rol3d.html?competencia=2&v=movil5"></iframe>';
 }else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={partidos:"1362473459",eq:'1894947293',es:'979195152',copa:'1277206705'};

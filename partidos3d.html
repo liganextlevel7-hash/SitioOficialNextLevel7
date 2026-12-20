@@ -117,10 +117,10 @@ const juegoTexto=(p,t)=>NL7Juegos.etiqueta(p,p.Equipo_Local===t.id?'local':'visi
 const resumenTexto=t=>{const {r,contado,b}=resumenEquipo(t);return `${r.jugados} jugados${contado?' + 1 contado':''} · ${b.especial?'Meta por definir':b.faltan+' por jugar para completar 15'}`};
 
 /* ---------- escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.5:2));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.25:2));renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x81b9df);scene.fog=new THREE.Fog(0x81b9df,165,365);
-const camera=new THREE.PerspectiveCamera(innerWidth<=760?65:46,innerWidth/innerHeight,.5,400);
+const camera=new THREE.PerspectiveCamera(innerWidth<=760?65:46,innerWidth/innerHeight,.5,750);
 scene.add(new THREE.HemisphereLight(0xbfe8c0,0x0a1d10,.9));
 const sun=new THREE.DirectionalLight(0xfff4d6,.95);sun.position.set(-25,55,25);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<=760?512:1024,innerWidth<=760?512:1024);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:35,bottom:-35,near:10,far:130});scene.add(sun);
@@ -453,7 +453,7 @@ function elegir(t){
  $('x').onclick=()=>elegir(null);enlazarPartidos($('card'));
 }
 function vistaCampos(){
- meta.th=Math.PI/2;meta.ph=1.01;
+ meta.th=Math.PI/2;meta.ph=camera.aspect<.8?.61:1.01;
  meta.d=Math.max(110,36+76/(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
  objetivo.set(5,0,Z2/2);idle=0;
 }
@@ -648,7 +648,11 @@ function animar(){
   if(sel){const j=anim.find(x=>x.t===sel);if(j)objetivo.set(j.g.position.x,0,j.g.position.z)}
   idle+=dt;
   const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
-  camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
+  // La neblina comienza detrás del campo incluso al alejar la cámara en vertical.
+ const alcance=cam.d+70;
+ scene.fog.near=Math.max(165,alcance);
+ scene.fog.far=scene.fog.near+200;
+ camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   camera.lookAt(cam.o.x,sel?2:0,cam.o.z);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
   renderer.render(scene,camera);
 }

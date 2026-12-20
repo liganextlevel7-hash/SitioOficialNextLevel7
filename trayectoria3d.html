@@ -204,7 +204,7 @@ const pantallaMovil=matchMedia("(max-width:760px), (orientation:landscape) and (
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,pantallaMovil.matches?1.5:2));renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('cancha').append(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x81b9df);scene.fog=new THREE.Fog(0x81b9df,165,365);
-const camera=new THREE.PerspectiveCamera(pantallaMovil.matches?65:46,innerWidth/innerHeight,.5,400);
+const camera=new THREE.PerspectiveCamera(pantallaMovil.matches?65:46,innerWidth/innerHeight,.5,750);
 scene.add(new THREE.HemisphereLight(0xbfe8c0,0x0a1d10,.9));
 const sun=new THREE.DirectionalLight(0xfff4d6,.95);sun.position.set(-25,55,25);sun.castShadow=true;sun.shadow.mapSize.set(pantallaMovil.matches?512:1024,pantallaMovil.matches?512:1024);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:35,bottom:-35,near:10,far:130});scene.add(sun);
@@ -919,7 +919,7 @@ function elegir(t,filtro=-1){
 }
 let panorama=false;
 function vistaCampos(){
- panorama=true;meta.th=Math.PI/2;meta.ph=1.01;
+ panorama=true;meta.th=Math.PI/2;meta.ph=camera.aspect<.8?.61:1.01;
  meta.d=Math.max(110,36+72/(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
  objetivo.set(5,0,Z2/2);idle=0;
 }
@@ -1109,7 +1109,11 @@ function animar(){
   moverRuta(dt);
   idle+=dt;if(!SIM&&!panorama&&!sel&&equipoRuta&&!reduce&&idle>6&&!ptr.size)meta.th+=dt*.05;
   const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
-  camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
+  // La neblina comienza detrás del campo incluso al alejar la cámara en vertical.
+ const alcance=cam.d+70;
+ scene.fog.near=Math.max(temaActual>0?90:165,alcance);
+ scene.fog.far=scene.fog.near+(temaActual>0?110:200);
+ camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   camera.lookAt(cam.o.x,equipoRuta&&!SIM&&pantallaMovil.matches?3.1:sel?2:0,cam.o.z);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
   animarNL();renderer.render(scene,camera);
 }

@@ -125,10 +125,10 @@ const juegoTexto=(p,t)=>NL7Juegos.etiqueta(p,p.Equipo_Local===t.id?'local':'visi
 const resumenTexto=t=>{const {r,contado,b}=resumenEquipo(t);return `${r.jugados} jugados${contado?' + 1 contado':''} · ${b.especial?'Meta por definir':b.faltan+' por jugar para completar 15'}`};
 
 /* ---------- escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.5:2));renderer.setSize(innerWidth,innerHeight);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.25:2));renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('vista').prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x81b9df);scene.fog=new THREE.Fog(0x81b9df,165,365);
-const camera=new THREE.PerspectiveCamera(innerWidth<=760?65:46,innerWidth/innerHeight,.5,400);
+const camera=new THREE.PerspectiveCamera(innerWidth<=760?65:46,innerWidth/innerHeight,.5,750);
 scene.add(new THREE.HemisphereLight(0xbfe8c0,0x0a1d10,.9));
 const sun=new THREE.DirectionalLight(0xfff4d6,.95);sun.position.set(-25,55,25);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<=760?512:1024,innerWidth<=760?512:1024);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:35,bottom:-35,near:10,far:130});scene.add(sun);
@@ -671,6 +671,10 @@ function enfocar(dt){
  const k=Math.min(1,dt*4);
  cam.g+=(giro-cam.g)*k;cam.a+=(altura-cam.a)*k;cam.r+=(radio-cam.r)*k;
  cam.x+=(cx-cam.x)*k;cam.z+=(cz-cam.z)*k;
+ // La neblina comienza detrás del campo incluso al alejar la cámara en vertical.
+ const alcance=cam.r+70;
+ scene.fog.near=Math.max(temaActual>0?90:165,alcance);
+ scene.fog.far=scene.fog.near+(temaActual>0?110:200);
  const plano=cam.r*Math.cos(cam.a);
  camera.position.set(cam.x+plano*Math.sin(cam.g),cam.r*Math.sin(cam.a)+1.5,cam.z+plano*Math.cos(cam.g));
  camera.lookAt(cam.x,1.6*limitar((18-cam.r)/9,0,1),cam.z);
@@ -715,10 +719,10 @@ lienzo.onpointerup=lienzo.onpointercancel=lienzo.onlostpointercapture=e=>{if(ded
 function encuadre(m){
  idle=0;modo=m;
  const w=vista.clientWidth,h=vista.clientHeight;
- renderer.setSize(w,h);camera.aspect=w/h;camera.fov=48;camera.updateProjectionMatrix();
+ renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<600?58:48;camera.updateProjectionMatrix();
  const z=m===1?0:m===2?Z2:Z2/2;
- const d=Math.max(85+4000/h,29+(m?30:65)/(camera.aspect*.445));
- cx=4;cz=z;giro=Math.PI/2;altura=Math.atan2(d*.695,d*.72-4);radio=Math.hypot(d*.695,d*.72-4);
+ const d=Math.max(85+4000/h,29+(m?30:65)/(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
+ cx=4;cz=z;giro=Math.PI/2;altura=w<600&&!m?1.05:Math.atan2(d*.695,d*.72-4);radio=Math.hypot(d*.695,d*.72-4);
  if(cam.g===undefined)Object.assign(cam,{g:giro,a:altura,r:radio,x:cx,z:cz});
  else giro+=Math.round((cam.g-giro)/(2*Math.PI))*2*Math.PI;
  for(const [i,id] of ['ambos','uno','dos'].entries())$(id).setAttribute('aria-pressed',m===i);
