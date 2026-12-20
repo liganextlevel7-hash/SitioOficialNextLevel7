@@ -101,7 +101,7 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 <body>
 <div id="msg">Cargando la liguilla…</div>
 <div id="top"><h1>Liguilla Next Level 7</h1><p>Cuadro registrado y proyecciones por tabla · toca un jugador para ver su equipo</p></div>
-<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html" aria-current="page">Liguilla 3D</a><a href="copa_next_level7.html">Copa 3D</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
+<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html" aria-current="page">Ver canchas</a><a href="copa_next_level7.html">Copa 3D</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
 <div id="rondas"></div><div id="leyenda" class="panel" hidden>Proyección: lugar estimado por tabla; puede cambiar.</div>
 <button id="btnL">Equipos y partidos</button><div id="controles"><button id="ver-presentacion">Ver presentación</button><button id="general">Vista general</button><button id="pausa" aria-pressed="false">Pausar animación</button></div>
 <aside id="lado" class="panel"><div id="tabs"></div><button id="cerrar-lista" aria-label="Cerrar lista">Cerrar lista ×</button><div id="cont"></div></aside>
@@ -115,7 +115,9 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 <button id="salir">Salir</button>
 </section>
 <script>
-try {
+if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
+ document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:space-evenly;height:40px;background:#091618;font:bold 14px system-ui;color:white"><strong>Liguilla 3D</strong><a style="color:#ffdb75" href="?vista=cuadro">Cuadro y desfile</a><a style="color:white" href="index.html">Inicio</a></div><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - 40px)" src="rol3d.html?competencia=1&v=copa6"></iframe>';
+}else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={eq:'1894947293',li:'1783955716',es:'979195152'};
 const $=id=>document.getElementById(id);

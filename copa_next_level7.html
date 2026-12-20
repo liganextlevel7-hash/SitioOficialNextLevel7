@@ -101,7 +101,7 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 <body>
 <div id="msg">Cargando la Copa…</div>
 <div id="top"><h1>Copa Next Level 7</h1><p>Partidos de Copa · toca un jugador para ver su equipo</p></div>
-<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html">Liguilla 3D</a><a href="copa_next_level7.html" aria-current="page">Copa 3D</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
+<nav id="nav" aria-label="Navegación"><a href="index.html">Inicio</a><a href="liguilla.html">Liguilla</a><a href="liguilla3d.html">Liguilla 3D</a><a href="copa_next_level7.html" aria-current="page">Ver canchas</a><a href="campeon_de_campeones.html">Campeón de Campeones</a></nav>
 <div id="rondas"></div><div id="leyenda" class="panel" hidden>Formato propuesto: 9.º y 10.º a semifinales · 12.º vs 13.º y 11.º vs 14.º en ronda inicial.</div>
 <button id="btnL">Equipos y partidos</button><div id="controles"><button id="ver-presentacion">Ver presentación</button><button id="general">Vista general</button><button id="pausa" aria-pressed="false">Pausar animación</button></div>
 <aside id="lado" class="panel"><div id="tabs"></div><button id="cerrar-lista" aria-label="Cerrar lista">Cerrar lista ×</button><div id="cont"></div></aside>
@@ -114,10 +114,13 @@ body.recorrido :is(#rondas,#nav,#lado,#card,#controles,#leyenda,#btnL){visibilit
 <button id="siguiente">Siguiente</button>
 <button id="salir">Salir</button>
 </section>
+<script src="juegos-control.js?v=20261202-cupo13"></script>
 <script>
-try {
+if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
+ document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:space-evenly;height:40px;background:#091618;font:bold 14px system-ui;color:white"><strong>Copa 3D</strong><a style="color:#ffdb75" href="?vista=cuadro">Cuadro y desfile</a><a style="color:white" href="index.html">Inicio</a></div><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - 40px)" src="rol3d.html?competencia=2&v=copa6"></iframe>';
+}else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
-const GID={eq:'1894947293',es:'979195152',copa:'1277206705'};
+const GID={partidos:"1362473459",eq:'1894947293',es:'979195152',copa:'1277206705'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
@@ -128,7 +131,51 @@ const objetos=t=>{const r=filas(t),h=r.shift()||[];return r.map(a=>Object.fromEn
 /* ---------- datos ---------- */
 let T={},TN={},tabla=[],B=[],clas=[],sel=null,ronda='Completa',tab='cla';
 const PD={id:'pd',Nombre:'Por definir',Descripción:'',URL:'',Color_Playera:''};
-function armar(eqTxt,esTxt,copaTxt){
+let resumenCopa='';
+function formatoCopa(rows,orden,equipos,liga=[]){
+ const key=x=>String(x||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f ]/g,'');
+ const grupo=r=>key(r.Ronda);
+ const inicial=rows.filter(r=>['fase1','rondainicial'].includes(grupo(r))&&!/cancel/i.test(r.Estado));
+ const ids=r=>['Local','Visita'].map(l=>r['ID_'+l]||Object.keys(equipos).find(k=>key(equipos[k].Nombre)===key(r['Equipo_'+l]))||'');
+ const completa=inicial.length===3&&new Set(inicial.flatMap(ids).filter(k=>equipos[k])).size===6;
+ const cruces=[9,10,11].map((n,i)=>{
+  const a=orden[n-1],b=orden[22-n];
+  const real=inicial.find(r=>a&&b&&ids(r).includes(a)&&ids(r).includes(b));
+  const f=completa?inicial[i]:real;
+  return {...(f||{ID_Local:a,ID_Visita:b,proyeccion:true}),Ronda:'Fase 1',puestos:n+'° vs '+(23-n)+'°'};
+ });
+ const gan=[],per=[];
+ for(const r of cruces){
+  const [a,b]=ids(r),x=r.Goles_Local,y=r.Goles_Visita;
+  if(!a||!b||!/^\d+$/.test(x)||!/^\d+$/.test(y)||r.Estado&&!/jugado|finalizado|terminado/i.test(r.Estado))continue;
+  const g=+x===+y?[a,b].find(k=>[key(k),key(equipos[k]?.Nombre)].includes(key(r.Ganador))&&key(r.Ganador)):+x>+y?a:b;
+  if(g){gan.push(g);per.push({id:g===a?b:a,gc:g===a?+x:+y})}
+ }
+ per.sort((a,b)=>a.gc-b.gc);
+ resumenCopa='Pasan los tres ganadores y el perdedor con menos goles recibidos. En caso de empate decide el enfrentamiento directo.';
+ if(gan.length===3){
+  const empatados=per.filter(t=>t.gc===per[0].gc).map(t=>t.id);
+  function supera(a,b){
+   const juegos=liga.filter(p=>key(p.Estado)==='jugado'&&((p.Equipo_Local===a&&p.Equipo_Visita===b)||(p.Equipo_Local===b&&p.Equipo_Visita===a)));
+   return juegos.length>0&&juegos.every(p=>{
+    if(!/^\d+$/.test(p.Goles_Local)||!/^\d+$/.test(p.Goles_Visita))return false;
+    const dif=Number(p.Goles_Local)-Number(p.Goles_Visita);
+    return (dif>0?p.Equipo_Local:dif<0?p.Equipo_Visita:p.Penales)===a;
+   });
+  }
+  const cuarto=empatados.find(a=>empatados.every(b=>a===b||supera(a,b)));
+  if(cuarto)gan.push(cuarto);
+  resumenCopa='Clasificados · '+gan.slice(0,3).map(k=>equipos[k]?.Nombre).join(' · ')+(cuarto?' · '+equipos[cuarto].Nombre+(empatados.length>1?' por enfrentamiento directo':' por menos goles recibidos ('+per[0].gc+')'):' · Cuarto boleto pendiente de desempate directo');
+ }
+ const semis=rows.filter(r=>['semifinal','semifinales'].includes(grupo(r)));
+ const out=[...cruces,...[0,1].map(i=>{
+  const r=semis[i];
+  return r&&ids(r).every(k=>k)&&(completa||ids(r).every(k=>gan.includes(k)))?{...r,Ronda:'Semifinal'}:{Ronda:'Semifinal'};
+ }),...rows.filter(r=>!['fase1','rondainicial','semifinal','semifinales'].includes(grupo(r)))];
+ if(!out.some(r=>grupo(r)==='final'))out.push({Ronda:'Final'});
+ return out;
+}
+function armar(eqTxt,esTxt,copaTxt,liga){
   T={};TN={};
   const eqs=objetos(eqTxt).map(e=>({...e,id:e.ID_Equipo}));
   eqs.forEach(e=>{T[e.id]=e;TN[norm(e.Nombre)]=e});
@@ -138,7 +185,7 @@ function armar(eqTxt,esTxt,copaTxt){
     .filter(r=>r.nombre&&r.nombre!=='Descansa'&&TN[norm(r.nombre)]&&activo(TN[norm(r.nombre)]));
   est.sort((a,b)=>a.rk-b.rk);
   tabla=est.map((r,i)=>({t:TN[norm(r.nombre)],r,pos:i+1}));
-  const filasCopa=objetos(copaTxt).sort((a,b)=>Number(a.ID_Liguilla)-Number(b.ID_Liguilla));
+  const filasCopa=formatoCopa(objetos(copaTxt),tabla.map(x=>x.t.id),T,liga.filter(p=>!NL7Juegos.esCubierto(p,Object.values(T))));
   const rondas={'fase 1':'Inicial','ronda inicial':'Inicial','semifinal':'Semifinal','final':'Final'};
   const conteo={Inicial:0,Semifinal:0,Final:0};
   function lado(fila,lado){
@@ -157,7 +204,7 @@ function armar(eqTxt,esTxt,copaTxt){
     const gan=[loc,vis].find(t=>t && (norm(t.Nombre)===norm(f.Ganador)||t.id===f.Ganador));
     return {r,i:conteo[r]++,loc,vis,gl,gv,jug,gan,fecha:f.Fecha,estado:f.Estado};
   });
-  if(conteo.Final!==1||conteo.Inicial>2||conteo.Semifinal>2)throw Error('Cuadro de Copa incompleto');
+  if(conteo.Final!==1||conteo.Inicial>3||conteo.Semifinal>2)throw Error('Cuadro de Copa incompleto');
   const participantes=new Set(B.flatMap(m=>[m.loc,m.vis]).filter(Boolean));
   clas=tabla.filter(x=>participantes.has(x.t));
 
@@ -394,7 +441,7 @@ modeloListo.catch(()=>{});
 /* ---------- bracket sobre la cancha ---------- */
 const grupo=new THREE.Group();scene.add(grupo);let anim=[],hits=[],gen=0,copaG=null;
 const COLQ=[0xffd700,0xc0c6cc,0xcd7f32,0x29b6f6];
-const XR={Inicial:-32,Semifinal:0,Final:32},ZQ=[-12,12],ZS=[-12,12];
+const XR={Inicial:-32,Semifinal:0,Final:32},ZQ=[-15,0,15],ZS=[-12,12];
 const posDe2=m=>m.r=='Inicial'?[XR.Inicial,ZQ[m.i]]:m.r=='Semifinal'?[XR.Semifinal,ZS[m.i]]:[XR.Final,5];
 function linea(x1,z1,x2,z2,col){const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz)||.01;
   const m=new THREE.Mesh(new THREE.BoxGeometry(l,.08,.3),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75}));
@@ -417,7 +464,7 @@ function dibujar(){
     const [cx,cz]=posDe2(m),jugM=m.jug;
     const col=m.r=='Inicial'?COLQ[m.i]:m.r=='Semifinal'?0xffffff:0xff9800;
     const ring=new THREE.Mesh(new THREE.RingGeometry(6.2,6.5,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(cx,.06,cz);grupo.add(ring);
-    const sub=m.r=='Inicial'?'Cruce '+(m.i+1):m.r=='Semifinal'?'Semifinal '+(m.i+1):'FINAL';
+    const sub=m.r=='Inicial'?(9+m.i)+'° vs '+(14-m.i)+'°':m.r=='Semifinal'?'Semifinal '+(m.i+1):'FINAL';
     const pl=texto([[jugM?`${m.gl} - ${m.gv}`:'VS',jugM?88:76,jugM?'#ddc530':'#f3f5ee',50],[sub+(jugM||!m.fecha?'':' · '+m.fecha),34,m.r=='Final'?'#ff9800':'#cfe3b9',116]],512,150);
     pl.scale.set(6.6,1.93,1);pl.position.set(cx,6.2,cz);grupo.add(pl);
     tareas.push(Promise.all([jugador(m.loc||PD,m.i*2),jugador(m.vis||PD,m.i*2+1)]).then(([a,b])=>{
@@ -429,7 +476,7 @@ function dibujar(){
     }).catch(e=>console.error(e)));
   });
   const q=B.filter(m=>m.r=='Inicial'),s=B.filter(m=>m.r=='Semifinal'),f=B.find(m=>m.r=='Final');
-  q.forEach(m=>{const siguiente=s[m.i];if(siguiente)conectar(posDe2(m),posDe2(siguiente),0xdddddd)});
+  q.forEach(m=>{const siguiente=s.find(v=>[v.loc,v.vis].some(t=>t&&(t===m.loc||t===m.vis)));if(siguiente)conectar(posDe2(m),posDe2(siguiente),0xdddddd)});
   s.forEach(m=>conectar(posDe2(m),posDe2(f),0xff9800));
   const [fx,fz]=posDe2(f);copaG=trofeo(fx,-16);
   const camp=f&&f.gan;
@@ -445,7 +492,7 @@ let pausado=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function enfocar(r){
   ronda=r;sel=null;document.body.classList.remove('sel');
   document.querySelectorAll('#rondas button').forEach(b=>b.classList.toggle('on',b.dataset.r==r));
-  const v={Completa:[0,0,ajuste(92)],Inicial:[XR.Inicial,0,ajuste(30)],Semifinal:[XR.Semifinal,0,ajuste(30)],Final:[XR.Final-1,-6,ajuste(34)]}[r];
+  const v={Completa:[0,0,ajuste(92)],Inicial:[XR.Inicial,0,ajuste(45)],Semifinal:[XR.Semifinal,0,ajuste(30)],Final:[XR.Final-1,-6,ajuste(34)]}[r];
   objetivo.set(v[0],0,v[1]);meta.d=v[2];meta.ph=Math.min(meta.ph,1.1);meta.th=innerWidth<=760?1.5:.2;idle=0;
 }
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});mov=0;idle=0;if(ptr.size==2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
@@ -470,9 +517,9 @@ function panel(){
   let h='';
   if(tab=='cla'){
     h=`<div class="tit">Los seis equipos de Copa</div>`+clas.map(x=>`<div class="fila" data-t="${esc(x.t.id)}"><span class="r">${x.pos}</span><img src="${esc(x.t.URL)}" alt=""><div class="m"><b>${esc(x.t.Nombre)}</b><small>${x.r.jj} JJ · ${x.r.jg}G ${x.r.je}E ${x.r.jp}P · DG ${x.r.dg>0?'+':''}${x.r.dg}</small></div><em>${x.r.pts}</em></div>`).join('')
-     +`<div class="nota">Posiciones de la tabla general. Cruces publicados en la hoja Copa.</div>`;
+     +`<div class="nota">Proyección según la tabla hasta confirmar los cruces. ${esc(resumenCopa)}</div>`;
   }else{
-    h=['Inicial','Semifinal','Final'].map(r=>`<div class="tit">${r=='Semifinal'?'Semifinales':r=='Final'?'Final':'Ronda inicial'}</div>`+B.filter(m=>m.r==r).map(m=>{const[et,cl]=estado(m);
+    h='<div class="tit">'+esc(resumenCopa)+'</div>'+['Inicial' ,'Semifinal','Final'].map(r=>`<div class="tit">${r=='Semifinal'?'Semifinales':r=='Final'?'Final':'Ronda inicial'}</div>`+B.filter(m=>m.r==r).map(m=>{const[et,cl]=estado(m);
       return `<div class="fila" data-r="${r}" style="cursor:pointer"><div class="m"><b>${esc(nombreLado(m,0))}</b><small>vs ${esc(nombreLado(m,1))}${m.fecha?' · '+esc(m.fecha):''}${m.pl||m.pv?' · Formato propuesto':''}</small></div><span class="sc">${m.jug?m.gl+' - '+m.gv:'vs'}</span><span class="chip ${cl}">${et}</span></div>`}).join('')).join('');
   }
   $('cont').innerHTML=h;
@@ -579,7 +626,7 @@ function mostrarEscena(){
     contenido='<p class="etapa">Tabla general</p><h2>Así quedaron los seis</h2><p>Formados del 9.º al 14.º lugar</p>';
   }else if(tipo==='salida'){
     encuadrarDesfile(-14,2,innerWidth<=760?88:66,.83);
-    contenido='<p class="etapa">Ronda inicial</p><h2>Dos cruces y dos pases directos</h2><p>Cruces publicados en la hoja Copa</p>';
+    contenido='<p class="etapa">Ronda inicial</p><h2>Tres cruces por cuatro boletos</h2><p>9° vs 14° · 10° vs 13° · 11° vs 12°</p>';
   }else if(tipo==='cruce'||tipo==='semifinal'){
     enfocar(partido.r);
     const m=partido,[x,z]=posDe2(m);
@@ -661,9 +708,9 @@ function animar(){
 (async()=>{
   try{
     const g=k=>fetch(SHEET+GID[k],{cache:'no-store',signal:AbortSignal.timeout(18000)}).then(r=>{if(!r.ok)throw Error('No se pudo leer la hoja '+k);return r.text()});
-    const [eq,es,copa]=await Promise.all([g('eq'),g('es'),g('copa')]);
+    const [eq,es,copa,partidos]=await Promise.all([g('eq'),g('es'),g("copa"),g("partidos").catch(()=>"")]);
     if(!objetos(eq).some(e=>e.ID_Equipo&&e.Nombre)||filas(es).length<2)throw Error('No se recibieron las hojas de Equipos y Estadísticas correctamente');
-    armar(eq,es,copa);$('leyenda').hidden=!B.some(m=>m.pl||m.pv);
+    armar(eq,es,copa,partidos?NL7Juegos.correcciones(objetos(partidos)):[]);$('leyenda').hidden=!B.some(m=>m.pl||m.pv);
     $('rondas').innerHTML=[['Completa','Completa'],['Inicial','Ronda inicial'],['Semifinal','Semifinales'],['Final','Final']].map(([k,n])=>`<button data-r="${k}">${n}</button>`).join('');
     document.querySelectorAll('#rondas button').forEach(b=>b.onclick=()=>enfocar(b.dataset.r));
     $('tabs').innerHTML=[['cla','Equipos de Copa'],['par','Partidos']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
