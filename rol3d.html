@@ -49,11 +49,22 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 .hour:not(:disabled){border:1px solid #659445;background:#20421f;padding:10px;margin:6px 0}
 .hour small{color:white}
 #porHora{color:#c5ff8a;font-size:12px;margin:3px 0}
+#tomas{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,36px);gap:4px}
+#tomas button{background:#081b15eb;padding:8px 0;font-size:17px}
+#tomas .ancho{grid-column:span 2;font-size:12px}
+#tomas button[aria-pressed=true]{background:#b5ee74;color:#102313}
+#tomas button:hover,#camara button:hover{border-color:#bef570}
+@media(max-height:440px),(max-width:460px){#tomas{left:3px;grid-template-columns:repeat(2,31px)}#tomas button{padding:5px 0}#tomas .ancho{font-size:11px}}
 </style></head><body>
 <aside><header><h1>Rol 3D</h1><a href="partidos.html">← Partidos</a></header>
 <select id="fecha" aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
-<div id="camara" role="group" aria-label="Cámara">
+<div id="tomas" role="group" aria-label="Mover cámara">
+<button id="rotar" class="ancho" aria-pressed="false">Giro 360°</button>
+<button id="izq" aria-label="Girar a la izquierda">↶</button><button id="der" aria-label="Girar a la derecha">↷</button>
+<button id="subir" aria-label="Elevar cámara">↑</button><button id="bajar" aria-label="Bajar cámara">↓</button>
+<button id="aerea" class="ancho">Aérea</button>
+</div><div id="camara"  role="group" aria-label="Cámara">
 <button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button>
 <button id="lateral">Lateral</button><button id="frente">Frente</button></div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="otra" disabled>↻ Entrada</button></footer></main>
@@ -148,7 +159,7 @@ copia.position.z=Z2;scene.add(copia);
 let semilla=1287;function azar(){semilla=(semilla*1664525+1013904223)>>>0;return semilla/4294967296;}
 // Carrizos altos detrás de una portería, como en la referencia.
 const canas=[];for(let i=0;i<190;i++){const z=-22+azar()*44,x=-43-azar()*2,h=4+azar()*4;canas.push(x,0,z,x+(azar()-.5),h,z+(azar()-.5));}
-const caneGeo=new THREE.BufferGeometry();caneGeo.setAttribute('position',new THREE.Float32BufferAttribute(canas,3));entorno.add(new THREE.LineSegments(caneGeo,new THREE.LineBasicMaterial({color:0xb0a260})));
+const caneGeo=new THREE.BufferGeometry();caneGeo.setAttribute('position',new THREE.Float32BufferAttribute(canas,3));entorno.add(new THREE.LineSegments(caneGeo,new THREE.LineBasicMaterial({color:0x657f22})));
 // Postes rectos con dos reflectores.
 [[-35,-27],[0,-27],[35,-27],[-35,27],[0,27],[35,27]].forEach(([x,z])=>{
  cilindro(.12,10,metal,x,5,z);
@@ -174,23 +185,68 @@ juegos.rotation.y=Math.PI/2;juegos.scale.setScalar(1.45);
    obj.position.set(x,y,z);obj.scale.set(a,b,c);obj.rotation.set(rx,0,0);
    obj.updateMatrix();lotes.get(color).matrices.push(obj.matrix.clone());
  }
+ // Lona de dos aguas con remates, costuras y frontones cerrados.
+ const tela=document.createElement('canvas');tela.width=256;tela.height=128;
+ const ctx=tela.getContext('2d');
+ for(let i=0;i<256;i++){
+  const v=Math.round(15+3*Math.sin(i*.35)+azar()*4);
+  ctx.fillStyle='rgb('+v+','+(v+1)+','+(v+4)+')';ctx.fillRect(i,0,1,128);
+ }
+ ctx.fillStyle='#393a40';ctx.fillRect(0,0,2,128);
+ const trama=new THREE.CanvasTexture(tela);trama.encoding=THREE.sRGBEncoding;
+ trama.wrapS=THREE.RepeatWrapping;trama.repeat.x=7;trama.anisotropy=4;
+ const lona=new THREE.MeshBasicMaterial({map:trama,fog:false,side:THREE.DoubleSide});
+ const plano=new THREE.PlaneGeometry(35,3.61);
+ const frente=new THREE.BufferGeometry();
+ frente.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-3.32,0,1.41,0,0,0,3.32],3));
+ const negro=new THREE.MeshBasicMaterial({color:0x101115,side:THREE.DoubleSide,fog:false});
  for(const z of [29.5,Z2/2]){
-   for(const lado of [-1,1]){
-     pieza3d(0x191b20,17.5,4.9,z+lado*1.65,35,0.16,3.6,lado*.4);
-     for(const x of [0,17.5,35])pieza3d(0xc6caca,x,2.1,z+lado*3.2,.14,4.2,.14);
+  for(const lado of [-1,1]){
+   const cubierta=new THREE.Mesh(plano,lona);
+   cubierta.rotation.x=-Math.PI/2+lado*.4; cubierta.position.set(17.5,4.9,z+lado*1.65);scene.add(cubierta);
+   pieza3d(0x020203,17.5,4.05,z+lado*3.31,35,.34,.07);
+   for(const x of [0,17.5,35]){
+    pieza3d(0xaeb4b3,x,2.1,z+lado*3.2,.14,4.2,.14);
+    pieza3d(0x35363a,x,4.94,z+lado*1.65,.085,.075,3.61,lado*.4);
    }
-   pieza3d(0xb68245,17.5,.68,z,29,.22,1.25);
-   for(const x of [4,13,22,31])pieza3d(0x393735,x,.31,z,.25,.62,1);
+  }
+  for(const x of [.02,34.98]){const tapa=new THREE.Mesh(frente,negro);tapa.position.set(x,4.19,z);scene.add(tapa)}
+  pieza3d(0xb68245,17.5,.68,z,29,.22,1.25);
+  for(const x of [4,13,22,31])pieza3d(0x393735,x,.31,z,.25,.62,1);
  }
- for(let i=0;i<10;i++){
-   const z=-29-i*6.4,x=-45-azar()*3;
-   pieza3d(0x624326,x,4,z,1.5,8,1.5);
-   for(let j=0;j<14;j++)pieza3d([0x346921,0x568c27,0x245a24][j%3],x+azar()*6-3,8+azar()*5,z+azar()*7-3,3.1,3.4,3.1,azar(),hojas);
+ // Grupos de hojas con silueta irregular, compartidos entre las ramas.
+ function follaje(bambu){
+  const c=document.createElement('canvas');c.width=c.height=256;
+  const g=c.getContext('2d');
+  for(let n=0;n<1250;n++){
+   const a=azar()*Math.PI*2,r=Math.sqrt(azar()),x=Math.cos(a)*r,y=Math.sin(a)*r;
+   const l=Math.round(20+azar()*22-y*12-r*6);
+   g.fillStyle='hsl('+(bambu?80:95+azar()*15)+',65%,'+l+'%)';
+   g.beginPath();g.ellipse(128+x*105,128+y*99,bambu?24:12,bambu?2:5,bambu?x*1.25:azar()*Math.PI,0,Math.PI*2);g.fill();
+  }
+  const textura=new THREE.CanvasTexture(c);textura.encoding=THREE.sRGBEncoding;
+  const mat=new THREE.MeshBasicMaterial({map:textura,side:THREE.DoubleSide,alphaTest:.45});
+  const lote=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),mat,1000);lote.count=0;scene.add(lote);
+  return (x,y,z,w,h,angulo)=>{
+   obj.position.set(x,y,z);obj.rotation.set(-azar()*.8,angulo,0,'YXZ');obj.scale.set(w,h,1);obj.updateMatrix();
+   lote.setMatrixAt(lote.count++,obj.matrix);
+  }
  }
- for(let i=0;i<180;i++){
-   const z=-29+azar()*56,h=8+azar()*6,x=-44-azar()*3;
-   pieza3d(0x899944,x,h/2,z,.16,h,.16);
-   pieza3d(0x619222,x,h,z,1,2.4,1,azar()-.5,hojas);
+ const copa=follaje(false),brote=follaje(true);
+ for(let i=0;i<9;i++){
+  const z=-29-i*7.2,x=-45-azar()*2,h=9+azar()*3;
+  pieza3d(0x49270f,x,h*.35,z,1,h*.7,1,0,new THREE.CylinderGeometry(.42,.85,1,9));
+  for(let lado of [-1,1])pieza3d(0x55351a,x,h*.6,z+lado*1.55,.65,6,.65,lado*.6,new THREE.CylinderGeometry(.28,.65,1,8));
+  for(let j=0;j<22;j++){
+   const a=azar()*6.28,r=Math.sqrt(azar()),xx=x+4*r*Math.cos(a),zz=z+4*r*Math.sin(a),yy=h+3-4*r*r+azar()*2;
+   pieza3d(0x0b3706,xx,yy,zz,1.9,1.65,1.9,azar(),hojas);
+   for(let k=0;k<3;k++)copa(xx,yy,zz,6.7,5.8,k*Math.PI/3);
+  }
+ }
+ for(let i=0;i<160;i++){
+  const z=-29+azar()*56,h=7+azar()*5,x=-44-azar()*3;
+  pieza3d(0x748d1f,x,h/2,z,.13,h,.13);
+  for(let k=0;k<3;k++)brote(x,h-k*1.35,z,3,4.8,Math.PI/2+azar()-.5);
  }
  pieza3d(0xeeeeeb,0,1.7,Z2-28,78,3.4,.45);
  for(let i=0;i<4;i++){
@@ -337,7 +393,30 @@ const vista=$('vista'),grupo=new THREE.Group();scene.add(grupo);
 const reloj=new THREE.Clock(),reducido=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let turno=0,activos=[],actual=[],tiempo=0,modo=0;
 const lienzo=renderer.domElement, dedos=new Map(),limitar=THREE.MathUtils.clamp;
-let giro,altura,radio,cx,cz;
+let giro,altura,radio,cx,cz,automatico=false;
+function rotacion(activa){
+ automatico=activa;
+ $('rotar').setAttribute('aria-pressed',String(activa));
+ $('rotar').textContent=activa?'Pausar':'Giro 360°';
+}
+$('rotar').onclick=()=>rotacion(!automatico);
+function orbitar(angulo,elevacion){
+ rotacion(false);giro+=angulo;altura=limitar(altura+elevacion,.14,1.54);enfocar();
+}
+$('izq').onclick=()=>orbitar(-Math.PI/6,0);
+$('der').onclick=()=>orbitar(Math.PI/6,0);
+$('subir').onclick=()=>orbitar(0,.18);
+$('bajar').onclick=()=>orbitar(0,-.18);
+$('aerea').onclick=()=>{
+ encuadre(modo);cx=0;altura=1.569;
+ radio=Math.max(112,(modo?32:65)/(.445*camera.aspect));enfocar();
+};
+lienzo.tabIndex=0;
+lienzo.setAttribute('aria-label','Arrastra para girar la cámara y usa la rueda para acercarte');
+lienzo.onkeydown=e=>{
+ const accion={ArrowLeft:'izq',ArrowRight:'der',ArrowUp:'subir',ArrowDown:'bajar','+':'mas','-':'menos'}[e.key];
+ if(accion){e.preventDefault();$(accion).click()}
+};
 function enfocar(){
  const plano=radio*Math.cos(altura);
  camera.position.set(cx+plano*Math.sin(giro),radio*Math.sin(altura),cz+plano*Math.cos(giro));
@@ -354,7 +433,7 @@ lienzo.addEventListener('wheel',e=>{
  e.preventDefault();zoom(Math.exp(limitar(e.deltaY*(e.deltaMode?16:1)*.0014,-.5,.5)));
 },{passive:false});
 lienzo.onpointerdown=e=>{
- lienzo.setPointerCapture(e.pointerId);dedos.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
+ rotacion(false);lienzo.setPointerCapture(e.pointerId);dedos.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
 };
 lienzo.onpointermove=e=>{
  const antes=dedos.get(e.pointerId);if(!antes)return;
@@ -371,12 +450,12 @@ lienzo.onpointerup=lienzo.onpointercancel=lienzo.onlostpointercapture=e=>dedos.d
 $('mas').onclick=()=>zoom(.8);$('menos').onclick=()=>zoom(1.25);
 $('frente').onclick=()=>encuadre(modo);
 $('lateral').onclick=()=>{
- giro=modo===2?Math.PI:0;altura=modo ? .55 : .83;
+ rotacion(false);giro=modo===2?Math.PI:0;altura=modo ? .55 : .83;
  cx=0;cz=modo===1?0:modo===2?Z2:Z2/2;
  radio=Math.max(modo?74:146,(modo?23:39)+44/(camera.aspect*.445));enfocar();
 };
 function encuadre(m){
- modo=m;
+ rotacion(false);modo=m;
  const w=vista.clientWidth,h=vista.clientHeight;
  renderer.setSize(w,h);camera.aspect=w/h;camera.fov=48;camera.updateProjectionMatrix();
  const z=m===1?0:m===2?Z2:Z2/2;
@@ -432,6 +511,7 @@ $('otra').onclick=()=>entrada(actual,!!document.querySelector('#horarios [aria-p
 function animar(){
  requestAnimationFrame(animar);
  const dt=Math.min(.12,reloj.getDelta());tiempo+=dt;
+ if(automatico){giro+=dt*.36;enfocar()}
  for(const {j,origen,destino,signo,espera,duracion} of activos){
   const u=reducido?1:THREE.MathUtils.clamp((tiempo-espera)/duracion,0,1);
   j.g.position.lerpVectors(origen,destino,u);
