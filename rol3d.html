@@ -81,13 +81,27 @@ body.sim main{width:100%;height:100dvh}
  #simbar button{padding:9px 6px;font-size:12px}
  body.sim #nota{font-size:10px}
 }
+body[data-torneo="1"]{background:#18140a}
+body[data-torneo="2"]{background:#031a3a}
+body[data-torneo="3"]{background:#30080d}
+#competencia,#rutaFiltro{width:100%;background:#111e21;color:var(--acento);border:1px solid var(--acento);border-radius:9px;padding:8px;font-weight:bold;flex:none;margin:5px 0}
+#fecha{flex:none;margin:4px 0}
+#estado strong,#resRuta strong,body h1,#card .tit,#porHora{color:var(--acento)!important}
+body[data-torneo="2"] .game,body[data-torneo="2"] #card{background:#07234c}
+body[data-torneo="3"] .game,body[data-torneo="3"] #card{background:#3c0710}
+body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
+.game[aria-pressed=true]{border-color:var(--acento)}
+.game:disabled{cursor:default}
+#cartelNL{text-align:center;padding:12px 4px;color:var(--acento);font-weight:bold}
+#cartelNL small{display:block;color:white;margin-top:6px}
+@media(max-width:800px),(max-height:500px){aside{overflow:auto}#lista{min-height:130px}body.sel:not(.resultados-abiertos) #card>#rutaFiltro{display:block!important}body.sel:not(.resultados-abiertos){--panel-ruta:150px}}
 </style></head><body>
 <div id="marc" class="panel"><div class="eq"><img id="mL" alt=""><b id="nL"></b></div><div class="mid"><b id="mS">0 - 0</b><small id="mT">Min 0'</small><small class="recreacion">Recreación del resultado</small></div><div class="eq"><b id="nV"></b><img id="mV" alt=""></div></div>
 <div id="gol"></div>
 <div id="nota"><strong id="campoSim"></strong> · Recreación ilustrativa: los goles caen indistintamente y no reflejan cómo fue el partido; lo importante es el marcador. Lo mismo aplica en los penales.</div>
 <div id="simbar"><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
 <aside><header><h1>Rol 3D</h1><a href="partidos.html">← Partidos</a></header>
-<select id="fecha" aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
+<select id="competencia" aria-label="Competencia" disabled><option value="0">Liga</option><option value="1">Liguilla</option><option value="2">Torneo de Copa</option><option value="3">Campeón de Campeones</option></select><select id="fecha"  aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="otra" disabled>↻ Entrada</button></footer></main>
 <script src="juegos-control.js?v=20261202-cupo13"></script>
@@ -120,12 +134,137 @@ const sun=new THREE.DirectionalLight(0xfff4d6,.95);sun.position.set(-25,55,25);s
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:35,bottom:-35,near:10,far:130});scene.add(sun);
 const PW=74,PH=48.6,Z2=-59;
 const campoBase=new THREE.Group();scene.add(campoBase);
+// Las fases se leen por separado para no alterar los puntos de la liga.
+const titulosNL=['Liga','Liguilla','Copa','Campeón de Campeones'];
+const claveNL=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fallosNL=[];
+function ganadorNL(p){
+ if(!p||!p.Equipo_Local||!p.Equipo_Visita)return '';
+ if(p.vencedor)return p.vencedor;
+ if(p.Estado!=='Jugado'||+p.Goles_Local===+p.Goles_Visita)return '';
+ return +p.Goles_Local>+p.Goles_Visita?p.Equipo_Local:p.Equipo_Visita;
+}
+async function extrasNL(){
+ const datos=await Promise.all(['1783955716','1277206705'].map(async(gid,i)=>{
+  try{
+   const resp=await fetch(SHEET+gid,{signal:AbortSignal.timeout(14000)});
+   if(!resp.ok)throw Error();
+   const rows=csv(await resp.text());
+   if(!rows.some(f=>f.Ronda))throw Error();
+   return rows;
+  }catch{fallosNL.push(i+1);return []}
+ }));
+ const todos=[];
+ for(let j=0;j<2;j++)for(const [i,f] of datos[j].entries()){
+  const fase=({fase1:'Ronda inicial',rondainicial:'Ronda inicial',cuartos:'Cuartos de final',cuartosdefinal:'Cuartos de final',semifinal:'Semifinales',semifinales:'Semifinales',final:'Final',campeondecampeones:'Campeón de Campeones'})[claveNL(f.Ronda)];
+  if(!fase||/cancel/i.test(f.Estado))continue;
+  const torneo=fase===titulosNL[3]?3:j+1;
+  if(torneo===3&&todos.some(p=>p.torneo===3))continue;
+  const id=lado=>{
+   const n=claveNL(f['Equipo_'+lado]),k=f['ID_'+lado];
+   if(T[k])return k;
+   if(!n||['tbd','pordefinir'].includes(n))return '';
+   return Object.values(T).find(t=>claveNL(t.Nombre)===n)?.id||'';
+  };
+  const a=id('Local'),b=id('Visita'),g=claveNL(f.Ganador);
+  const vencedor=[a,b].find(k=>k&&(k===g||claveNL(T[k]?.Nombre)===g))||'';
+  const listo=a&&b&&[f.Goles_Local,f.Goles_Visita].every(v=>/^\d+$/.test(v))&&(!f.Estado||/jugado|finalizado|terminado/i.test(f.Estado));
+  const pen=listo&&+f.Goles_Local===+f.Goles_Visita&&vencedor;
+  todos.push({...f,torneo,fase,vencedor,ID_Partido:String(8000000+torneo*10000+i),
+   Equipo_Local:a,Equipo_Visita:b,Fecha:f.Fecha||'',Hora:f.Hora||'',Cancha:f.Cancha||f.Campo||'',
+   Ganado_Por:pen?'Penales':f.Ganado_Por||'Normal',Penales:pen||'',Estado:listo?'Jugado':vencedor?'Ganador registrado':f.Fecha?'Programado':'Por programar'});
+ }
+ const campeones=[1,2].map(n=>ganadorNL(todos.find(p=>p.torneo===n&&p.fase==='Final')));
+ let duelo=todos.find(p=>p.torneo===3);
+ if(!duelo){
+  duelo={torneo:3,fase:titulosNL[3],ID_Partido:'8099999',Estado:'Por programar',Fecha:'',Hora:'',Cancha:'',Goles_Local:'',Goles_Visita:''};
+  todos.push(duelo);
+ }
+ if(!duelo.Equipo_Local&&!duelo.Equipo_Visita){
+  duelo.Equipo_Local=campeones[0];duelo.Equipo_Visita=campeones[1];
+ }
+ if(duelo.Equipo_Local&&duelo.Equipo_Local===duelo.Equipo_Visita){
+  duelo.Equipo_Visita='';duelo.Estado='Rival por confirmar';
+ }
+ return todos;
+}
+const faseNL=p=>p.torneo===3?titulosNL[3]:p.torneo?titulosNL[p.torneo]+' · '+p.fase:'Liga';
+const avisosNL=()=>fallosNL.length?'No se pudo consultar '+fallosNL.map(i=>titulosNL[i]).join(' y '):'';
+const decoraciónNL=new THREE.Group();scene.add(decoraciónNL);
+const colorNL=['#adf45b','#f8c457','#59e5ff','#ffd77a'];
+let inicioFiesta=0,temaActual=-1;
+function ambienteNL(n=0){
+ if(n===temaActual)return;
+ temaActual=n;inicioFiesta=0;
+ document.body.dataset.torneo=n;
+ document.body.style.setProperty('--acento',colorNL[n]);
+ const cielo=[0x81b9df,0x04091e,0x585799,0x270413][n];
+ scene.background.set(cielo);scene.fog.color.set(cielo);scene.fog.near=n?90:165;scene.fog.far=n?200:365;
+ const fondo=scene.getObjectByName('fondoNL');
+ if(fondo)fondo.material.color.set([0x08170d,0x010307,0x08112b,0x160205][n]);
+ sun.color.set([0xfff4d6,0xffefc0,0xffd7cf,0xffe1bc][n]);
+ decoraciónNL.visible=!!n;
+ decoraciónNL.children.forEach(o=>o.visible=o.userData.tema===n);
+}
+function galaNL(n){
+ const conjunto=new THREE.Group();conjunto.userData.tema=n;decoraciónNL.add(conjunto);
+ const oro=new THREE.MeshStandardMaterial({color:n===2?0xe1efff:0xffbd36,metalness:.32,roughness:.23});
+ const luz=new THREE.MeshBasicMaterial({color:colorNL[n]}),cinta=new THREE.MeshBasicMaterial({color:[0,0x17120b,0x0753da,0xa00819][n]});
+ function pieza(geo,mat,x,y,z){
+  const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);conjunto.add(m);return m;
+ }
+ for(const z of [27,-27,-86])for(const x of [-35,0,35]){
+  pieza(new THREE.BoxGeometry(3.1,1.3,.7),luz,x,10.5,z);
+  pieza(new THREE.BoxGeometry(2,.98,.09),cinta,x+1,8,z);
+ }
+ for(const z of [26,-26,-33,-85]){
+  pieza(new THREE.BoxGeometry(76,.78,.1),cinta,0,.45,z);
+  pieza(new THREE.BoxGeometry(76,.1,.14),luz,0,.9,z);
+ }
+ const centro=Z2/2;
+ pieza(new THREE.CylinderGeometry(2,2.45,1.3,24),cinta,41,.65,centro);
+ pieza(new THREE.CylinderGeometry(2,2,.2,24),luz,41,1.35,centro);
+ pieza(new THREE.CylinderGeometry(.42,1.2,2.4,24),oro,41,2.6,centro);
+ pieza(new THREE.CylinderGeometry(1.95,.47,2.2,24),oro,41,4.6,centro);
+ if(n===1)pieza(new THREE.SphereGeometry(1.38,24,16),oro,41,6.35,centro);
+ if(n===2)for(const s of [-1,1])pieza(new THREE.TorusGeometry(.96,.17,8,24),oro,41,5,centro+s*1.85).rotation.y=Math.PI/2;
+ if(n===3){
+  pieza(new THREE.BoxGeometry(5,.08,6),cinta,41,.04,centro);
+  for(let i=0;i<8;i++)pieza(new THREE.ConeGeometry(.65,1.7,6),oro,41+1.45*Math.sin(i*Math.PI/4),6.35,centro+1.45*Math.cos(i*Math.PI/4));
+ }
+}
+[1,2,3].forEach(galaNL);ambienteNL();
+
+function fiestaNL(p){
+ inicioFiesta=0;
+ if(!p?.torneo||!(p.fase==='Final'||p.torneo===3)||!ganadorNL(p))return;
+ inicioFiesta=performance.now();
+}
+const chispasNL=new THREE.BufferGeometry(),coordsNL=new Float32Array(360*3);
+chispasNL.setAttribute('position',new THREE.BufferAttribute(coordsNL,3));
+const lucesNL=new THREE.Points(chispasNL,new THREE.PointsMaterial({color:0xffdf72,size:.45}));
+lucesNL.frustumCulled=false;scene.add(lucesNL);
+function animarNL(){
+ const t=(performance.now()-inicioFiesta)/1000;
+ lucesNL.visible=!!inicioFiesta&&t<10&&!SIM&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!lucesNL.visible)return;
+ lucesNL.material.color.set(colorNL[temaActual]);
+ for(let i=0;i<360;i++){
+  const a=i*2.39996,k=(t*.6+i%4*.25)%1,v=5+i%13;
+  coordsNL[i*3]=-40+Math.sin(i)*v*k;
+  coordsNL[i*3+1]=17+Math.cos(a)*v*k-8*k*k;
+  coordsNL[i*3+2]=12-i%4*27+Math.sin(a)*v*k;
+ }
+ chispasNL.attributes.position.needsUpdate=true;
+}
+
 function campoRol(p){
+ if(p.previa)return "1";
  const valor=String(p.Cancha||p.Campo||'').trim().toLowerCase();
  return /^(?:campo|cancha)?[ .#-]*0?([12])$/.exec(valor)?.[1]||'';
 }
 const zRol=p=>campoRol(p)==='2'?Z2:0;
-const nombreCampo=p=>campoRol(p)?'Campo '+campoRol(p):'Sin asignar · demo en Campo 1';
+const nombreCampo=p=>p.previa?'Vista previa · cancha por definir':campoRol(p)?'Campo '+campoRol(p):'Sin asignar · demo en Campo 1';
 (function(){
   const K=1.5,c=document.createElement('canvas');c.width=1400*K;c.height=920*K;const x=c.getContext('2d');x.scale(K,K);
   for(let i=0;i<14;i++){const gr=x.createLinearGradient(0,0,0,920);const a1=i%2?'#2a7a2d':'#348a3a',a2=i%2?'#276f2a':'#30823a';gr.addColorStop(0,a1);gr.addColorStop(.5,a2);gr.addColorStop(1,a1);x.fillStyle=gr;x.fillRect(i*100,0,100,920)}
@@ -140,7 +279,7 @@ const nombreCampo=p=>campoRol(p)?'Campo '+campoRol(p):'Sin asignar · demo en Ca
   [[m,m,0],[1360,m,Math.PI/2],[1360,880,Math.PI],[m,880,Math.PI*1.5]].forEach(([cx,cy,a0])=>{x.beginPath();x.arc(cx,cy,14,a0,a0+Math.PI/2);x.stroke()});
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
   const f=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:t,roughness:.95}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;campoBase.add(f);
-  const s=new THREE.Mesh(new THREE.CircleGeometry(230,48),new THREE.MeshStandardMaterial({color:0x08170d,roughness:1}));s.rotation.x=-Math.PI/2;s.position.y=-.05;scene.add(s);
+  const s=new THREE.Mesh(new THREE.CircleGeometry(230,48),new THREE.MeshStandardMaterial({color:0x08170d,roughness:1}));s.rotation.x=-Math.PI/2;s.name='fondoNL';s.position.y=-.05;scene.add(s);
   const netC=document.createElement('canvas');netC.width=netC.height=32;const nx=netC.getContext('2d');nx.strokeStyle='rgba(255,255,255,.9)';nx.lineWidth=2;nx.strokeRect(0,0,32,32);
   const netT=new THREE.CanvasTexture(netC);netT.wrapS=netT.wrapT=THREE.RepeatWrapping;netT.anisotropy=4;
   const netMat=new THREE.MeshBasicMaterial({map:netT,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false});
@@ -488,7 +627,7 @@ function plantilla(t,lado){
  }
  return banco.get(key);
 }
-function limpiarRol(){
+function limpiarRol(){inicioFiesta=0;
  ++turno;grupo.clear();activos=[];actual=[];$('otra').disabled=true;
 }
 function jugado(p){
@@ -510,7 +649,7 @@ function mostrarMarcadores(partidos){
  }
  barra.innerHTML=partidos.map(p=>{
   const marcador=jugado(p)?'<strong class="resultado">'+esc(p.Goles_Local)+' – '+esc(p.Goles_Visita)+'</strong>':'vs';
-  return '<div>'+esc(horaRol(p))+' · '+nombreCampo(p)+' · '+esc(T[p.Equipo_Local].Nombre)+' '+marcador+' '+esc(T[p.Equipo_Visita].Nombre)+penales(p)+'</div>';
+  return '<div>'+(p.torneo?esc(faseNL(p))+' · ':'')+esc(horaRol(p))+' · '+nombreCampo(p)+' · '+esc(T[p.Equipo_Local].Nombre)+' '+marcador+' '+esc(T[p.Equipo_Visita].Nombre)+penales(p)+'</div>';
  }).join('');
  partidos.forEach((p,i)=>{if(jugado(p))barra.children[i].append(botonRecrear(p))});
 }
@@ -520,7 +659,7 @@ async function entrada(partidos,porHora=false){
  actual=partidos;
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
- mostrarMarcadores(partidos);
+ mostrarMarcadores(partidos);fiestaNL(partidos[0]);
  document.querySelectorAll('.game').forEach(b=>b.setAttribute('aria-pressed',partidos.some(p=>p.ID_Partido===b.dataset.id)));
  try{
  const equipos=await Promise.all(partidos.flatMap(p=>[p.Equipo_Local,p.Equipo_Visita].map(async(id,lado)=>({p,lado,lista:await plantilla(T[id],lado)}))));
@@ -727,7 +866,7 @@ function animar(){
   if(SIM.run)simStep(Math.min(dt,.05));
   porra.anim(reducido?0:reloj.elapsedTime,reducido?0:dt);
   for(const j of sg.children)j.userData.actualizarModelo?.(reducido?0:dt);
-  enfocar(dt);renderer.render(scene,camera);return;
+  enfocar(dt);animarNL();renderer.render(scene,camera);return;
  }
  tiempo+=dt;
  enfocar(dt);
@@ -741,44 +880,69 @@ function animar(){
   j.rodillas[0].rotation.x=Math.max(0,paso);j.rodillas[1].rotation.x=Math.max(0,-paso);
   j.actualizarModelo?.(reducido?0:dt);
  }
- renderer.render(scene,camera);
+ animarNL();renderer.render(scene,camera);
 }
 function horaRol(p){return horaMin(p.Hora)===1440?'Sin hora':p.Hora.split(':').slice(0,2).join(':')}
+let fechaLiga='';
+function cambiarNL(){
+ const n=+$('competencia').value;
+ ambienteNL(n);$('fecha').replaceChildren();
+ const opciones=n?[...new Set(P.filter(p=>p.torneo===n).map(p=>p.fase))]:fechas;
+ for(const f of opciones)$('fecha').add(new Option(f,f));
+ if(!n)$('fecha').value=fechaLiga;
+ $('fecha').hidden=n===3||!opciones.length;
+ $('porHora').textContent=n?('Selecciona un encuentro · '+titulosNL[n]):'Por horario · todos los juegos de esa hora';
+ mostrar();
+}
 function mostrar(){
+ const n=+$('competencia').value;if(!n)fechaLiga=$('fecha').value;
  limpiarRol();encuadre(0);$('lista').replaceChildren();$('horarios').replaceChildren();
  $('estado').textContent='Elige un horario o un partido para ver la entrada';
  const porHora=new Map();
- for(const p of P.filter(p=>p.Fecha===$('fecha').value).sort((a,b)=>horaMin(a.Hora)-horaMin(b.Hora)||campoRol(a).localeCompare(campoRol(b)))){
-  const h=horaMin(p.Hora);if(!porHora.has(h))porHora.set(h,[]);porHora.get(h).push(p);
+ if(n){
+  const titulo=n===3?'♛ Campeón de Campeones':titulosNL[n]+' · '+$('fecha').value;
+  $('estado').textContent=titulo;
+  const aviso=fallosNL.includes(n)||n===3&&fallosNL.length?avisosNL():n===3?'Dos campeones. Una corona. Una sola leyenda.':'';
+  $('lista').innerHTML='<div id="cartelNL">'+esc(titulo)+'<small>'+esc(aviso)+'</small></div>';
  }
- for(const [h,partidos] of porHora){
+ for(const p of P.filter(p=>n?p.torneo===n&&p.fase===$('fecha').value:!p.torneo&&p.Fecha===$('fecha').value).sort((a,b)=>horaMin(a.Hora)-horaMin(b.Hora)||campoRol(a).localeCompare(campoRol(b)))){
+  const h=n?(p.Fecha||p.ID_Partido)+"|"+horaMin(p.Hora):horaMin(p.Hora);if(!porHora.has(h))porHora.set(h,[]);porHora.get(h).push(p);
+ }
+ for(const partidos of porHora.values()){
+  const h=horaMin(partidos[0].Hora);
   const apto=p=>campoRol(p)&&T[p.Equipo_Local]&&T[p.Equipo_Visita];
   const juntos=partidos.filter(apto);
-  const ambos=h!==1440&&juntos.length===2&&campoRol(juntos[0])!==campoRol(juntos[1]);
+  const ambos=!juntos.some(p=>p.previa)&&h!==1440&&juntos.length===2&&campoRol(juntos[0])!==campoRol(juntos[1]);
   const boton=document.createElement('button');boton.className='hour';
   boton.textContent=horaRol(partidos[0]);boton.disabled=!ambos&&juntos.length!==1;
   if(!boton.disabled){boton.textContent="";boton.innerHTML=esc(horaRol(partidos[0]))+'<small>'+(ambos?'Ver ambos campos':'Ver entrada')+' ▶</small>';const seleccionarHora=()=>entrada(juntos,true);
    boton.onclick=seleccionarHora;
-   if(h!==1440){
+   if(!n&&h!==1440){
     const chip=document.createElement('button');chip.textContent=horaRol(partidos[0]);chip.dataset.min=h;
     chip.onclick=()=>{seleccionarHora();$('lista').scrollTop=boton.getBoundingClientRect().top-$('lista').getBoundingClientRect().top+$('lista').scrollTop};
     $('horarios').append(chip);
    }}
-  $('lista').append(boton);
+  if(!n||h!==1440){if(n)boton.prepend((partidos[0].Fecha||'Fecha por definir')+' · ');$('lista').append(boton)}
   for(const p of partidos){
    const b=document.createElement('button');b.className='game';b.dataset.id=p.ID_Partido;b.disabled=!apto(p);
-   b.innerHTML='<small>'+(campoRol(p)?nombreCampo(p):'Campo por definir')+' · '+esc(p.Estado)+'</small>';
+   b.innerHTML='<small>'+(n?esc(p.Fecha||'Fecha por definir')+' · ':'')+(campoRol(p)?nombreCampo(p):'Campo por definir')+' · '+esc(p.Estado)+'</small>';
    for(const id of [p.Equipo_Local,p.Equipo_Visita]){
     const t=T[id],nombre=t?.Nombre||'Por definir',fila=document.createElement('div');fila.className='pair';
     const img=new Image();img.alt='';img.onerror=()=>{const sigla=document.createElement('span');sigla.className='badge';sigla.textContent=nombre.slice(0,2);img.replaceWith(sigla)};
+    if(n===3){
+     const titulo=document.createElement('small');titulo.style.display='block';titulo.textContent=b.querySelector('.pair')?'Campeón de Copa':'Campeón de Liguilla';b.append(titulo);
+    }
     fila.append(img,nombre);
     if(jugado(p)){
      const goles=document.createElement('strong');goles.className='resultado';
      goles.textContent=id===p.Equipo_Local?p.Goles_Local:p.Goles_Visita;fila.append(goles);
     }
-    img.src=t?.URL||'';b.append(fila);
+    if(t?.URL)img.src=t.URL;else img.remove();b.append(fila);
    }
    b.insertAdjacentHTML('beforeend',penales(p));
+   if(p.torneo&&ganadorNL(p)){
+    const v=document.createElement('small');v.textContent=(p.fase==='Final'||p.torneo===3?'🏆 Campeón · ':'Avanza · ')+T[ganadorNL(p)].Nombre;b.append(v)
+   }
    b.onclick=()=>entrada([p]);
    if(apto(p)&&jugado(p)){
     const fila=document.createElement('div');fila.className='cruce';
@@ -800,6 +964,9 @@ encuadre(0);animar();
     fechas=[...new Set(P.map(p=>p.Fecha).filter(Boolean))].sort((a,b)=>tf(a)-tf(b));
 
     if(!fechas.length)throw Error('No hay jornadas disponibles');
+    const extras=await extrasNL();
+    for(const p of extras)if(!campoRol(p))p.previa=true;
+    P.push(...extras);$('competencia').disabled=false;$('competencia').onchange=cambiarNL;
     for(const f of fechas)$('fecha').add(new Option(f,f));
     const hoy=new Date().setHours(0,0,0,0);
     $('fecha').value=fechas.find(f=>tf(f)>=hoy&&P.some(p=>p.Fecha===f&&NL7Juegos.estado(p)==='programado'))||fechas.at(-1);
