@@ -45,6 +45,11 @@ canvas{cursor:grab}canvas:active{cursor:grabbing}
 .hour:not(:disabled){border:1px solid #659445;background:#20421f;padding:10px;margin:6px 0}
 .hour small{color:white}
 #porHora{color:#c5ff8a;font-size:12px;margin:3px 0}
+#estado{display:grid;gap:4px}
+.resultado{color:#bef570;font-size:17px;white-space:nowrap}
+.pair .resultado{margin-left:auto;min-width:25px;text-align:center}
+.penal{display:block;color:#ffdb79;font-size:12px;margin-top:3px}
+@media(max-width:600px){#estado{padding:6px 9px;font-size:11px}.resultado{font-size:15px}}
 </style></head><body>
 <aside><header><h1>Rol 3D</h1><a href="partidos.html">← Partidos</a></header>
 <select id="fecha" aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
@@ -451,14 +456,30 @@ function plantilla(t,lado){
 function limpiarRol(){
  ++turno;grupo.clear();activos=[];actual=[];$('otra').disabled=true;
 }
-function etiqueta(p){return T[p.Equipo_Local].Nombre+' vs '+T[p.Equipo_Visita].Nombre}
+function jugado(p){
+ return NL7Juegos.estado(p)==='jugado'&&[p.Goles_Local,p.Goles_Visita].every(v=>/^\d+$/.test(String(v??'').trim()));
+}
+function penales(p){
+ if(!jugado(p)||p.Ganado_Por!=='Penales'||![p.Equipo_Local,p.Equipo_Visita].includes(p.Penales))return '';
+ return '<span class="penal">Ganó '+esc(T[p.Penales]?.Nombre||p.Penales)+' en penales</span>';
+}
+function mostrarMarcadores(partidos){
+ const barra=$('estado');
+ if(partidos.length===2&&!partidos.some(jugado)){
+  barra.textContent=horaRol(partidos[0])+' · Ambos campos · 7 contra 7';return;
+ }
+ barra.innerHTML=partidos.map(p=>{
+  const marcador=jugado(p)?'<strong class="resultado">'+esc(p.Goles_Local)+' – '+esc(p.Goles_Visita)+'</strong>':'vs';
+  return '<div>'+esc(horaRol(p))+' · '+nombreCampo(p)+' · '+esc(T[p.Equipo_Local].Nombre)+' '+marcador+' '+esc(T[p.Equipo_Visita].Nombre)+penales(p)+'</div>';
+ }).join('');
+}
 async function entrada(partidos,porHora=false){
  limpiarRol();const token=turno;
  document.querySelectorAll('#horarios button').forEach(b=>b.setAttribute('aria-pressed',porHora&&b.dataset.min===String(horaMin(partidos[0].Hora))));
  actual=partidos;
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
- $('estado').textContent='Preparando las alineaciones…';
+ mostrarMarcadores(partidos);
  document.querySelectorAll('.game').forEach(b=>b.setAttribute('aria-pressed',partidos.some(p=>p.ID_Partido===b.dataset.id)));
  try{
  const equipos=await Promise.all(partidos.flatMap(p=>[p.Equipo_Local,p.Equipo_Visita].map(async(id,lado)=>({p,lado,lista:await plantilla(T[id],lado)}))));
@@ -475,7 +496,6 @@ async function entrada(partidos,porHora=false){
    activos.push({j,origen,destino,signo,espera:(6-i)*.14,duracion:origen.distanceTo(destino)/7.8});
   });
  }
- $('estado').textContent=horaRol(partidos[0])+' · '+(individual?nombreCampo(partidos[0])+' · '+etiqueta(partidos[0]):'Ambos campos · 7 contra 7');
  $('otra').disabled=false;
  }catch(e){if(token===turno){$('estado').textContent='No se pudo cargar el equipo. Pulsa Entrada para intentar de nuevo.';$('otra').disabled=false}}
 }
@@ -524,8 +544,14 @@ function mostrar(){
    for(const id of [p.Equipo_Local,p.Equipo_Visita]){
     const t=T[id],nombre=t?.Nombre||'Por definir',fila=document.createElement('div');fila.className='pair';
     const img=new Image();img.alt='';img.onerror=()=>{const sigla=document.createElement('span');sigla.className='badge';sigla.textContent=nombre.slice(0,2);img.replaceWith(sigla)};
-    fila.append(img,nombre);img.src=t?.URL||'';b.append(fila);
+    fila.append(img,nombre);
+    if(jugado(p)){
+     const goles=document.createElement('strong');goles.className='resultado';
+     goles.textContent=id===p.Equipo_Local?p.Goles_Local:p.Goles_Visita;fila.append(goles);
+    }
+    img.src=t?.URL||'';b.append(fila);
    }
+   b.insertAdjacentHTML('beforeend',penales(p));
    b.onclick=()=>entrada([p]);$('lista').append(b);
   }
  }
