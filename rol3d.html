@@ -8,7 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
+<script src="futbolistas-next-level.js?v=uniforme-v3"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071610;color:white;font:14px Roboto,Arial;display:grid;height:100dvh;grid-template-columns:340px 1fr;overflow:hidden}
@@ -281,29 +281,81 @@ function galaNL(n){
 }
 [1,2,3].forEach(galaNL);ambienteNL();
 
-function fiestaNL(p){
+const shows=[];
+function fiestaNL(...partidos){
  inicioFiesta=0;
- if(!p?.torneo||!(p.fase==='Final'||p.torneo===3)||!ganadorNL(p))return;
- inicioFiesta=performance.now();
-}
-const chispasNL=new THREE.BufferGeometry(),coordsNL=new Float32Array(360*3);
-chispasNL.setAttribute('position',new THREE.BufferAttribute(coordsNL,3));
-const lucesNL=new THREE.Points(chispasNL,new THREE.PointsMaterial({color:0xffdf72,size:.45}));
-lucesNL.frustumCulled=false;scene.add(lucesNL);
-function animarNL(){
- const t=(performance.now()-inicioFiesta)/1000;
- lucesNL.visible=!!inicioFiesta&&t<10&&!SIM&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(!lucesNL.visible)return;
- lucesNL.material.color.set(colorNL[temaActual]);
- for(let i=0;i<360;i++){
-  const a=i*2.39996,k=(t*.6+i%4*.25)%1,v=5+i%13;
-  coordsNL[i*3]=-40+Math.sin(i)*v*k;
-  coordsNL[i*3+1]=17+Math.cos(a)*v*k-8*k*k;
-  coordsNL[i*3+2]=12-i%4*27+Math.sin(a)*v*k;
+ while(shows.length){
+  const g=shows.pop();scene.remove(g);
+  g.traverse(o=>{if(o.userData.fx){o.geometry.dispose();o.material.dispose()}});
  }
- chispasNL.attributes.position.needsUpdate=true;
+ for(const p of partidos){
+  if(!p?.torneo||matchMedia('(prefers-reduced-motion:reduce)').matches)continue;
+  const tema=p.torneo,fin=tema===3||p.fase==='Final',semi=fin||p.fase==='Semifinales';
+  const g=new THREE.Group();scene.add(g);shows.push(g);
+  g.position.z=zRol(p);
+  const tonos=(tema===2?[0x388dff,0xd6faff,0xffffff]:tema===3?[0xff2435,0xffbe33,0xfff6bb]:[0xff8a10,0xffd641,0xfffee1]).map(v=>new THREE.Color(v));
+  const count=semi?2400:1440,geo=new THREE.BufferGeometry(),xyz=new Float32Array(count*3),colors=new Float32Array(count*3);
+  for(let i=0;i<count;i++)tonos[(i*7+Math.floor(i/8))%3].toArray(colors,i*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(xyz,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const sparks=new THREE.Points(geo,new THREE.PointsMaterial({size:.54,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  sparks.userData.fx=true;sparks.frustumCulled=false;g.add(sparks);
+  const beams=[];
+  if(semi)for(const x of [-31,31])for(const z of [-23,23]){
+   const cone=new THREE.ConeGeometry(4,27,18,1,true);cone.translate(0,-13.5,0);cone.rotateX(Math.PI);
+   const beam=new THREE.Mesh(cone,new THREE.MeshBasicMaterial({color:tonos[1],transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+   beam.position.set(x,0,z);beam.userData.fx=true;beams.push(beam);g.add(beam);
+  }
+  const cup=new THREE.Group();g.add(cup);
+  let conf;
+  if(fin){
+   for(const part of decoraciónNL.children[tema-1].children.filter(o=>o.position.x>38)){
+    const c=part.clone();c.position.sub(new THREE.Vector3(41,0,Z2/2));cup.add(c);
+   }
+   conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.29,.56),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),360);
+   for(let i=0;i<360;i++)conf.setColorAt(i,tonos[i%3]);
+   conf.userData.fx=true;conf.frustumCulled=false;g.add(conf);
+  }
+  const temp=new THREE.Object3D();
+  g.userData.tick=t=>{
+   const fade=Math.min(1,(fin?18:semi?14:11)-t);
+   g.visible=fade>0;if(!g.visible)return;
+   sparks.material.opacity=fade;
+   for(let i=0;i<count;i++){
+    const k=i%8,a=i*2.39996,u=(t*.82+i*.618034)%1;
+    let x,y,z;
+    if(i<1440){
+     const w=u*(.7+i%17*.14);
+     x=[-26,-15,-7,-2,2,7,15,26][k]+Math.sin(a)*w;
+     y=.1+u*(14+i%13-15*u);
+     z=(g.position.z?1:-1)*24.9+Math.cos(a)*w;
+    }else{
+     const v=(t*.48+.25*(i%4))%1,r=(1-(1-v)**3)*(3+i%7),h=Math.sin(i*17.45);
+     x=-34+Math.cos(a)*r*h;y=14+Math.sin(a)*r-8*v*v;z=(i%4-1.5)*12+r*Math.cos(i*17.45);
+     if(v>.72+(i%11)*.024)y=-100;
+    }
+    xyz[i*3]=x;xyz[i*3+1]=y;xyz[i*3+2]=z;
+   }
+   geo.attributes.position.needsUpdate=true;
+   beams.forEach((b,i)=>{b.rotation.z=.56*Math.sin(t*1.2+i);b.rotation.x=-Math.sign(b.position.z)*.43;b.material.opacity=.13*fade});
+   if(fin){
+    cup.rotation.y=t*1.4;cup.scale.setScalar(1.65*Math.min(1,t*2,Math.max(0,5-t)));
+    for(let i=0;i<360;i++){
+     temp.position.set(31*Math.sin(i*5.4)+Math.sin(i+t),22-((i*.617+t*.17)%1)*27,20*Math.cos(i*9.1)+Math.cos(t+i));
+     temp.rotation.set(i+t*3,t*4+i,i);temp.updateMatrix();conf.setMatrixAt(i,temp.matrix);
+    }
+    conf.instanceMatrix.needsUpdate=true;
+   }
+  };
+  inicioFiesta=performance.now();
+ }
 }
-
+function animarNL(){
+ for(const g of shows){
+  if(!inicioFiesta||SIM)g.visible=false;
+  else g.userData.tick((performance.now()-inicioFiesta)/1000);
+ }
+}
 function campoRol(p){
  if(p.previa)return "1";
  const valor=String(p.Cancha||p.Campo||'').trim().toLowerCase();
@@ -622,9 +674,9 @@ function enfocar(dt){
  cam.x+=(cx-cam.x)*k;cam.z+=(cz-cam.z)*k;
  const plano=cam.r*Math.cos(cam.a);
  camera.position.set(cam.x+plano*Math.sin(cam.g),cam.r*Math.sin(cam.a)+1.5,cam.z+plano*Math.cos(cam.g));
- camera.lookAt(cam.x,0,cam.z);
+ camera.lookAt(cam.x,1.6*limitar((18-cam.r)/9,0,1),cam.z);
 }
-function zoom(factor){idle=0;radio=limitar(radio*factor,9,350)}
+function zoom(factor){idle=0;radio=limitar(radio*factor,5,350)}
 function mover(dx,dy){
  const k=radio*.89/vista.clientHeight;
  cx=limitar(cx+k*(-dx*Math.cos(giro)-dy*Math.sin(giro)),-39,39);
@@ -634,7 +686,19 @@ lienzo.oncontextmenu=e=>e.preventDefault();
 lienzo.addEventListener('wheel',e=>{
  e.preventDefault();zoom(1+e.deltaY*(e.deltaMode?16:1)*.001);
 },{passive:false});
+let toqueNL;
+lienzo.addEventListener('pointerup',e=>{
+ if(!toqueNL||SIM||dedos.size!==1||Math.hypot(e.clientX-toqueNL.x,e.clientY-toqueNL.y)>5)return;
+ const r=lienzo.getBoundingClientRect(),ray=new THREE.Raycaster();
+ ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
+ const hit=ray.intersectObjects(activos.map(a=>a.j.hit),false)[0];
+ if(!hit)return;
+ const j=hit.object.userData.j;
+ cx=j.g.position.x;cz=j.g.position.z;radio=7;altura=.14;idle=0;
+ giro+=Math.atan2(Math.sin(j.g.rotation.y-giro),Math.cos(j.g.rotation.y-giro));
+});
 lienzo.onpointerdown=e=>{
+ toqueNL=dedos.size?null:{x:e.clientX,y:e.clientY};
  idle=0;lienzo.setPointerCapture(e.pointerId);dedos.set(e.pointerId,new THREE.Vector2(e.clientX,e.clientY));
 };
 lienzo.onpointermove=e=>{
@@ -705,17 +769,17 @@ async function entrada(partidos,porHora=false){
  actual=partidos;
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
- mostrarMarcadores(partidos);fiestaNL(partidos[0]);
+ mostrarMarcadores(partidos);
  document.querySelectorAll('.game').forEach(b=>b.setAttribute('aria-pressed',partidos.some(p=>p.ID_Partido===b.dataset.id)));
  try{
  const equipos=await Promise.all(partidos.flatMap(p=>[p.Equipo_Local,p.Equipo_Visita].map(async(id,lado)=>({p,lado,lista:await plantilla(T[id],lado)}))));
  if(token!==turno)return;
- tiempo=0;
+ tiempo=0;fiestaNL(...partidos);
  for(const {p,lado,lista} of equipos){
   const signo=lado?-1:1,z=zRol(p),banda=z===0?-1:1;
   lista.forEach((j,i)=>{
    const [x,dz]=formacion[i];
-   j.g.scale.setScalar(1.23);j.sp.visible=i===6;j.sp.scale.set(3,3,1);
+   j.g.scale.setScalar(1.36);j.sp.visible=i===6;j.sp.scale.set(3,3,1);
    const origen=new THREE.Vector3(-signo*(2+i*1.85),0,z+banda*25.6);
    const destino=new THREE.Vector3(signo*x,0,z+signo*dz);
    j.g.position.copy(origen);grupo.add(j.g);
@@ -937,7 +1001,7 @@ function cambiarNL(){
  for(const f of opciones)$('fecha').add(new Option(f,f));
  if(!n)$('fecha').value=fechaLiga;
  $('fecha').hidden=n===3||!opciones.length;
- $('porHora').textContent=n?('Selecciona un encuentro · '+titulosNL[n]):'Por horario · todos los juegos de esa hora';
+ $('porHora').textContent=n?('Toca un jugador para acercarte · '+titulosNL[n]):'Por horario · todos los juegos de esa hora';
  mostrar();
 }
 function mostrar(){
