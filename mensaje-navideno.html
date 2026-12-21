@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Liga Next Level 7 — Torneos</title>
+<title>Navidad · Next Level 7</title>
 <style>
   * { box-sizing: border-box; }
   :root { color-scheme: dark; }
@@ -14,7 +14,7 @@
     place-items: center;
     background:
       linear-gradient(180deg, #030b1338, transparent 48%, #06100665),
-      url("./fodojueves.png") center 27% / cover no-repeat,
+      url("fodojueves.png") center 27% / cover no-repeat,
       #10182f;
     color: #f4f6ff;
     font-family: system-ui, sans-serif;
@@ -159,6 +159,7 @@
     background: radial-gradient(circle at 30% 24%, #fffdf1 5%, #dfebde 65%, #b9c7b9);
     box-shadow: 0 0 7px #ffda7866, 0 2px 5px #05190dc9;
     transform: translate(-50%, -50%);
+    will-change: transform;
     animation: colgar .85s cubic-bezier(.2, .75, .35, 1.12) var(--turno) both;
   }
   .esfera::before {
@@ -174,11 +175,16 @@
   .esfera img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
   @keyframes colgar {
     from { opacity: 0; transform: translate(-50%, calc(-50% - 42px)) rotate(-17deg) scale(.76); }
-    to { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1); }
+    to { opacity: var(--frente,1); transform: translate(-50%, -50%) rotate(0) scale(1); }
   }
   @media (prefers-reduced-motion: reduce) {
     .esfera { animation: none; }
   }
+ .esfera::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset -3px -4px 5px #280b0055,inset 2px 2px 3px #fff8; background:radial-gradient(ellipse at 30% 15%,#fff9,transparent 25%)}
+@media(max-width:759px){
+ main{padding-top:55px}
+ .escena{height:clamp(345px,67svh,740px);overflow:hidden}
+}
 </style>
 <style>
 .nieve-pantalla {
@@ -205,29 +211,12 @@
 <a href="index.html" style="position:fixed;top:12px;right:12px;z-index:9999;background:#142702;color:white;border:1px solid #9fe751;padding:10px 15px;border-radius:9px;text-decoration:none;font:700 14px Arial">Volver al inicio</a>
 <main>
   <header class="header">
-    <img src="logo-liga.png" alt="" class="logo-oficial" onerror="this.hidden = true">
+    <img src="nl7-liga.webp" alt="" class="logo-oficial" onerror="this.hidden = true">
     <h1>Liga Next Level 7</h1>
   </header>
   <div class="escena">
     <canvas id="arbol" aria-hidden="true"></canvas>
     <div class="esferas" role="group" aria-label="Escudos de los equipos del Torneo Dominical"></div>
-    <p class="saludo" hidden>¡Feliz Navidad!</p>
-    <section id="felicitacion" class="felicitacion" aria-labelledby="titulo-saludo">
-      <div class="lectura" tabindex="0">
-        <div class="perspectiva">
-          <div class="mensaje">
-            <h2 id="titulo-saludo">¡Feliz Navidad y próspero Año Nuevo!</h2>
-            <p>A nuestros equipos, jugadores, árbitros y a las familias y amigos que nos acompañan desde la tribuna: gracias por compartir otro año de fútbol con nosotros.</p>
-            <p>Que esta Navidad los reúna con sus seres queridos y que el 2027 traiga salud, alegría y muchos goles para celebrar juntos.</p>
-            <p>Con cariño,<br>la familia Next Level 7</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-  <button type="button" class="boton-saludo ver-saludo" aria-controls="felicitacion" hidden>Ver mensaje navideño</button>
-  <div class="controles">
-    <button type="button" class="boton-saludo pausar-saludo">Pausar</button>
   </div>
 
   <button type="button" class="boton-saludo musica" aria-pressed="false" hidden>Música navideña</button>
@@ -286,7 +275,7 @@
     const esfera = document.createElement('span');
     esfera.className = 'esfera';
     esfera.title = nombre;
-    esfera.style.setProperty('--turno', `${1.2 + index * .68}s`);
+    esfera.style.setProperty('--turno', `${3.25 + index * .09}s`);
     const escudo = document.createElement('img');
     escudo.alt = nombre;
     escudo.addEventListener('error', () => {
@@ -313,6 +302,29 @@
         esfera.style.setProperty('--diametro', `${diametro}px`);
       }
     }
+  }
+  const giro = t => .32*t;
+  const orbitas = [2,3,4,5].flatMap((cantidad,nivel) =>
+    Array.from({length:cantidad},(_,j)=>({
+      profundidad:.294+nivel*.178,
+      fase:2*Math.PI*j/cantidad+nivel*.81-1.35
+    })));
+  function girarEscudos(t){
+    if(reduce)return;
+    const radio=anchoFoto()*.46;
+    orbitas.forEach(({profundidad,fase},i)=>{
+      const angulo=fase+giro(t), z=Math.cos(angulo);
+      const esfera=esferas[i], estilo=esfera.style;
+      estilo.visibility=z<-.14?'hidden':'visible';
+      if(z<-.14)return;
+      const x=CX+Math.sin(angulo)*radio*profundidad;
+      const y=treeTop+profundidad*(490+z*13);
+      estilo.left=(100*x/Wv)+'%';
+      estilo.top=(100*y/SHv)+'%';
+      estilo.setProperty('--diametro',Math.min(62,(46+24*Math.max(0,z))*k/dpr)+'px');
+      estilo.setProperty('--frente',Math.min(1,(z+.14)/.34));
+      estilo.zIndex=String(Math.round(20+z*10));
+    });
   }
   document.querySelector('.esferas').append(...esferas);
 
@@ -514,6 +526,16 @@
     g.fillRect(-1, -1, 2, 2);
     g.restore();
 
+    const age = reduce ? 10 : t;
+    const reveal = Math.min(1,age/3.3);
+    g.save();
+    if(reveal<1){
+      g.beginPath();
+      g.moveTo(0,740);
+      for(let x=0;x<=Wv+5;x+=4)
+        g.lineTo(x,treeBase-550*reveal+6*Math.sin(x*.09+t*6)+3*Math.sin(x*.31));
+      g.lineTo(Wv,740);g.clip();
+    }
     if (treePhoto.naturalWidth) {
       const height = treeBase - treeTop;
       const width = anchoFoto();
@@ -567,14 +589,54 @@
         }
       }
     }
-    // estrella de la punta
+    // Guirnalda y esferas sobre una superficie cónica.
+    const radius=anchoFoto()*.46;
+    for(let i=0;i<238;i++){
+      const ball=i>=180;
+      const f=ball?(i-180)/58:i/180;
+      const angle=(ball?i*2.39996:f*42)+giro(t);
+      const z=Math.cos(angle);
+      if(z<-.045)continue;
+      const depth=.08+.855*f;
+      const x=CX+Math.sin(angle)*radius*depth;
+      const y=treeTop+depth*490+z*13*depth+(ball?0:6*Math.sin(angle*3));
+      const size=(.76+depth*.28)*(.85+z*.15);
+      if(!ball){
+        const r=(11+3*Math.cos(i*1.71+t*3))*size;
+        g.drawImage(glowSprites['255,225,120'],x-r,y-r,r*2,r*2);
+        g.fillStyle='#fff7cc';g.beginPath();g.arc(x,y,2*size,0,7);g.fill();
+      }else{
+        const r=9.4*size;
+        g.fillStyle='#edc372';g.fillRect(x-2,y-r-2,4,4);
+        const paint=g.createRadialGradient(x-r*.32,y-r*.44,.1,x,y,r);
+        const colors=i%3?['#fff5cc','#ff6551','#c80516','#630412','#ff8870']:['#fffef3','#ffe699','#f7a832','#8a4508','#ffda71'];
+        colors.forEach((color,j)=>paint.addColorStop([0,.19,.54,.87,1][j],color));
+        g.fillStyle=paint;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+        g.fillStyle='white';g.beginPath();g.arc(x-r*.29,y-r*.44,r*.14,0,7);g.fill();
+      }
+    }
+    g.restore();
+    g.save();g.translate(CX,165);
+    const pop=Math.max(.001,Math.min(1,(age-3.1)*2.5));
+    g.scale(pop,pop);g.translate(-CX,-165);
+    g.drawImage(glowSprites['255,225,120'],CX-66,99,132,132);
     const sp = 1 + .08 * Math.sin(t * 5);
     g.fillStyle = '#ffe06e'; g.beginPath();
     for (let j = 0; j < 10; j++) {
       const a = -Math.PI / 2 + j * Math.PI / 5, r = (j % 2 ? 11 : 26) * sp;
       g[j ? 'lineTo' : 'moveTo'](CX + r * Math.cos(a), 165 + r * Math.sin(a));
     }
-    g.closePath(); g.fill();
+    for(let j=0;j<10;j++){
+      const angle=-Math.PI/2+j*Math.PI/5;
+      g.fillStyle=['#fffacb','#eb981c','#ffda5e','#fff2ac','#d38b13'][j%5];
+      g.beginPath();g.moveTo(CX,165);
+      for(let v=0;v<2;v++){
+        const r=((j+v)%2?12:29)*sp,u=angle+v*Math.PI/5;
+        g.lineTo(CX+r*Math.cos(u),165+r*Math.sin(u));
+      }
+      g.fill();
+    }
+    g.restore();
 
     if (parcelas.complete && parcelas.naturalWidth) {
       const width = Math.min(212, Wv * .38);
@@ -591,12 +653,11 @@
       g.fillStyle = `rgb(${l.c})`;
       g.beginPath(); g.arc(l.x, l.y, 1.35, 0, Math.PI * 2); g.fill();
     }
-    g.globalAlpha = .58 + .13 * Math.sin(t * 5);
-    g.drawImage(glowSprites['255,225,120'], CX - 37, 165 - 37, 74, 74);
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 
   function frame(t) {
+    girarEscudos(t);
     scene(t);
     mctx.clearRect(0, 0, mid.width, mid.height);
     smctx.clearRect(0, 0, COLS, ROWS);
@@ -624,7 +685,7 @@
         ctx.fillStyle = `rgb(${Math.min(255, R * 1.35 + 18) | 0},${Math.min(255, G * 1.35 + 18) | 0},${Math.min(255, B * 1.35 + 18) | 0})`;
         const x = (c + .5) / COLS * Wv;
         const y = (r + .52) / ROWS * SHv;
-        const overTree = y >= treeTop - 22 && y <= treeBase + 4 && Math.abs(x - CX) <= anchoFoto() / 2 + cellW / k;
+        const overTree = y >= treeTop - 76 && y <= treeBase + 4 && Math.abs(x - CX) <= anchoFoto() / 2 + cellW / k;
         if (overTree) continue;
         ctx.globalAlpha = .57;
         ctx.fillText(RAMP[idx], (c + .5) * cw, cy);
@@ -635,13 +696,14 @@
 
   // bucle ~24 fps (se pausa solo cuando la pestaña no está visible)
   let last = 0;
+  const epoch=performance.now();
   function loop(now) {
-    if (now - last >= 42) { last = now; frame(now / 1000); }
+    if (now - last >= 42) { last = now; frame((now-epoch) / 1000); }
     requestAnimationFrame(loop);
   }
   function start() {
     build();
-    frame(reduce ? 0 : performance.now() / 1000);
+    frame(reduce ? 0 : (performance.now()-epoch) / 1000);
   }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 150); });
   treePhoto.addEventListener('load', () => { if (reduce) frame(0); }, { once: true });
@@ -652,32 +714,6 @@
 </script>
 
 
-<script>
-(() => {
-  const panel = document.querySelector('.felicitacion');
-  const message = panel.querySelector('.mensaje');
-  const pause = document.querySelector('.pausar-saludo');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let timer;
-  function finish() {
-    clearTimeout(timer);
-    window.location.replace('index.html');
-  }
-  function readingMode() {
-    clearTimeout(timer);
-    if (reduced.matches) timer = setTimeout(finish, 37000);
-  }
-  message.addEventListener('animationend', event => {
-    if (event.animationName === 'ascender') finish();
-  });
-  pause.addEventListener('click', () => {
-    pause.textContent = panel.classList.toggle('pausada') ? 'Continuar' : 'Pausar';
-  });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') finish(); });
-  reduced.addEventListener('change', readingMode);
-  readingMode();
-})();
-</script>
 
 
 <script>
@@ -756,3 +792,4 @@
 </script>
 </body>
 </html>
+
