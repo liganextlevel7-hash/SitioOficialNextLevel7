@@ -105,6 +105,7 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="otra" disabled>↻ Entrada</button></footer></main>
 <script src="juegos-control.js?v=20261202-cupo13"></script>
+<script src="nl7-cuetes.js?v=1"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID_EQ='1894947293',GID_PA='1362473459';
@@ -238,6 +239,7 @@ const faseNL=p=>p.torneo===3?titulosNL[3]:p.torneo?titulosNL[p.torneo]+' · '+p.
 const avisosNL=()=>fallosNL.length?'No se pudo consultar '+fallosNL.map(i=>titulosNL[i]).join(' y '):'';
 const decoraciónNL=new THREE.Group();scene.add(decoraciónNL);
 const colorNL=['#adf45b','#f8c457','#59e5ff','#ffd77a'];
+const cohetesRonda=window.cuetesNL?.(scene,$('vista')) || {start(){},stop(){},update(){},pause(){}}
 let inicioFiesta=0,temaActual=-1;
 function ambienteNL(n=0){
  if(n===temaActual)return;
@@ -351,6 +353,7 @@ function fiestaNL(...partidos){
  }
 }
 function animarNL(){
+ cohetesRonda.update()
  for(const g of shows){
   if(!inicioFiesta||SIM)g.visible=false;
   else g.userData.tick((performance.now()-inicioFiesta)/1000);
@@ -778,6 +781,7 @@ async function entrada(partidos,porHora=false){
  const equipos=await Promise.all(partidos.flatMap(p=>[p.Equipo_Local,p.Equipo_Visita].map(async(id,lado)=>({p,lado,lista:await plantilla(T[id],lado)}))));
  if(token!==turno)return;
  tiempo=0;fiestaNL(...partidos);
+ if(partidos.some(p=>p.torneo===1||p.torneo===2))cohetesRonda.start(zRol(partidos[0]));
  for(const {p,lado,lista} of equipos){
   const signo=lado?-1:1,z=zRol(p),banda=z===0?-1:1;
   lista.forEach((j,i)=>{
@@ -811,7 +815,7 @@ async function jugarPartido(id){
   $('nL').textContent=tl.Nombre;$('nV').textContent=tv.Nombre;
   $('mL').src=tl.URL||'';$('mV').src=tv.URL||'';
   aficion.visible=true;
-  SIM={busy:true,p};
+  cohetesRonda.stop();SIM={busy:true,p};
   partido3D.position.z=aficion.position.z=zRol(p);
   sun.position.z=25+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
   $('campoSim').textContent=nombreCampo(p);
@@ -1009,7 +1013,10 @@ function cambiarNL(){
 }
 function mostrar(){
  const n=+$('competencia').value;if(!n)fechaLiga=$('fecha').value;
- limpiarRol();encuadre(0);$('lista').replaceChildren();$('horarios').replaceChildren();
+ limpiarRol();encuadre(0);
+ if((n===1||n===2)&&$('fecha').value)cohetesRonda.start()
+ else cohetesRonda.stop()
+ $('lista').replaceChildren();$('horarios').replaceChildren();
  $('estado').textContent='Elige un horario o un partido para ver la entrada';
  const porHora=new Map();
  if(n){
@@ -1089,3 +1096,4 @@ encuadre(0);animar();
   }catch(e){$('estado').textContent='No se pudo consultar el rol. Vuelve a cargar la página.'}
 })();
 </script></body></html>
+
