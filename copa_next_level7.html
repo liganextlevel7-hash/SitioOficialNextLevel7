@@ -131,7 +131,7 @@ body.recorrido #guiaPT button{display:none}
 <script src="nl7-cuetes.js?v=1"></script>
 <script>
 if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
- document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:space-evenly;height:40px;background:#091618;font:bold 14px system-ui;color:white"><strong>Copa 3D</strong><a style="color:#ffdb75" href="?vista=cuadro">Previa y cuadro</a><a style="color:white" href="index.html">Inicio</a></div><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - 40px)" src="rol3d.html?competencia=2&v=cuetes1"></iframe>';
+ document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:space-evenly;height:40px;background:#091618;font:bold 14px system-ui;color:white"><strong>Copa 3D</strong><a style="background:#dcff65;color:#092416;border-radius:9px;text-decoration:none;padding:8px" href="?vista=cuadro&amp;previa=1">▶ Ver previa</a><a style="color:#ffdb75" href="?vista=cuadro">Cuadro</a><a style="color:white" href="index.html">Inicio</a></div><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - 40px)" src="rol3d.html?competencia=2&v=cuetes1"></iframe>';
 }else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={partidos:"1362473459",eq:'1894947293',es:'979195152',copa:'1277206705'};
@@ -926,6 +926,8 @@ function animar(){
       $('ver-presentacion').disabled=true;
       $('ver-presentacion').textContent='Tabla incompleta';
       $('top').querySelector('p').textContent='La tabla general todavía no devuelve los puestos 9.º a 14.º';
+    }else if(new URLSearchParams(location.search).get('previa')==='1'){
+      $('ver-presentacion').click()
     }
    }catch(e){
     $('msg').textContent=e.message==='modelo'?'No se pudo cargar el modelo 3D de los jugadores (jugador.glb / animaciones.glb).':'No se pudieron cargar los datos de la liga.';
