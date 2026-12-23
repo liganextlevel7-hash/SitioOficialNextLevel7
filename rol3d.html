@@ -101,7 +101,7 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <div id="nota"><strong id="campoSim"></strong> · Recreación ilustrativa: los goles caen indistintamente y no reflejan cómo fue el partido; lo importante es el marcador. Lo mismo aplica en los penales.</div>
 <div id="simbar"><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
 <aside><header><h1>Rol 3D</h1><a target="_top" href="partidos.html">← Partidos</a></header>
-<select id="competencia" aria-label="Competencia" disabled><option value="0">Liga</option><option value="1">Liguilla</option><option value="2">Torneo de Copa</option><option value="3">Campeón de Campeones</option></select><select id="fecha"  aria-label="Fecha del rol"></select><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
+<select id="competencia" aria-label="Competencia" disabled><option value="0">Liga</option><option value="1">Liguilla</option><option value="2">Torneo de Copa</option><option value="3">Campeón de Campeones</option></select><select id="fecha"  aria-label="Fecha del rol"></select><button type="button" id="vozRol" aria-pressed="false" style="color:#e1f7af;background:#102423;border:1px solid #658766;padding:6px 12px;border-radius:16px;cursor:pointer">Activar voz</button><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="otra" disabled>↻ Entrada</button></footer></main>
 <script src="juegos-control.js?v=20261202-cupo13"></script>
@@ -756,7 +756,47 @@ function plantilla(t,lado){
  }
  return banco.get(key);
 }
-function limpiarRol(){inicioFiesta=0;
+const archivosNL={}
+for(const nombre of 'atletico_san_francisco cuervos_fc deportivo_azul diablos galacticos puebla_450 pumas real_alcoholicos real_family_chautenco rivera_fc soldados_del_amor sporting_fc union_8 usg_warriors'.split(' ')){
+ archivosNL[nombre.replaceAll('_','')]='equipos/'+nombre
+}
+Object.assign(archivosNL,{rivera:'equipos/rivera_fc',sporting:'equipos/sporting_fc',cuervos:'equipos/cuervos_fc',realfamily:'equipos/real_family_chautenco',realcoholicos:'equipos/real_alcoholicos',sanfrancisco:'equipos/atletico_san_francisco',warriors:'equipos/usg_warriors',realfamilycuautenco:'equipos/real_family_chautenco'})
+
+const vozRol=new Audio()
+let narracion=false, generacionVoz=0
+function silencioRol(){
+ generacionVoz++;vozRol.onended=vozRol.onerror=null;vozRol.pause()
+}
+function anunciarRol(partidos){
+ silencioRol()
+ if(!narracion||!partidos.length)return
+ const generacion=generacionVoz
+ const clips=[]
+ for(const p of partidos){
+  const a=archivosNL[claveNL(T[p.Equipo_Local]?.Nombre)],b=archivosNL[claveNL(T[p.Equipo_Visita]?.Nombre)]
+  if(!a||!b)continue
+  const campo=campoRol(p)
+  if(!p.previa&&/^[12]$/.test(campo))clips.push('frases/campo_'+campo)
+  clips.push('frases/enfrentan',a,'frases/contra',b)
+ }
+ function siguiente(){
+  if(generacion!==generacionVoz||!clips.length)return
+  const url='audio/'+clips.shift()+'.mp3'
+  let listo=false
+  function avanzar(){if(!listo){listo=true;siguiente()}}
+  vozRol.onended=vozRol.onerror=avanzar
+  vozRol.src=url
+  vozRol.play().catch(avanzar)
+ }
+ siguiente()
+}
+$('vozRol').onclick=()=>{
+ narracion=!narracion
+ $('vozRol').textContent=narracion?'Voz activada':'Activar voz'
+ $('vozRol').setAttribute('aria-pressed',String(narracion))
+ anunciarRol(actual)
+}
+function limpiarRol(){silencioRol();inicioFiesta=0;
  ++turno;grupo.clear();activos=[];actual=[];$('otra').disabled=true;
 }
 function jugado(p){
@@ -785,7 +825,7 @@ function mostrarMarcadores(partidos){
 async function entrada(partidos,porHora=false){
  limpiarRol();const token=turno;
  document.querySelectorAll('#horarios button').forEach(b=>b.setAttribute('aria-pressed',porHora&&b.dataset.min===String(horaMin(partidos[0].Hora))));
- actual=partidos;
+ actual=partidos;anunciarRol(partidos);
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
  mostrarMarcadores(partidos);
