@@ -51,9 +51,13 @@ body.standings {padding:0;min-height:100vh}
 </style>
 <link rel="preconnect" href="https://docs.google.com" crossorigin>
 <style>
-.previas-nl7{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
-.previas-nl7 a{flex:1 1 138px;max-width:300px;display:flex;justify-content:center;align-items:center;border-radius:12px;min-height:46px;background:#dcff65;color:#092416!important;text-decoration:none!important;font:800 clamp(13px,2vw,16px) system-ui;padding:0 5px;box-shadow:0 4px 14px #0003}
-.previas-nl7 a+a{background:#ffd167}.previas-nl7 a:hover{filter:brightness(1.1)}
+
+body nav.previas-nl7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.4vw,18px);margin:0 auto 24px;padding:0;width:100%;position:relative}
+body nav.previas-nl7 a[href]{display:flex;align-items:center;justify-content:center;gap:.45em;min-height:clamp(62px,7vw,90px);background:#c7fa49;color:#061a20!important;font:900 clamp(17px,2.6vw,34px)/1.1 Arial,sans-serif;letter-spacing:-.025em;text-decoration:none;border-radius:14px;border:1px solid #ffffff66;box-shadow:inset 0 -4px #0002,0 5px 14px #0003;padding:8px 4px;text-align:center}
+body nav.previas-nl7 a[href]+a[href]{background:#ffca46}
+body nav.previas-nl7 a[href]::before{content:'▶';background:#071b24;color:#fff;border-radius:50%;font-size:.62em;line-height:2.15em;width:2.15em;flex:none;text-indent:.14em}
+body nav.previas-nl7 a[href]:is(:hover,:focus-visible){filter:brightness(1.09);outline:3px solid white;outline-offset:2px}
+@media(max-width:560px){body nav.previas-nl7 a[href]{font-size:clamp(16px,4.65vw,23px)}body nav.previas-nl7 span{max-width:5.1em}}
 </style></head>
 <body class="standings">
 <div class="christmas-snow" aria-hidden="true"></div>
@@ -64,10 +68,7 @@ body.standings {padding:0;min-height:100vh}
   <div class="page-heading"><h1>Liguilla</h1></div>
 </header>
 <main class="lg-main">
-<nav class="previas-nl7" aria-label="Previas con el Profe Thanos">
-<a href="liguilla3d.html?vista=cuadro&amp;previa=1">▶ Previa de Liguilla</a>
-<a href="copa_next_level7.html?vista=cuadro&amp;previa=1">▶ Previa de Copa</a>
-</nav><div class="lg-toolbar"><div><h2>El camino al campeonato</h2><p>Cuartos de final · Semifinales · Final</p></div><label class="lg-selector" for="selector-ronda">Mostrar ronda<select id="selector-ronda"><option value="Completa">Liguilla completa</option><option value="Cuartos">Cuartos de final</option><option value="Semifinal">Semifinales</option><option value="Final">Final</option></select></label></div><p id="lg-status" role="status">Cargando la liguilla…</p><div id="contenedor-bracket"></div><p class="lg-footnote">Los cruces, resultados y ganadores se muestran según lo registrado por la liga. Los lugares por definir se actualizarán cuando estén asignados.</p></main>
+<nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=juegos3"><span>PREVIA LIGUILLA</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=juegos3"><span>PREVIA COPA</span></a></nav><div class="lg-toolbar"><div><h2>El camino al campeonato</h2><p>Cuartos de final · Semifinales · Final</p></div><label class="lg-selector" for="selector-ronda">Mostrar ronda<select id="selector-ronda"><option value="Completa">Liguilla completa</option><option value="Cuartos">Cuartos de final</option><option value="Semifinal">Semifinales</option><option value="Final">Final</option></select></label></div><p id="lg-status" role="status">Cargando la liguilla…</p><div id="contenedor-bracket"></div><p class="lg-footnote">Los cruces, resultados y ganadores se muestran según lo registrado por la liga. Los lugares por definir se actualizarán cuando estén asignados.</p></main>
 <script>
 (() => {
   const header = document.querySelector('.standings-header');

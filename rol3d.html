@@ -217,8 +217,9 @@ async function extrasNL(){
   const vencedor=[a,b].find(k=>k&&(k===g||claveNL(T[k]?.Nombre)===g))||'';
   const listo=a&&b&&[f.Goles_Local,f.Goles_Visita].every(v=>/^\d+$/.test(v))&&(!f.Estado||/jugado|finalizado|terminado/i.test(f.Estado));
   const pen=listo&&+f.Goles_Local===+f.Goles_Visita&&vencedor;
+  const turnoCampo=(fase==='Cuartos de final'||fase==='Ronda inicial')?String(1+todos.filter(p=>p.torneo===torneo&&p.fase===fase).length%2):''
   todos.push({...f,torneo,fase,vencedor,ID_Partido:String(8000000+torneo*10000+i),
-   Equipo_Local:a,Equipo_Visita:b,Fecha:f.Fecha||'',Hora:f.Hora||'',Cancha:f.Cancha||f.Campo||'',
+   Equipo_Local:a,Equipo_Visita:b,Fecha:f.Fecha||'',Hora:f.Hora||'',Cancha:turnoCampo||f.Cancha||f.Campo||'',
    Ganado_Por:pen?'Penales':f.Ganado_Por||'Normal',Penales:pen||'',Estado:f.proyeccion?'Proyección':listo?'Jugado':vencedor?'Ganador registrado':f.Fecha?'Programado':'Por programar'});
  }
  const campeones=[1,2].map(n=>ganadorNL(todos.find(p=>p.torneo===n&&p.fase==='Final')));
