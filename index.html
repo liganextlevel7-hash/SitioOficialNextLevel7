@@ -275,8 +275,17 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
  <h1><div class="balon-container" id="balon-wrap" aria-hidden="true"><div class="balon-emoji">⚽</div><div class="balon-sombra"></div></div><span id="titulo-letras"></span></h1>
  <p class="subtitulo">Torneo Dominical</p></div><img src="laregionallstars.png" srcset="nl7-regional.webp 1x" class="logo-liga" alt="La Región All Stars"></div>
  <p class="arena-intro"><span class="arena-intro-original">Tu equipo, tus resultados y toda la emoción de la liga.</span><span class="arena-christmas-greeting">Feliz Navidad, familia futbolera</span></p>
- <a href="visita.html" style="display:inline-flex;align-items:center;gap:8px;margin:14px 5px 0;padding:10px 17px;border:1px solid #a4e55f;border-radius:9px;background:#102717;color:#c5fa78;font-weight:800;text-decoration:none;position:relative;z-index:5"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>Visita virtual</a>
- <a href="mensaje-navideno.html" style="display:inline-block;margin:14px auto 0;padding:11px 20px;border-radius:9px;background:#a4e55f;color:#18260c;font-weight:800;text-decoration:none;position:relative;z-index:5">🎄 Ver mensaje navideño</a>
+ <style>
+ .arena-header .nl7-links{display:flex;align-self:center;justify-content:center;align-items:stretch;gap:10px;margin:14px auto 0;max-width:100%;position:relative;z-index:5}
+ .arena-header .nl7-links a{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;width:auto;min-width:0;margin:0;padding:10px 15px;border:1px solid #a4e55f;border-radius:9px;font:800 15px/1.2 system-ui;text-decoration:none;text-align:center;color:#18260c;background:#a4e55f}
+ .arena-header .nl7-links a:first-child{background:#102717;color:#c5fa78}
+ .arena-header .nl7-links a:is(:hover,:focus-visible){border-color:white;filter:brightness(1.12)}
+ @media(max-width:650px){.arena-header .nl7-links{gap:6px}.arena-header .nl7-links a{font-size:12px;padding:9px 7px;min-height:42px;gap:4px}.nl7-links svg{flex:none;width:15px}}
+ </style>
+ <div class="nl7-links">
+ <a href="visita.html"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>Visita virtual</a>
+ <a href="mensaje-navideno.html">🎄 Ver mensaje navideño</a>
+ </div>
  <div class="arena-selected"><span>EXPLORA</span><b id="arena-current" aria-live="polite">Tabla General</b></div>
 </header>
 <script>
@@ -290,7 +299,10 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
     const link = button.getBoundingClientRect();
     if (!feet.height || !link.height) return;
     const scale = feet.height / photo.offsetHeight;
-    photo.style.top = ((link.top + link.height / 2 - feet.bottom) / scale) + 'px';
+    const row = button.parentElement.getBoundingClientRect();
+    const portrait = photo.querySelector('img').getBoundingClientRect();
+    const bottom = portrait.right + 8 > row.left ? row.top - 8 : link.top + link.height / 2;
+    photo.style.top = ((bottom - feet.bottom) / scale) + 'px';
   }
   alignFeet();
   window.addEventListener('resize', alignFeet);
