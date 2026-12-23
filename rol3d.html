@@ -230,7 +230,7 @@ async function extrasNL(){
   const listo=a&&b&&[f.Goles_Local,f.Goles_Visita].every(v=>/^\d+$/.test(v))&&(!f.Estado||/jugado|finalizado|terminado/i.test(f.Estado));
   const pen=listo&&+f.Goles_Local===+f.Goles_Visita&&vencedor;
   const turnoCampo=(fase==='Cuartos de final'||fase==='Ronda inicial')?String(1+todos.filter(p=>p.torneo===torneo&&p.fase===fase).length%2):''
-  todos.push({...f,torneo,fase,vencedor,ID_Partido:String(8000000+torneo*10000+i),
+  todos.push({...f,torneo,fase,vencedor,numeroCopa:torneo===2&&fase==='Ronda inicial'?1+todos.filter(p=>p.torneo===2&&p.fase===fase).length:0,ID_Partido:String(8000000+torneo*10000+i),
    Equipo_Local:a,Equipo_Visita:b,...horarioNL(f),Cancha:turnoCampo||f.Cancha||f.Campo||'',
    Ganado_Por:pen?'Penales':f.Ganado_Por||'Normal',Penales:pen||'',Estado:f.proyeccion?'Proyección':listo?'Jugado':vencedor?'Ganador registrado':f.Fecha?'Programado':'Por programar'});
  }
@@ -799,6 +799,7 @@ function anunciarRol(partidos,entradaNueva=false){
  lista.forEach((p,i)=>{
   const a=archivosNL[claveNL(T[p.Equipo_Local]?.Nombre)],b=archivosNL[claveNL(T[p.Equipo_Visita]?.Nombre)]
   if(i)clips.push('horarios/simultaneo')
+  if(p.numeroCopa>=1&&p.numeroCopa<=3)clips.push('frases/partido_0'+p.numeroCopa)
   if(entradaNueva)salidasRol.set(p,Infinity)
   clips.push(()=>{
    if(entradaNueva)salidasRol.set(p,tiempo)
@@ -839,7 +840,7 @@ $('vozRol').onclick=()=>{
  $('vozRol').textContent=narracion?'Voz activada':'Activar voz'
  $('vozRol').setAttribute('aria-pressed',String(narracion))
  if(!narracion&&actual.length===2)encuadre(0)
- if(activos.length)anunciarRol(actual)
+ if(actual.length)anunciarRol(actual,!activos.length)
  else silencioRol()
 }
 function limpiarRol(){silencioRol();salidasRol.clear();inicioFiesta=0;
@@ -871,15 +872,16 @@ function mostrarMarcadores(partidos){
 async function entrada(partidos,porHora=false){
  limpiarRol();const token=turno;
  document.querySelectorAll('#horarios button').forEach(b=>b.setAttribute('aria-pressed',porHora&&b.dataset.min===String(horaMin(partidos[0].Hora))));
- actual=partidos;
+ actual=partidos;tiempo=0;
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
  mostrarMarcadores(partidos);
+ anunciarRol(partidos,true);
  document.querySelectorAll('.game').forEach(b=>b.setAttribute('aria-pressed',partidos.some(p=>p.ID_Partido===b.dataset.id)));
  try{
  const equipos=await Promise.all(partidos.flatMap(p=>[p.Equipo_Local,p.Equipo_Visita].map(async(id,lado)=>({p,lado,lista:await plantilla(T[id],lado)}))));
  if(token!==turno)return;
- tiempo=0;fiestaNL(...partidos);
+ fiestaNL(...partidos);
  if(partidos.some(p=>p.torneo===1||p.torneo===2))cohetesRonda.start(zRol(partidos[0]));
  for(const {p,lado,lista} of equipos){
   const signo=lado?-1:1,z=zRol(p),banda=z===0?-1:1;
@@ -892,7 +894,6 @@ async function entrada(partidos,porHora=false){
    activos.push({p,j,origen,destino,signo,espera:(6-i)*.14,duracion:origen.distanceTo(destino)/7.8});
   });
  }
- anunciarRol(partidos,true);
  $('otra').disabled=false;
  }catch(e){if(token===turno){$('estado').textContent='No se pudo cargar el equipo. Pulsa Entrada para intentar de nuevo.';$('otra').disabled=false}}
 }
@@ -1165,6 +1166,20 @@ function mostrar(){
     const v=document.createElement('small');v.textContent=(p.fase==='Final'||p.torneo===3?'🏆 Campeón · ':'Avanza · ')+T[ganadorNL(p)].Nombre;b.append(v)
    }
    b.onclick=()=>entrada([p]);
+   if(p.numeroCopa&&apto(p)&&!jugado(p)){
+    const escuchar=document.createElement('button')
+    escuchar.type='button'
+    escuchar.textContent='🔊 Escuchar juego '+p.numeroCopa+' · '+nombreCampo(p)
+    escuchar.style.cssText='display:block;width:100%;padding:7px;margin:0 0 12px;border-radius:12px;border:1px solid #837044;background:#122524;color:#ffda80;cursor:pointer'
+    escuchar.onclick=()=>{
+     narracion=true
+     $('vozRol').textContent='Voz activada'
+     $('vozRol').setAttribute('aria-pressed','true')
+     anunciarRol([p])
+    }
+    $('lista').append(b,escuchar)
+    continue
+   }
    if(apto(p)&&jugado(p)){
     const fila=document.createElement('div');fila.className='cruce';
     fila.append(b,botonRecrear(p));$('lista').append(fila);
