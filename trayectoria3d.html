@@ -444,6 +444,23 @@ const nombreCampo=p=>p.previa?'Vista previa · cancha por definir':campoRol(p)?'
   for(let i=0;i<14;i++){const gr=x.createLinearGradient(0,0,0,920);const a1=i%2?'#2a7a2d':'#348a3a',a2=i%2?'#276f2a':'#30823a';gr.addColorStop(0,a1);gr.addColorStop(.5,a2);gr.addColorStop(1,a1);x.fillStyle=gr;x.fillRect(i*100,0,100,920)}
   let sd=7;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let n=0;n<9000;n++){x.fillStyle=rr()<.5?'rgba(255,255,255,.05)':'rgba(0,30,0,.08)';x.fillRect(rr()*1400,rr()*920,1+rr()*2,3+rr()*7)}
+  // Extender el césped sin líneas bajo las dos zonas de bancas.
+  {
+   const fondo=Math.abs(Z2)-PH, ancho=37
+   const recorte=document.createElement('canvas')
+   recorte.width=Math.round(c.width*ancho/PW)
+   recorte.height=Math.round(c.height*fondo/PH)
+   recorte.getContext('2d').drawImage(c,Math.round(c.width*(.5-1/PW)),0,recorte.width,recorte.height,0,0,recorte.width,recorte.height)
+   const pasto=new THREE.CanvasTexture(recorte)
+   pasto.encoding=THREE.sRGBEncoding;pasto.anisotropy=8
+   const superficie=new THREE.PlaneGeometry(ancho,fondo)
+   const material=new THREE.MeshStandardMaterial({map:pasto,roughness:.95})
+   for(const centro of [29.5,Z2/2]){
+    const tapete=new THREE.Mesh(superficie,material)
+    tapete.rotation.x=-Math.PI/2;tapete.position.set(17.5,0,centro)
+    tapete.receiveShadow=true;scene.add(tapete)
+   }
+  }
   x.strokeStyle='rgba(255,255,255,.92)';x.fillStyle='rgba(255,255,255,.95)';x.lineWidth=5;x.lineJoin='round';const m=40;
   x.strokeRect(m,m,1320,840);x.beginPath();x.moveTo(700,m);x.lineTo(700,880);x.stroke();x.beginPath();x.arc(700,460,95,0,7);x.stroke();
   x.beginPath();x.arc(700,460,7,0,7);x.fill();

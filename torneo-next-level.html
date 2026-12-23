@@ -116,6 +116,31 @@ const sun=new THREE.DirectionalLight(0xfff4d6,.95);sun.position.set(-20,50,25);s
     x.beginPath();if(s>0)x.arc(cx,460,95,-.82,.82);else x.arc(cx,460,95,Math.PI-.82,Math.PI+.82);x.stroke()});
   [[m,m,0],[1360,m,Math.PI/2],[1360,880,Math.PI],[m,880,Math.PI*1.5]].forEach(([cx,cy,a0])=>{x.beginPath();x.arc(cx,cy,14,a0,a0+Math.PI/2);x.stroke()});
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const f=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:t,roughness:1}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;scene.add(f);
+ // Césped lateral independiente de las líneas de juego.
+ {
+  const cancha=f, {width:w,height:h}=cancha.geometry.parameters
+  const lienzo=document.createElement('canvas');lienzo.width=1400;lienzo.height=128
+  const ctx=lienzo.getContext('2d')
+  for(let i=0;i<14;i++){
+   ctx.fillStyle=i%2?'#2a7a2d':'#348a3a';ctx.fillRect(100*i,0,100,128)
+  }
+  let sem=7
+  const aleatorio=()=>(sem=sem*16807%2147483647)/2147483647
+  for(let i=0;i<1450;i++){
+   ctx.fillStyle=aleatorio()<.5?'rgba(255,255,255,.05)':'rgba(0,30,0,.08)'
+   ctx.fillRect(aleatorio()*1400,aleatorio()*128,2,6)
+  }
+  const tex=new THREE.CanvasTexture(lienzo);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8
+  const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.95})
+  const banda=new THREE.PlaneGeometry(w,7)
+  for(const lado of [-1,1]){
+   const cesped=new THREE.Mesh(banda,mat)
+   cesped.rotation.x=-Math.PI/2
+   cesped.position.set(cancha.position.x,cancha.position.y,cancha.position.z+lado*(h+7)/2)
+   cesped.receiveShadow=true;scene.add(cesped)
+  }
+ }
+
  const o=new THREE.Mesh(new THREE.CircleGeometry(220,40),new THREE.MeshStandardMaterial({color:0x0b2414}));o.rotation.x=-Math.PI/2;o.position.y=-.05;scene.add(o);
  const wm=new THREE.MeshStandardMaterial({color:0xffffff});
  [-1,1].forEach(d=>{const g=new THREE.Group();[-GW,GW].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,3,10),wm);p.position.set(0,1.5,z);g.add(p)});const b=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,GW*2,10),wm);b.rotation.x=Math.PI/2;b.position.y=3;g.add(b);

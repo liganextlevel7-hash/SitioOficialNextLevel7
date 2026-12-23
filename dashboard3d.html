@@ -197,6 +197,31 @@ function campoTex(){
 }
 const campo=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:campoTex(),roughness:.95}));
 campo.rotation.x=-Math.PI/2;campo.receiveShadow=true;scene.add(campo);
+ // Césped lateral independiente de las líneas de juego.
+ {
+  const cancha=campo, {width:w,height:h}=cancha.geometry.parameters
+  const lienzo=document.createElement('canvas');lienzo.width=1400;lienzo.height=128
+  const ctx=lienzo.getContext('2d')
+  for(let i=0;i<14;i++){
+   ctx.fillStyle=i%2?'#2a7a2d':'#348a3a';ctx.fillRect(100*i,0,100,128)
+  }
+  let sem=7
+  const aleatorio=()=>(sem=sem*16807%2147483647)/2147483647
+  for(let i=0;i<1450;i++){
+   ctx.fillStyle=aleatorio()<.5?'rgba(255,255,255,.05)':'rgba(0,30,0,.08)'
+   ctx.fillRect(aleatorio()*1400,aleatorio()*128,2,6)
+  }
+  const tex=new THREE.CanvasTexture(lienzo);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8
+  const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.95})
+  const banda=new THREE.PlaneGeometry(w,7)
+  for(const lado of [-1,1]){
+   const cesped=new THREE.Mesh(banda,mat)
+   cesped.rotation.x=-Math.PI/2
+   cesped.position.set(cancha.position.x,cancha.position.y,cancha.position.z+lado*(h+7)/2)
+   cesped.receiveShadow=true;scene.add(cesped)
+  }
+ }
+
 const suelo=new THREE.Mesh(new THREE.CircleGeometry(220,48),new THREE.MeshStandardMaterial({color:0x203e22,roughness:1}));
 suelo.rotation.x=-Math.PI/2;suelo.position.y=-.05;scene.add(suelo);
 
