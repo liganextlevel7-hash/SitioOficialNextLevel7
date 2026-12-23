@@ -761,6 +761,13 @@ for(const nombre of 'atletico_san_francisco cuervos_fc deportivo_azul diablos ga
  archivosNL[nombre.replaceAll('_','')]='equipos/'+nombre
 }
 Object.assign(archivosNL,{rivera:'equipos/rivera_fc',sporting:'equipos/sporting_fc',cuervos:'equipos/cuervos_fc',realfamily:'equipos/real_family_chautenco',realcoholicos:'equipos/real_alcoholicos',sanfrancisco:'equipos/atletico_san_francisco',warriors:'equipos/usg_warriors',realfamilycuautenco:'equipos/real_family_chautenco'})
+// Aceptar tanto el nombre corto como el registrado con F.C.
+for(const [clave,archivo] of Object.entries(archivosNL)){
+ const base=clave.replace(/fc$/,'')
+ archivosNL[base]??=archivo
+ archivosNL[base+'fc']??=archivo
+}
+
 
 
 function vozAgenda(fecha,hora){
