@@ -145,7 +145,7 @@ body nav.previas-nl7 a[href] span{max-width:none;white-space:nowrap}
 <script src="nl7-cuetes.js?v=1"></script>
 <script>
 if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
- document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=horarios40"><span>Previa Liguilla</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=horarios40"><span>Previa Copa</span></a></nav><div><a href="?vista=cuadro">Cuadro de Liguilla</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=1&v=juegos2"></iframe>';
+ document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=copa42"><span>Previa Liguilla</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=copa42"><span>Previa Copa</span></a></nav><div><a href="?vista=cuadro">Cuadro de Liguilla</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=1&v=juegos2"></iframe>';
 }else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={eq:'1894947293',li:'1783955716',es:'979195152'};
@@ -731,14 +731,31 @@ for(const [clave,archivo] of Object.entries(archivosNL)){
  archivosNL[base+'fc']??=archivo
 }
 
-const clipNL=t=>archivosNL[norm(t?.nombreAudio||nombreM(t)).replace(/[^a-z0-9]/g,'')]
+const clipNL=t=>[t?.nombreAudio,nombreM(t)].filter(Boolean).map(n=>archivosNL[norm(n).replace(/[^a-z0-9]/g,'')]).find(Boolean)
 let elenco=[],terminado=false,cola=[],pendiente=false,serie=0
-function narrarNL(){
+const precargaNL=new Map()
+function prepararVocesNL(){
+ for(const e of escenas)for(const nombre of e.clips){
+  if(!nombre||precargaNL.has(nombre))continue
+  const a=new Audio()
+  a.preload='auto'
+  a.src='audio/'+(nombre.includes('/')?nombre:'frases/'+nombre)+'.mp3'
+  precargaNL.set(nombre,a)
+ }
+}
+function narrarNL(reintento=false){
  if(!cola.length||enPausa)return
  const actual=++serie
- vozNL.src='audio/'+cola.shift()+'.mp3'
+ const nombre=cola.shift()
+ vozNL.src='audio/'+nombre+'.mp3'+(reintento?'?reintento=1':'')
  pendiente=true
- vozNL.onended=vozNL.onerror=()=>{if(actual!==serie||!pendiente)return;pendiente=false;narrarNL()}
+ vozNL.onended=()=>{if(actual!==serie||!pendiente)return;pendiente=false;narrarNL()}
+ vozNL.onerror=()=>{
+  if(actual!==serie||!pendiente)return
+  pendiente=false;cola.unshift(nombre)
+  if(!reintento&&!enPausa){narrarNL(true);return}
+  pausaNL(true);$('alternar').textContent='▶ Reintentar audio'
+ }
  sonarNL()
 }
 function sonarNL(){
@@ -765,8 +782,8 @@ function recorridoNL(){
   scene.add(j.g);j.g.scale.setScalar(1.04)
   escenas.push({a,label:titulo+' · Desfile · '+(i+1)+' de '+elenco.length,nombre:nombreM(a.t),clips:['entrada_0'+(i===elenco.length-1?8:i+1),clipNL(a.t)]})
  })
- escenas.push({label:titulo,nombre:copa?'Ronda inicial':'Cuartos de final',clips:copa?[]:['cuartos']})
- for(const m of partidos)escenas.push({m,label:titulo+' · Juego '+(m.i+1)+' · Campo '+filaNL(m),nombre:nombreM(m.loc)+'  vs  '+nombreM(m.vis),clips:['partido_0'+(m.i+1),...clipsAgenda(m),'campo_'+filaNL(m),'enfrentan',clipNL(m.loc),'contra',clipNL(m.vis)]})
+ if(!copa)escenas.push({label:titulo,nombre:'Cuartos de final',clips:['cuartos']})
+ for(const m of partidos)escenas.push({m,label:titulo+(copa?' · Ronda inicial':'')+' · Juego '+(m.i+1)+' · Campo '+filaNL(m),nombre:nombreM(m.loc)+'  vs  '+nombreM(m.vis),clips:['partido_0'+(m.i+1),...clipsAgenda(m),'campo_'+filaNL(m),'enfrentan',clipNL(m.loc),'contra',clipNL(m.vis)]})
  escenas.push({label:titulo,nombre:'Next Level 7',clips:['cierre_'+tipo]})
 }
 
@@ -846,7 +863,7 @@ $('ver-presentacion').onclick=()=>{
  document.body.classList.remove('ab','sel');document.body.classList.add('recorrido')
  camera.clearViewOffset();$('presentacion').hidden=false;grupo.visible=false
  scene.add(coach);coach.visible=true;coach.position.set(-12,0,0)
- recorridoNL()
+ recorridoNL();prepararVocesNL()
  for(const a of elenco)a.j.g.position.set(a.x,0,-19)
  indice=0;enPausa=reduce;mostrarEscena();$('alternar').focus()
 }

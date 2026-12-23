@@ -807,17 +807,30 @@ function anunciarRol(partidos,entradaNueva=false){
   const campo=campoRol(p)
   if(!p.previa&&/^[12]$/.test(campo))clips.push('frases/campo_'+campo)
   if(a&&b)clips.push('frases/enfrentan',a,'frases/contra',b)
+  else if(a||b)clips.push(a||b)
  })
  if(doble)clips.push(()=>encuadre(0),'horarios/arrancamos')
  function siguiente(){
   if(generacion!==generacionVoz)return
   while(typeof clips[0]==='function')clips.shift()()
   if(!clips.length)return
-  let listo=false
-  function avanzar(){if(!listo){listo=true;siguiente()}}
-  vozRol.onended=vozRol.onerror=avanzar
-  vozRol.src='audio/'+clips.shift()+'.mp3'
-  vozRol.play().catch(avanzar)
+  const ruta='audio/'+clips.shift()+'.mp3'
+  function reproducir(reintento){
+   let listo=false
+   function avanzar(){if(!listo){listo=true;siguiente()}}
+   function fallo(e){
+    if(listo||generacion!==generacionVoz)return
+    listo=true
+    if(!reintento&&e?.name!=='NotAllowedError'){reproducir(true);return}
+    silencioRol();narracion=false
+    $('vozRol').textContent='▶ Reintentar voz'
+    $('vozRol').setAttribute('aria-pressed','false')
+   }
+   vozRol.onended=avanzar;vozRol.onerror=fallo
+   vozRol.src=ruta+(reintento?'?reintento=1':'')
+   vozRol.play().catch(fallo)
+  }
+  reproducir(false)
  }
  siguiente()
 }
