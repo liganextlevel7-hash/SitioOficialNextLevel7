@@ -156,7 +156,7 @@ function formatoCopa(rows,orden,equipos,liga=[]){
   const a=orden[n-1],b=orden[22-n];
   const real=inicial.find(r=>a&&b&&ids(r).includes(a)&&ids(r).includes(b));
   const f=completa?inicial[i]:real;
-  return {...(f||{ID_Local:a,ID_Visita:b,proyeccion:true}),Ronda:'Fase 1',puestos:n+'° vs '+(23-n)+'°'};
+  return {...(f||{...horarioNL(inicial[i]||{}),ID_Local:a,ID_Visita:b,proyeccion:true}),Ronda:'Fase 1',puestos:n+'° vs '+(23-n)+'°'};
  });
  const gan=[],per=[];
  for(const r of cruces){
@@ -184,10 +184,22 @@ function formatoCopa(rows,orden,equipos,liga=[]){
  const semis=rows.filter(r=>['semifinal','semifinales'].includes(grupo(r)));
  const out=[...cruces,...[0,1].map(i=>{
   const r=semis[i];
-  return r&&ids(r).every(k=>k)&&(completa||ids(r).every(k=>gan.includes(k)))?{...r,Ronda:'Semifinal'}:{Ronda:'Semifinal'};
+  return r&&ids(r).every(k=>k)&&(completa||ids(r).every(k=>gan.includes(k)))?{...r,Ronda:'Semifinal'}:{...horarioNL(r||{}),Ronda:'Semifinal'};
  }),...rows.filter(r=>!['fase1','rondainicial','semifinal','semifinales'].includes(grupo(r)))];
  if(!out.some(r=>grupo(r)==='final'))out.push({Ronda:'Final'});
  return out;
+}
+function horarioNL(f){
+ const campos=Object.entries(f).map(([k,v])=>[claveNL(k),String(v||'').trim()])
+ const buscar=re=>campos.find(([k,v])=>re.test(k)&&v)?.[1]||''
+ const fecha=buscar(/^fecha(partido|juego|programada|hora|yhora)?$/)
+ const hora=buscar(/^(hora(inicio|partido|juego|programada|delpartido|rio)?|inicio)$/)
+ const raw=hora||fecha
+ const m=raw.match(/(?:^|[ T])(\d{1,2}):(\d\d)(?::\d\d)?\s*([ap])?/i)
+ let min=1440
+ if(m&&+m[1]<24&&+m[2]<60)min=(m[3]?+m[1]%12+(/^p/i.test(m[3])?12:0):+m[1])*60+ +m[2]
+ else if(/^0[.,]\d+$/.test(hora))min=Math.round(Number(hora.replace(',','.'))*1440)
+ return {Fecha:fecha.split(/[ T](?=\d{1,2}:)/)[0],Hora:min<1440?String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'):''}
 }
 async function extrasNL(){
  const datos=await Promise.all(['1783955716','1277206705','979195152'].map(async(gid,i)=>{
@@ -219,7 +231,7 @@ async function extrasNL(){
   const pen=listo&&+f.Goles_Local===+f.Goles_Visita&&vencedor;
   const turnoCampo=(fase==='Cuartos de final'||fase==='Ronda inicial')?String(1+todos.filter(p=>p.torneo===torneo&&p.fase===fase).length%2):''
   todos.push({...f,torneo,fase,vencedor,ID_Partido:String(8000000+torneo*10000+i),
-   Equipo_Local:a,Equipo_Visita:b,Fecha:f.Fecha||'',Hora:f.Hora||'',Cancha:turnoCampo||f.Cancha||f.Campo||'',
+   Equipo_Local:a,Equipo_Visita:b,...horarioNL(f),Cancha:turnoCampo||f.Cancha||f.Campo||'',
    Ganado_Por:pen?'Penales':f.Ganado_Por||'Normal',Penales:pen||'',Estado:f.proyeccion?'Proyección':listo?'Jugado':vencedor?'Ganador registrado':f.Fecha?'Programado':'Por programar'});
  }
  const campeones=[1,2].map(n=>ganadorNL(todos.find(p=>p.torneo===n&&p.fase==='Final')));
@@ -762,11 +774,11 @@ function botonRecrear(p){
 function mostrarMarcadores(partidos){
  const barra=$('estado');
  if(partidos.length===2&&!partidos.some(jugado)){
-  barra.textContent=horaRol(partidos[0])+' · Ambos campos · 7 contra 7';return;
+  barra.textContent=(partidos[0].torneo?(partidos[0].Fecha||'Fecha por definir')+' · ':'')+horaRol(partidos[0])+' · Ambos campos · 7 contra 7';return;
  }
  barra.innerHTML=partidos.map(p=>{
   const marcador=jugado(p)?'<strong class="resultado">'+esc(p.Goles_Local)+' – '+esc(p.Goles_Visita)+'</strong>':'vs';
-  return '<div>'+(p.torneo?esc(faseNL(p))+' · ':'')+esc(horaRol(p))+' · '+nombreCampo(p)+' · '+esc(T[p.Equipo_Local].Nombre)+' '+marcador+' '+esc(T[p.Equipo_Visita].Nombre)+penales(p)+'</div>';
+  return '<div>'+(p.torneo?esc(faseNL(p))+' · '+esc(p.Fecha||'Fecha por definir')+' · ':'')+esc(horaRol(p))+' · '+nombreCampo(p)+' · '+esc(T[p.Equipo_Local].Nombre)+' '+marcador+' '+esc(T[p.Equipo_Visita].Nombre)+penales(p)+'</div>';
  }).join('');
  partidos.forEach((p,i)=>{if(jugado(p))barra.children[i].append(botonRecrear(p))});
 }
@@ -1046,7 +1058,7 @@ function mostrar(){
   if(!n||h!==1440){if(n)boton.prepend((partidos[0].Fecha||'Fecha por definir')+' · ');$('lista').append(boton)}
   for(const p of partidos){
    const b=document.createElement('button');b.className='game';b.dataset.id=p.ID_Partido;b.disabled=!apto(p);
-   b.innerHTML='<small>'+(p.puestos?esc(p.puestos)+' · ':'')+(n?esc(p.Fecha||'Fecha por definir')+' · ':'')+(campoRol(p)?nombreCampo(p):'Campo por definir')+' · '+esc(p.Estado)+'</small>';
+   b.innerHTML='<small>'+(p.puestos?esc(p.puestos)+' · ':'')+(n?esc(p.Fecha||'Fecha por definir')+' · '+esc(horaRol(p))+' · ':'')+(campoRol(p)?nombreCampo(p):'Campo por definir')+' · '+esc(p.Estado)+'</small>';
    for(const id of [p.Equipo_Local,p.Equipo_Visita]){
     const t=T[id],nombre=t?.Nombre||'Por definir',fila=document.createElement('div');fila.className='pair';
     const img=new Image();img.alt='';img.onerror=()=>{const sigla=document.createElement('span');sigla.className='badge';sigla.textContent=nombre.slice(0,2);img.replaceWith(sigla)};

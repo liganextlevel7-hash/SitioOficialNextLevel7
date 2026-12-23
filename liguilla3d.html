@@ -117,6 +117,15 @@ body nav.previas-nl7 a[href]:is(:hover,:focus-visible){filter:brightness(1.09);o
 .accesosNL div{display:flex;gap:16px;white-space:nowrap}.accesosNL div a{color:white;font:700 14px system-ui;text-decoration:underline}
 @media(max-width:760px){:root{--altoNL:102px}.accesosNL{flex-direction:column;gap:6px;padding:5px 9px}.accesosNL nav.previas-nl7 a[href]{min-height:56px}.accesosNL div a{font-size:13px}}
 #controles #ver-presentacion{background:#c7fa49;color:#061a20;font:bold clamp(13px,1.4vw,18px) Arial;border-radius:10px;min-height:45px}
+</style><style>
+body nav.previas-nl7,body .accesosNL nav.previas-nl7{display:flex;gap:10px;justify-content:center;width:auto;max-width:100%;margin:0 auto 16px}
+body .accesosNL nav.previas-nl7{margin:0}
+body nav.previas-nl7 a[href]:nth-child(n),body #controles #ver-presentacion{--t:#c0ed83;min-height:36px;box-sizing:border-box;padding:6px 14px;border-radius:20px;font:600 13px/1.2 Arial,sans-serif;letter-spacing:.01em;color:var(--t)!important;background:#101f22ee;border:1px solid #84ac6377;box-shadow:none;transition:background .2s,border-color .2s}
+body nav.previas-nl7 a[href]:nth-child(2){--t:#ffda80;border-color:#dbb55880}
+body nav.previas-nl7 a[href]:nth-child(n):is(:hover,:focus-visible){border-color:var(--t);background:#203532;outline-offset:2px}
+body nav.previas-nl7 a[href]::before{background:none;color:inherit;font-size:10px;width:auto;line-height:1}
+body nav.previas-nl7 a[href] span{max-width:none;white-space:nowrap}
+@media(max-width:400px){body nav.previas-nl7 a[href]:nth-child(n){font-size:12px;padding:6px 9px}}
 </style></head>
 <body><div id="tagPT">NEXT LEVEL 7　/　PROFE THANOS</div>
 <div id="msg">Cargando la liguilla…</div>
@@ -137,7 +146,7 @@ body nav.previas-nl7 a[href]:is(:hover,:focus-visible){filter:brightness(1.09);o
 <script src="nl7-cuetes.js?v=1"></script>
 <script>
 if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
- document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=juegos3"><span>PREVIA LIGUILLA</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=juegos3"><span>PREVIA COPA</span></a></nav><div><a href="?vista=cuadro">Cuadro de Liguilla</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=1&v=juegos2"></iframe>';
+ document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=desfile37"><span>Previa Liguilla</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=desfile37"><span>Previa Copa</span></a></nav><div><a href="?vista=cuadro">Cuadro de Liguilla</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=1&v=juegos2"></iframe>';
 }else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={eq:'1894947293',li:'1783955716',es:'979195152'};
@@ -153,7 +162,7 @@ let T={},TN={},tabla=[],B=[],clas=[],sel=null,ronda='Completa',tab='cla',liguill
 const PD={id:'pd',Nombre:'Por definir',Descripción:'',URL:'',Color_Playera:''};
 function armar(eqTxt,liTxt,esTxt){
   T={};TN={};
-  const eqs=objetos(eqTxt).map(e=>({...e,id:e.ID_Equipo}));
+  const eqs=objetos(eqTxt).map(e=>({...e,id:e.ID_Equipo,nombreAudio:e.Nombre}));
   eqs.forEach(e=>{T[e.id]=e;TN[norm(e.Nombre)]=e});
   const activo=e=>norm(e.Status)==='activo';
   /* tabla de clasificación = misma hoja de estadísticas que usa la tabla general */
@@ -674,75 +683,119 @@ const mixer=new THREE.AnimationMixer(model),actions=Object.fromEntries(file.anim
 coach.visible=false
 
 
-let activos=[]
-function guardarPareja(){
- for(const j of activos){
-  grupo.add(j.g);j.g.position.copy(j.origen);j.g.rotation.y=j.angulo;j.g.scale.copy(j.tamano);j.marcha=false
- }
- activos=[]
+const fiesta=window.cuetesNL?.(scene)||{start(){},pause(){},stop(){},update(){}}
+const vozNL=new Audio(), archivosNL={}
+for(const nombre of 'atletico_san_francisco cuervos_fc deportivo_azul diablos galacticos puebla_450 pumas real_alcoholicos real_family_chautenco rivera_fc soldados_del_amor sporting_fc union_8 usg_warriors'.split(' ')){
+ archivosNL[nombre.replaceAll('_','')]='equipos/'+nombre
 }
-function moverJuego(dt){
- const m=escenas[indice],t=reduce?5.8:tiempoEscena
- const [x,z]=posDe2(m)
- const ease=v=>{let p=Math.max(0,Math.min(1,v));return p*p*(3-2*p)}
- const a=ease((t-2.12)/1.02),b=ease((t-5)/1.05)
- coach.position.set(x,0,z+.45);coach.rotation.y=-.33+2.05*a-1.72*b
- stage=t<5.6?'board':'meet'
- entrenador.mode='idle'
- entrenador.actualizarModelo?.(dt)
- activos.forEach((j,i)=>{
-  const side=i?1:-1,p=ease((t-(i?2.65:.12))/1.8)
-  j.g.position.set(x+side*(2.85+1.4*(1-p)),0,z-2.7*(1-p))
-  j.g.rotation.y=-side*(.48+.23*(1-p));j.marcha=p>0&&p<1
-  animarFigura(j,dt)
+Object.assign(archivosNL,{rivera:'equipos/rivera_fc',sporting:'equipos/sporting_fc',cuervos:'equipos/cuervos_fc',realfamily:'equipos/real_family_chautenco',realcoholicos:'equipos/real_alcoholicos',sanfrancisco:'equipos/atletico_san_francisco',warriors:'equipos/usg_warriors',realfamilycuautenco:'equipos/real_family_chautenco'})
+const clipNL=t=>archivosNL[norm(t?.nombreAudio||nombreM(t)).replace(/[^a-z0-9]/g,'')]
+let elenco=[],terminado=false,cola=[],pendiente=false,serie=0
+function narrarNL(){
+ if(!cola.length||enPausa)return
+ const actual=++serie
+ vozNL.src='audio/'+cola.shift()+'.mp3'
+ pendiente=true
+ vozNL.onended=vozNL.onerror=()=>{if(actual!==serie||!pendiente)return;pendiente=false;narrarNL()}
+ sonarNL()
+}
+function sonarNL(){
+ const actual=serie
+ vozNL.play().catch(e=>{
+  if(actual!==serie||enPausa)return
+  if(e.name==='NotAllowedError'){pausaNL(true);$('alternar').textContent='▶ Iniciar con audio'}
+  else if(pendiente)vozNL.onerror()
  })
 }
-function mostrarEscena(){
- guardarPareja()
- tiempoEscena=0
- const m=escenas[indice],[x,z]=posDe2(m)
- grupo.visible=false;scene.add(coach);coach.visible=true
- activos=m.dupla||[]
- for(const j of activos){
-  j.origen=j.g.position.clone();j.angulo=j.g.rotation.y;j.tamano=j.g.scale.clone()
-  scene.add(j.g);j.g.scale.setScalar(1.04)
- }
- objetivo.set(x,0,z);meta.th=0;meta.ph=1.37;meta.d=Math.max(11.5,4.95/(asp()*Math.tan(camera.fov*Math.PI/360)))
- Object.assign(cam,{th:meta.th,ph:meta.ph,d:meta.d});cam.o.copy(objetivo)
- moverJuego(0)
- fiesta.start(z);fiesta.pause(enPausa)
- const lado=t=>'<strong>'+(posDe(t)?posDe(t)+'.º · ':'')+esc(nombreM(t))+'</strong>'
- const ronda=m.r==='Inicial'?'Copa · Ronda inicial':m.r==='Cuartos'?'Liguilla · Cuartos':m.r
- $('diapositiva').innerHTML='<p class="etapa">'+ronda+' · Juego '+(m.i+1)+' · Campo '+filaNL(m)+'</p><div class="duelo">'+lado(m.loc)+'<span class="vs">'+(m.jug?esc(m.gl)+' – '+esc(m.gv):'VS')+'</span>'+lado(m.vis)+'</div>'+((m.pl||m.pv||m.fecha)?'<p>'+(m.pl||m.pv?'Proyección ':'')+esc(m.fecha||'')+'</p>':'')
- $('avance').max=escenas.length;$('avance').value=indice+1
- $('anterior').disabled=indice===0;$('siguiente').disabled=indice===escenas.length-1
- programarEscena()
+function pausaNL(p){
+ enPausa=p;fiesta.pause(p)
+ $('alternar').textContent=p?'Continuar':'Pausar'
+ if(p)vozNL.pause();else if(pendiente)sonarNL();else narrarNL()
 }
-const fiesta=window.cuetesNL?.(scene) || {start(){},stop(){},update(){},pause(){}}
-function programarEscena(){
-  const ultimo=indice===escenas.length-1;
-  $('alternar').textContent=ultimo&&tiempoEscena>=7.6?'Repetir':enPausa?'Continuar':'Pausar';
+function recorridoNL(){
+ const partidos=cruces(),copa=partidos[0].r==='Inicial',tipo=copa?'copa':'liguilla',titulo=copa?'Copa':'Liguilla'
+ elenco=partidos.flatMap(m=>m.dupla.map((j,k)=>({j,m,k,t:k?m.vis:m.loc}))).sort((a,b)=>posDe(a.t)-posDe(b.t))
+ escenas=[{label:titulo+' · Campo 1',nombre:'Next Level 7',clips:['intro_'+tipo]}]
+ elenco.forEach((a,i)=>{
+  const {j}=a
+  a.x=-12+(i-(elenco.length-1)/2)*3.1
+  a.origen=j.g.position.clone();a.angulo=j.g.rotation.y;a.tamano=j.g.scale.clone()
+  scene.add(j.g);j.g.scale.setScalar(1.04)
+  escenas.push({a,label:titulo+' · Desfile · '+(i+1)+' de '+elenco.length,nombre:nombreM(a.t),clips:['entrada_0'+(i===elenco.length-1?8:i+1),clipNL(a.t)]})
+ })
+ escenas.push({label:titulo,nombre:copa?'Ronda inicial':'Cuartos de final',clips:copa?[]:['cuartos']})
+ for(const m of partidos)escenas.push({m,label:titulo+' · Juego '+(m.i+1)+' · Campo '+filaNL(m),nombre:nombreM(m.loc)+'  vs  '+nombreM(m.vis),clips:['partido_0'+(m.i+1),'campo_'+filaNL(m),'enfrentan',clipNL(m.loc),'contra',clipNL(m.vis)]})
+ escenas.push({label:titulo,nombre:'Next Level 7',clips:['cierre_'+tipo]})
+}
+function mostrarEscena(){
+ serie++;vozNL.pause();pendiente=false
+ const e=escenas[indice]
+ tiempoEscena=0;terminado=false
+ const anunciados=escenas.slice(0,indice+1).filter(x=>x.m)
+ const destino=m=>[m.i<2?-18:-6,filaNL(m)===2?Z2:0]
+ for(const a of elenco){
+  const i=elenco.indexOf(a),sale=indice>=i+1
+  const [x,z]=destino(a.m)
+  a.fin=anunciados.some(x=>x.m===a.m)?[x+(a.k?2.8:-2.8),z]:[a.x,sale?-5:-19]
+ }
+ e.fin=e.m?destino(e.m):[coach.position.x,coach.position.z]
+ e.min=e.a?4.8:e.m?6:3;e.quieto=0
+ $('diapositiva').innerHTML='<p class="etapa">'+esc(e.label)+'</p><div class="duelo">'+esc(e.nombre)+'</div>'
+ $('avance').max=escenas.length;$('avance').value=indice+1
+ $('anterior').disabled=!indice;$('siguiente').disabled=indice===escenas.length-1
+ $('alternar').textContent=enPausa?'Continuar':'Pausar'
+ fiesta.start(e.fin[1]);fiesta.pause(enPausa)
+ cola=e.clips.filter(Boolean).map(c=>c.includes('/')?c:'frases/'+c);narrarNL()
+}
+function avanzarNL(g,fin,dt,speed,angulo){
+ const dx=fin[0]-g.position.x,dz=fin[1]-g.position.z,d=Math.hypot(dx,dz)
+ const f=Math.min(1,speed*dt/(d||1))
+ g.position.x+=dx*f;g.position.z+=dz*f
+ const r=d>.05?Math.atan2(dx,dz):angulo
+ g.rotation.y+=Math.atan2(Math.sin(r-g.rotation.y),Math.cos(r-g.rotation.y))*Math.min(1,dt*9)
+ return d>.05
+}
+function moverJuego(dt){
+ const e=escenas[indice]
+ let marcha=avanzarNL(coach,e.fin,dt,5.6,Math.sin(tiempoEscena)*.55)
+ entrenador.mode=marcha?'walk':'idle';stage=e.m?'board':'meet';entrenador.actualizarModelo?.(dt)
+ for(const a of elenco){
+  a.j.marcha=avanzarNL(a.j.g,a.fin,dt,a.fin[1]===Z2?5.6:3.2,a.k?-.35:.35)
+  marcha=marcha||a.j.marcha;animarFigura(a.j,dt)
+ }
+ const foco=e.a?e.a.j.g.position:e.m&&marcha?{x:(coach.position.x+e.m.dupla[0].g.position.x)/2,z:(coach.position.z+e.m.dupla[0].g.position.z)/2}:coach.position
+ const plano=e.m?(marcha?Math.max(24,Math.abs(coach.position.z-e.m.dupla[0].g.position.z)*1.55):13):e.a?14:indice===escenas.length-1?92:36
+ objetivo.set(foco.x,0,plano===92?Z2/2:foco.z)
+ meta.th=0;meta.ph=plano>30?.65:marcha?1:1.3
+ meta.d=plano*Math.max(1,.98/asp())
+ e.quieto=marcha?0:e.quieto+dt
+ if(!enPausa&&e.quieto>1.3&&!pendiente&&!cola.length&&tiempoEscena>=e.min){
+  if(indice+1<escenas.length){indice++;mostrarEscena()}
+  else{terminado=true;pausaNL(true);$('alternar').textContent='Repetir'}
+ }
 }
 $('ver-presentacion').onclick=()=>{
-  escenas=cruces()
-  if(!escenas.length)return
-  document.body.classList.remove('ab','sel')
-  enPausa=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  indice=0;
-  document.body.classList.add('recorrido')
-  camera.clearViewOffset();
-  $('presentacion').hidden=false;
-  mostrarEscena();
-  $('alternar').focus();
-};
-$('anterior').onclick=()=>{if(indice>0){indice--;mostrarEscena()}};
-$('siguiente').onclick=()=>{if(indice<escenas.length-1){indice++;mostrarEscena()}};
+ if(!$('presentacion').hidden||!cruces().length)return
+ document.body.classList.remove('ab','sel');document.body.classList.add('recorrido')
+ camera.clearViewOffset();$('presentacion').hidden=false;grupo.visible=false
+ scene.add(coach);coach.visible=true;coach.position.set(-12,0,0)
+ recorridoNL()
+ for(const a of elenco)a.j.g.position.set(a.x,0,-19)
+ indice=0;enPausa=reduce;mostrarEscena();$('alternar').focus()
+}
+$('anterior').onclick=()=>{if(indice){indice--;mostrarEscena()}}
+$('siguiente').onclick=()=>{if(indice+1<escenas.length){indice++;mostrarEscena()}}
 $('alternar').onclick=()=>{
-  if(indice===escenas.length-1&&tiempoEscena>=7.6){indice=0;enPausa=false;mostrarEscena();return}
-  enPausa=!enPausa;fiesta.pause(enPausa);programarEscena();
-};
-$('salir').onclick=()=>{coach.visible=false;
-  guardarPareja();coach.visible=false;
+ if(terminado){$('salir').click();$('ver-presentacion').click();if(enPausa)pausaNL(false)}
+ else pausaNL(!enPausa)
+}
+$('salir').onclick=()=>{
+ serie++;vozNL.pause();cola=[];pendiente=false
+ for(const a of elenco){
+  const j=a.j;grupo.add(j.g);j.g.position.copy(a.origen);j.g.rotation.y=a.angulo;j.g.scale.copy(a.tamano);j.marcha=false
+ }
+ elenco=[];coach.visible=false
+ if(typeof regresarPT==='function')regresarPT()
   grupo.visible=true;
   camera.setViewOffset(innerWidth,innerHeight,innerWidth>760?-155:0,0,innerWidth,innerHeight);
   $('presentacion').hidden=true;
@@ -760,7 +813,7 @@ function animar(){
   if(!$('presentacion').hidden){
     if(!enPausa)tiempoEscena+=dt;
     moverJuego(enPausa?0:dt)
-    if(!enPausa&&tiempoEscena>=7.6){if(indice<escenas.length-1){indice++;mostrarEscena()}else{enPausa=true;programarEscena()}}
+
   }
   if(!pausado&&grupo.visible)anim.forEach(j=>{j.fase+=dt*2.4;
     if(j.pend)j.g.visible=true;
@@ -788,7 +841,7 @@ function animar(){
     document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;panel()});
     try{await cargarModelo()}catch(e){console.error(e);throw Error('modelo')}
     await dibujar();panel();enfocar('Completa');$('msg').remove();animar();
-    if(!cruces().length||cruces().some(m=>!m.dupla)){
+    if(!cruces().length||cruces().some(m=>!m.dupla||!m.loc||!m.vis)){
       $('ver-presentacion').disabled=true;$('ver-presentacion').textContent='Cruces pendientes'
     }else if(new URLSearchParams(location.search).get('previa')==='1'){
       $('ver-presentacion').click()
