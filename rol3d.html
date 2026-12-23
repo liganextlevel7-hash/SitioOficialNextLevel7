@@ -762,30 +762,54 @@ for(const nombre of 'atletico_san_francisco cuervos_fc deportivo_azul diablos ga
 }
 Object.assign(archivosNL,{rivera:'equipos/rivera_fc',sporting:'equipos/sporting_fc',cuervos:'equipos/cuervos_fc',realfamily:'equipos/real_family_chautenco',realcoholicos:'equipos/real_alcoholicos',sanfrancisco:'equipos/atletico_san_francisco',warriors:'equipos/usg_warriors',realfamilycuautenco:'equipos/real_family_chautenco'})
 
-const vozRol=new Audio()
-let narracion=false, generacionVoz=0
+
+function vozAgenda(fecha,hora){
+ const f=String(fecha||'').trim(), h=String(hora||'').trim()
+ const d=f.match(/^(\d{1,2})[\/.-]0?1[\/.-](?:20)?27$/)||f.match(/^2027-01-(\d\d)$/)
+ const t=h.match(/^(\d{1,2}):00(?::00)?\s*([ap])?\.?\s*m?\.?$/i)
+ const salida=[]
+ if(d&&[3,10,17,24,31].includes(+d[1]))salida.push('domingo','dia_'+d[1].padStart(2,'0'),'enero')
+ if(t){
+  const n=t[2]?+t[1]%12+(/p/i.test(t[2])?12:0):+t[1]
+  if(n>=8&&n<=14)salida.push('hora_'+String(n).padStart(2,'0'))
+ }
+ return salida.map(x=>'horarios/'+x)
+}
+
+const vozRol=new Audio(), salidasRol=new Map()
+let narracion=false,generacionVoz=0
 function silencioRol(){
  generacionVoz++;vozRol.onended=vozRol.onerror=null;vozRol.pause()
+ for(const [p,t] of salidasRol)if(t===Infinity)salidasRol.set(p,tiempo)
 }
-function anunciarRol(partidos){
+function anunciarRol(partidos,entradaNueva=false){
  silencioRol()
  if(!narracion||!partidos.length)return
- const generacion=generacionVoz
- const clips=[]
- for(const p of partidos){
+ const generacion=generacionVoz, doble=partidos.length===2
+ const lista=[...partidos].sort((a,b)=>+campoRol(a)-campoRol(b))
+ const clips=vozAgenda(lista[0].Fecha,lista[0].Hora)
+ if(doble)clips.push('horarios/doble_encuentro')
+ lista.forEach((p,i)=>{
   const a=archivosNL[claveNL(T[p.Equipo_Local]?.Nombre)],b=archivosNL[claveNL(T[p.Equipo_Visita]?.Nombre)]
-  if(!a||!b)continue
+  if(i)clips.push('horarios/simultaneo')
+  if(entradaNueva)salidasRol.set(p,Infinity)
+  clips.push(()=>{
+   if(entradaNueva)salidasRol.set(p,tiempo)
+   if(doble)encuadre(+campoRol(p))
+  })
   const campo=campoRol(p)
   if(!p.previa&&/^[12]$/.test(campo))clips.push('frases/campo_'+campo)
-  clips.push('frases/enfrentan',a,'frases/contra',b)
- }
+  if(a&&b)clips.push('frases/enfrentan',a,'frases/contra',b)
+ })
+ if(doble)clips.push(()=>encuadre(0),'horarios/arrancamos')
  function siguiente(){
-  if(generacion!==generacionVoz||!clips.length)return
-  const url='audio/'+clips.shift()+'.mp3'
+  if(generacion!==generacionVoz)return
+  while(typeof clips[0]==='function')clips.shift()()
+  if(!clips.length)return
   let listo=false
   function avanzar(){if(!listo){listo=true;siguiente()}}
   vozRol.onended=vozRol.onerror=avanzar
-  vozRol.src=url
+  vozRol.src='audio/'+clips.shift()+'.mp3'
   vozRol.play().catch(avanzar)
  }
  siguiente()
@@ -794,9 +818,11 @@ $('vozRol').onclick=()=>{
  narracion=!narracion
  $('vozRol').textContent=narracion?'Voz activada':'Activar voz'
  $('vozRol').setAttribute('aria-pressed',String(narracion))
- anunciarRol(actual)
+ if(!narracion&&actual.length===2)encuadre(0)
+ if(activos.length)anunciarRol(actual)
+ else silencioRol()
 }
-function limpiarRol(){silencioRol();inicioFiesta=0;
+function limpiarRol(){silencioRol();salidasRol.clear();inicioFiesta=0;
  ++turno;grupo.clear();activos=[];actual=[];$('otra').disabled=true;
 }
 function jugado(p){
@@ -825,7 +851,7 @@ function mostrarMarcadores(partidos){
 async function entrada(partidos,porHora=false){
  limpiarRol();const token=turno;
  document.querySelectorAll('#horarios button').forEach(b=>b.setAttribute('aria-pressed',porHora&&b.dataset.min===String(horaMin(partidos[0].Hora))));
- actual=partidos;anunciarRol(partidos);
+ actual=partidos;
  const individual=partidos.length===1;
  encuadre(individual?+campoRol(partidos[0]):0);
  mostrarMarcadores(partidos);
@@ -843,9 +869,10 @@ async function entrada(partidos,porHora=false){
    const origen=new THREE.Vector3(-signo*(2+i*1.85),0,z+banda*25.6);
    const destino=new THREE.Vector3(signo*x,0,z+signo*dz);
    j.g.position.copy(origen);grupo.add(j.g);
-   activos.push({j,origen,destino,signo,espera:(6-i)*.14,duracion:origen.distanceTo(destino)/7.8});
+   activos.push({p,j,origen,destino,signo,espera:(6-i)*.14,duracion:origen.distanceTo(destino)/7.8});
   });
  }
+ anunciarRol(partidos,true);
  $('otra').disabled=false;
  }catch(e){if(token===turno){$('estado').textContent='No se pudo cargar el equipo. Pulsa Entrada para intentar de nuevo.';$('otra').disabled=false}}
 }
@@ -1040,8 +1067,9 @@ function animar(){
  }
  tiempo+=dt;
  enfocar(dt);
- for(const {j,origen,destino,signo,espera,duracion} of activos){
-  const u=reducido?1:THREE.MathUtils.clamp((tiempo-espera)/duracion,0,1);
+ for(const {p,j,origen,destino,signo,espera,duracion} of activos){
+  const salida=salidasRol.get(p)||0;
+  const u=salida===Infinity?0:reducido?1:THREE.MathUtils.clamp((tiempo-salida-espera)/duracion,0,1);
   j.g.position.lerpVectors(origen,destino,u);
   j.g.rotation.y=u<1?Math.atan2(destino.x-origen.x,destino.z-origen.z):signo*Math.PI/2;
   const anda=u>0&&u<1;j.mode=anda?'walk':'idle';

@@ -145,7 +145,7 @@ body nav.previas-nl7 a[href] span{max-width:none;white-space:nowrap}
 <script src="nl7-cuetes.js?v=1"></script>
 <script>
 if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
- document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=contraste39"><span>Previa Liguilla</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=contraste39"><span>Previa Copa</span></a></nav><div><a href="?vista=cuadro">Cuadro de Liguilla</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=1&v=juegos2"></iframe>';
+ document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=horarios40"><span>Previa Liguilla</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=horarios40"><span>Previa Copa</span></a></nav><div><a href="?vista=cuadro">Cuadro de Liguilla</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=1&v=juegos2"></iframe>';
 }else try {
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID={eq:'1894947293',li:'1783955716',es:'979195152'};
@@ -701,6 +701,24 @@ coach.visible=false
 
 
 const fiesta=window.cuetesNL?.(scene)||{start(){},pause(){},stop(){},update(){}}
+
+function vozAgenda(fecha,hora){
+ const f=String(fecha||'').trim(), h=String(hora||'').trim()
+ const d=f.match(/^(\d{1,2})[\/.-]0?1[\/.-](?:20)?27$/)||f.match(/^2027-01-(\d\d)$/)
+ const t=h.match(/^(\d{1,2}):00(?::00)?\s*([ap])?\.?\s*m?\.?$/i)
+ const salida=[]
+ if(d&&[3,10,17,24,31].includes(+d[1]))salida.push('domingo','dia_'+d[1].padStart(2,'0'),'enero')
+ if(t){
+  const n=t[2]?+t[1]%12+(/p/i.test(t[2])?12:0):+t[1]
+  if(n>=8&&n<=14)salida.push('hora_'+String(n).padStart(2,'0'))
+ }
+ return salida.map(x=>'horarios/'+x)
+}
+
+function clipsAgenda(m){
+ const partes=String(m.fecha||'').split(' · ')
+ return vozAgenda(partes[0],partes[1]||partes[0])
+}
 const vozNL=new Audio(), archivosNL={}
 for(const nombre of 'atletico_san_francisco cuervos_fc deportivo_azul diablos galacticos puebla_450 pumas real_alcoholicos real_family_chautenco rivera_fc soldados_del_amor sporting_fc union_8 usg_warriors'.split(' ')){
  archivosNL[nombre.replaceAll('_','')]='equipos/'+nombre
@@ -741,7 +759,7 @@ function recorridoNL(){
   escenas.push({a,label:titulo+' · Desfile · '+(i+1)+' de '+elenco.length,nombre:nombreM(a.t),clips:['entrada_0'+(i===elenco.length-1?8:i+1),clipNL(a.t)]})
  })
  escenas.push({label:titulo,nombre:copa?'Ronda inicial':'Cuartos de final',clips:copa?[]:['cuartos']})
- for(const m of partidos)escenas.push({m,label:titulo+' · Juego '+(m.i+1)+' · Campo '+filaNL(m),nombre:nombreM(m.loc)+'  vs  '+nombreM(m.vis),clips:['partido_0'+(m.i+1),'campo_'+filaNL(m),'enfrentan',clipNL(m.loc),'contra',clipNL(m.vis)]})
+ for(const m of partidos)escenas.push({m,label:titulo+' · Juego '+(m.i+1)+' · Campo '+filaNL(m),nombre:nombreM(m.loc)+'  vs  '+nombreM(m.vis),clips:['partido_0'+(m.i+1),...clipsAgenda(m),'campo_'+filaNL(m),'enfrentan',clipNL(m.loc),'contra',clipNL(m.vis)]})
  escenas.push({label:titulo,nombre:'Next Level 7',clips:['cierre_'+tipo]})
 }
 
