@@ -497,8 +497,10 @@ let carLogosID = {};  // ID_Equipo -> logo
 let carDesc  = {};    // nombre -> descripcion
 let carBajas = new Set();   // nombres con Status = Baja
 let carBajasID = new Set(); // IDs con Status = Baja
-async function cargarCatalogoCarrusel(){
-  const texto = await hojaNL(CAR_EQUIPOS);
+async function cargarCatalogoCarrusel(leer=hojaNL){
+  const texto = await leer(CAR_EQUIPOS);
+  carBajas.clear();
+  carBajasID.clear();
   const filas = texto.trim().split("\n");
   const logosTmp = {}, idNombreTmp = {}, idLogoTmp = {}, descTmp = {};
   for(let i=1;i<filas.length;i++){
@@ -544,12 +546,6 @@ const nlPeticiones = new Map();
 function hojaNL(url){
   if(nlPeticiones.has(url)) return nlPeticiones.get(url);
   const tarea = (async()=>{
-    const clave='nl7-v1:'+url;
-    const guardar = [CAR_ESTADISTICAS,CAR_PARTIDOS,CAR_EQUIPOS].includes(url);
-    if(guardar) try{
-      const dato=JSON.parse(sessionStorage.getItem(clave));
-      if(dato && Date.now()-dato.fecha<60000) return dato.csv;
-    }catch(e){}
     const control=typeof AbortController==='function'?new AbortController():null;
     let reloj;
     try{
@@ -564,7 +560,6 @@ function hojaNL(url){
         },12000)})
       ]);
       if(!csv.includes(',') || /^\s*</.test(csv)) throw Error('CSV inválido');
-      if(guardar) try{sessionStorage.setItem(clave,JSON.stringify({fecha:Date.now(),csv}));}catch(e){}
       return csv;
     }finally{clearTimeout(reloj)}
   })();
@@ -576,8 +571,44 @@ function avisoNL(ids){
   ids.forEach(id=>{document.getElementById('car-'+id).textContent='Datos no disponibles. Recarga para reintentar.'});
 }
 async function cargarCarrusel(){
-  const catalogo=cargarCatalogoCarrusel();
-  const tabla=Promise.all([catalogo,hojaNL(CAR_ESTADISTICAS)]).then(([,tE])=>{
+  const urls=[CAR_EQUIPOS,CAR_ESTADISTICAS,CAR_PARTIDOS];
+  const clave='nl7:portada:v2:'+urls.join('|');
+  const ids=['tabla','resultados','proxima'];
+  function estado(id,mensaje){
+    const nodo=document.getElementById('car-'+id);
+    let aviso=document.getElementById('estado-'+id);
+    if(!mensaje){aviso?.remove();return;}
+    if(!aviso){
+      aviso=document.createElement('small');
+      aviso.id='estado-'+id;
+      aviso.style.cssText='display:block;text-align:center;color:#ffd27a;font-size:12px';
+      nodo.before(aviso);
+    }
+    aviso.textContent=mensaje;
+  }
+  const solicitudes=urls.map(hojaNL);
+  const copia=Promise.all(solicitudes).catch(()=>null);
+  let fecha='';
+  try{
+    const dato=JSON.parse(localStorage.getItem(clave));
+    if(dato && dato.t<=Date.now() && Date.now()-dato.t<86400000 &&
+       Array.isArray(dato.csv) && dato.csv.length===3 &&
+       dato.csv.every(x=>typeof x==='string' && x.includes(',') && !/^\s*</.test(x))){
+      await pintarPortada(url=>Promise.resolve(dato.csv[urls.indexOf(url)]),true);
+      fecha=new Date(dato.t).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'});
+      ids.forEach(id=>estado(id,'Actualizando · '+fecha));
+    }
+  }catch(e){}
+  const ok=await pintarPortada(hojaNL,false,(grupo,bien)=>{
+    if(fecha) grupo.forEach(id=>estado(id,bien?'':'Sin actualizar · '+fecha));
+    else if(!bien) avisoNL(grupo);
+  });
+  const csv=await copia;
+  if(ok && csv) try{localStorage.setItem(clave,JSON.stringify({t:Date.now(),csv}));}catch(e){}
+}
+async function pintarPortada(leer,previa,fin=()=>{}){
+  const catalogo=cargarCatalogoCarrusel(leer);
+  const tabla=Promise.all([catalogo,leer(CAR_ESTADISTICAS)]).then(([,tE])=>{
     const filasE=tE.trim().split('\n'); const equipos=[];
     for(let i=1;i<filasE.length;i++){ const c=filasE[i].split(','); const n=(c[1]||'').trim(); if(n==='Descansa'||!n||carBajas.has(n)) continue; equipos.push({ranking:Number(c[10])||999,nombre:n,pts:Number(c[9])||0}); }
     equipos.sort((a,b)=>a.ranking-b.ranking);
@@ -589,8 +620,8 @@ async function cargarCarrusel(){
     }
     document.getElementById('car-tabla').innerHTML=htmlTabla||'<div class="car-cargando">Sin datos</div>';
     return equipos;
-  }).catch(()=>{avisoNL(['tabla']);return null});
-  const partidos=Promise.all([catalogo,hojaNL(CAR_PARTIDOS)]).then(([,tP])=>{
+  }).then(v=>{fin(['tabla'],true);return v}).catch(()=>{fin(['tabla'],false);return null});
+  const partidos=Promise.all([catalogo,leer(CAR_PARTIDOS)]).then(([,tP])=>{
     const filasP=tP.trim().split('\n'); const jugados=[],programados=[],pendientes=[];
     for(let i=1;i<filasP.length;i++){ const c=filasP[i].split(','); const estado=(c[6]||'').trim(); if(carBajasID.has(Number(c[2]))||carBajasID.has(Number(c[3]))) continue; const local=carEqID[Number(c[2])]||'', visita=carEqID[Number(c[3])]||''; const p={local,visita,gl:c[4]||'',gv:c[5]||'',fecha:(c[8]||'').trim(),hora:(c[9]||'').trim(),cancha:(c[7]||'').trim(),jornada:(c[1]||'').trim()}; if(estado.toLowerCase()==='jugado') jugados.push(p); if(estado.toLowerCase()==='programado') programados.push(p); if(local && visita && ![local,visita].includes('Descansa') && /^(pendiente|aplazad[oa]|pospuest[oa]|atrasad[oa])$/i.test(estado)) pendientes.push(p); }
     function fmtHora12(hora24){
@@ -650,15 +681,16 @@ async function cargarCarrusel(){
       }
       const grupos = armarGruposDe3(filas);
       let idx = 0;
-      function pintarGrupo(i){
+      function pintarGrupo(i,inicial=false){
         const grupo = grupos[i];
         let html = grupo.map((p,j)=> filaHTML(p,tipo) + (j<grupo.length-1?'<hr class="cartel-sep">':'')).join('');
         if(i === grupos.length-1 && equipoDescansa) html += descansaBlockHTML(equipoDescansa);
+        if(inicial){cont.innerHTML=html;cont.style.opacity='1';return;}
         cont.style.opacity = '0';
         setTimeout(()=>{ cont.innerHTML = html; cont.style.opacity = '1'; }, 350);
       }
-      pintarGrupo(0);
-      if(grupos.length > 1){
+      pintarGrupo(0,true);
+      if(!previa && grupos.length > 1){
         window.carruselesActivos[containerId] = setInterval(()=>{
           idx = (idx+1) % grupos.length;
           pintarGrupo(idx);
@@ -714,8 +746,8 @@ async function cargarCarrusel(){
     }
 
     return {programados,pendientes,fechaNum,horaAMinutos,fmtHora12};
-  }).catch(()=>{avisoNL(['resultados','proxima']);return null});
-  Promise.all([catalogo,hojaNL(CAR_JUGADORES),hojaNL(CAR_EVENTOS),hojaNL(CAR_PARTIC),hojaNL(CAR_PARTIDOS)]).then(([,tJ,tEv,tPart,tP])=>{ const filasP=tP.trim().split(String.fromCharCode(10));
+  }).then(v=>{fin(['resultados','proxima'],true);return v}).catch(()=>{fin(['resultados','proxima'],false);return null});
+  if(!previa) Promise.all([catalogo,hojaNL(CAR_JUGADORES),hojaNL(CAR_EVENTOS),hojaNL(CAR_PARTIC),hojaNL(CAR_PARTIDOS)]).then(([,tJ,tEv,tPart,tP])=>{ const filasP=tP.trim().split(String.fromCharCode(10));
     const jugadores=carParseCSV(tJ).filter(jugadorVisibleNL), eventos=carParseCSV(tEv), partic=carParseCSV(tPart);
     const golMap={}, partMap={};
     eventos.filter(e=>e.Tipo_Evento==='Gol').forEach(e=>{golMap[e.Jugador]=(golMap[e.Jugador]||0)+1;});
@@ -738,7 +770,8 @@ async function cargarCarrusel(){
     document.getElementById('car-goles').innerHTML=htmlGoles;
   }).catch(()=>avisoNL(['goles']));
   const [equipos,agenda]=await Promise.all([tabla,partidos]);
-  if(equipos && agenda) datosChatLiga={equipos,...agenda};
+  if(!previa && equipos && agenda) datosChatLiga={equipos,...agenda};
+  return Boolean(equipos && agenda);
 }
 const carCardsOriginal=Array.from(document.querySelectorAll('.card-sec')), carTotal=carCardsOriginal.length;
 let CAR_ANCHO_TARJETA=carCardsOriginal[0].offsetWidth;
