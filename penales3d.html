@@ -6,6 +6,7 @@
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="three.min.js"></script>
+<script src="paisaje-nl7.js?v=1"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
 <script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
@@ -135,7 +136,7 @@ const shadowSize=innerWidth<=760?512:1024;sun.shadow.mapSize.set(shadowSize,shad
 
 (function(){
   const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d'),U=20,X=v=>800+v*U,Z=v=>600+(v+4)*U;
-  for(let i=0;i<16;i++){const gr=x.createLinearGradient(0,0,1600,0);const a1=i%2?'#2a7a2d':'#348a3a',a2=i%2?'#276f2a':'#30823a';gr.addColorStop(0,a1);gr.addColorStop(.5,a2);gr.addColorStop(1,a1);x.fillStyle=gr;x.fillRect(0,i*75,1600,75)}
+  for(let i=0;i<16;i++){const gr=x.createLinearGradient(0,0,1600,0);const a1=i%2?'#47813c':'#548c43',a2=i%2?'#3f7637':'#4a813c';gr.addColorStop(0,a1);gr.addColorStop(.5,a2);gr.addColorStop(1,a1);x.fillStyle=gr;x.fillRect(0,i*75,1600,75)}
   let sd=7;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let n=0;n<9000;n++){x.fillStyle=rr()<.5?'rgba(255,255,255,.05)':'rgba(0,30,0,.08)';x.fillRect(rr()*1600,rr()*1200,1+rr()*2,3+rr()*7)}
   x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=5;x.fillStyle='#fff';
@@ -150,7 +151,7 @@ const shadowSize=innerWidth<=760?512:1024;sun.shadow.mapSize.set(shadowSize,shad
   const lienzo=document.createElement('canvas');lienzo.width=1400;lienzo.height=128
   const ctx=lienzo.getContext('2d')
   for(let i=0;i<14;i++){
-   ctx.fillStyle=i%2?'#2a7a2d':'#348a3a';ctx.fillRect(100*i,0,100,128)
+   ctx.fillStyle=i%2?'#47813c':'#548c43';ctx.fillRect(100*i,0,100,128)
   }
   let sem=7
   const aleatorio=()=>(sem=sem*16807%2147483647)/2147483647
@@ -200,9 +201,7 @@ function tramoMalla(x1,z1,x2,z2){
 tramoMalla(-39,-26,39,-26);tramoMalla(-39,26,39,26);tramoMalla(-39,-26,-39,26);tramoMalla(39,-26,39,26);
 const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE.Float32BufferAttribute(netPoints,3));entorno.add(new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({color:0x355443,transparent:true,opacity:.42})));
 let semilla=1287;function azar(){semilla=(semilla*1664525+1013904223)>>>0;return semilla/4294967296;}
-// Carrizos altos detrás de una portería, como en la referencia.
-const canas=[];for(let i=0;i<190;i++){const z=-22+azar()*44,x=-43-azar()*2,h=4+azar()*4;canas.push(x,0,z,x+(azar()-.5),h,z+(azar()-.5));}
-const caneGeo=new THREE.BufferGeometry();caneGeo.setAttribute('position',new THREE.Float32BufferAttribute(canas,3));entorno.add(new THREE.LineSegments(caneGeo,new THREE.LineBasicMaterial({color:0xb0a260})));
+if(typeof paisajeNextLevel==="function") paisajeNextLevel(scene,[-4])
 // Postes rectos con dos reflectores.
 [[-35,-27],[0,-27],[35,-27],[-35,27],[0,27],[35,27]].forEach(([x,z])=>{
  cilindro(.12,10,metal,x,5,z);
