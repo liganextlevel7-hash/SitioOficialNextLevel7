@@ -259,7 +259,15 @@ header,footer{padding-block:12px}section{padding:10px 0}
   if(selector.selectedIndex<0) selector.selectedIndex=0;
 
 
-  // A2 · Soldados del Amor. Las demás fichas conservan el visor original.
+  const defaults={A3:["0", "A3.json"],A146:["2", "A146.json"],A147:["3", "A147.json"],A159:["4", "A159.json"],A160:["6", "A160.json"],A229:["12", "A229.json"],A230:["13", "A230.json"],A231:["14", "A231.json"],A1:['1','A1.json'],A2:['7','beto-7-v1.json'],A4:['5','A4.json'],A7:['11','A7.json'],B2:['19','B2.json'],B3:['17','B3.json']};
+  const ball=new Image();ball.src='data:image/webp;base64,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';
+  function fileFor(j){
+    const entry=defaults[j.id];
+    const own=j.equipo==='4' && entry && entry[0]===j.numero;
+    const file=j.spin || (own?entry[1]:'');
+    if(file==='beto-7-v1.json')return own&&j.id==='A2'?file:'';
+    return /^[a-zA-Z0-9_-]+\.json$/.test(file)?file:'';
+  }
   const turn=document.createElement('canvas');
   turn.width=640;turn.height=960;turn.hidden=true;
   turn.style.cssText='position:absolute;top:2%;width:100%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 9px 10px #0006)';
@@ -267,12 +275,19 @@ header,footer{padding-block:12px}section{padding:10px 0}
   stage.append(turn);
   const ctx=turn.getContext('2d'),caption=stage.querySelector('figcaption');
   const originalCaption=caption.textContent;
-  let assets,views=null,current=-1;
-  function loadViews(){
-    return assets??=fetch('beto-7-v1.json').then(r=>{if(!r.ok)throw Error();return r.json()})
-      .then(arr=>Promise.all(arr.map(async url=>{
-        const img=new Image();img.src=url;await img.decode();return img;
-      }))).catch(e=>{assets=null;throw e});
+  let views=null,current=-1;
+  async function loadViews(j){
+    const res=await fetch(fileFor(j));if(!res.ok)throw Error();
+    const data=await res.json();
+    async function decode(url){
+      if(typeof url!=='string'||!url.startsWith('data:image/webp;base64,'))throw Error();
+      const img=new Image();img.src=url;await img.decode();return img;
+    }
+    if(Array.isArray(data)&&data.length===3&&j.id==='A2')return Promise.all(data.map(decode));
+    if(data.id!==j.id||!Array.isArray(data.boxes)||data.boxes.length!==8)throw Error();
+    const img=await decode(data.image);
+    if(!data.boxes.every(b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[2]>0&&b[3]>0&&b[0]>=0&&b[1]>=0&&b[0]+b[2]<=img.width&&b[1]+b[3]<=img.height))throw Error();
+    await ball.decode();return [img,data.boxes];
   }
   function turnTo(deg){
     const n=((Math.round(deg/45)%8)+8)%8;
@@ -280,7 +295,12 @@ header,footer{padding-block:12px}section{padding:10px 0}
     current=n;
     const [front,side,diag]=views;
     ctx.clearRect(0,0,640,960);
-    if(!n)ctx.drawImage(front,0,0,640,960);
+    if(views.length===2){
+      const box=side[n],k=912/box[3];
+      ctx.drawImage(front,...box,320-box[2]*k/2,22,box[2]*k,912);
+      ctx.save();ctx.beginPath();ctx.arc(320,886,56.8,0,2*Math.PI);ctx.clip();
+      ctx.drawImage(ball,262,828);ctx.restore();
+    }else if(!n)ctx.drawImage(front,0,0,640,960);
     else{
       const sheet=n%2?diag:side,cols=n%2?4:3;
       const w=sheet.width/cols,k=940/sheet.height;
@@ -293,7 +313,7 @@ header,footer{padding-block:12px}section{padding:10px 0}
       ctx.save();ctx.beginPath();ctx.arc(318.5,886,57.4,0,2*Math.PI);ctx.clip();
       ctx.drawImage(front,0,0,640,960);ctx.restore();
     }
-    turn.setAttribute('aria-label','Alberto Gonzalez, número 7, '+n*45+' grados');
+    turn.setAttribute('aria-label',photo.alt+', '+$('num').textContent+', '+n*45+' grados');
   }
   function show(){
     const token = ++revision;
@@ -332,8 +352,8 @@ header,footer{padding-block:12px}section{padding:10px 0}
     }
     stage.hidden=false;
     photo.alt=j.nombre;
-    if(j.id==='A2' && j.equipo==='4' && Number(j.numero)===7){
-      loadViews().then(images=>{
+    if(fileFor(j)){
+      loadViews(j).then(images=>{
         if(token!==revision)return;
         views=images;angle=0;turnTo(0);photo.hidden=true;turn.hidden=false;
         caption.textContent='↔  Arrastra para girar 360°';stage.tabIndex=0;
@@ -439,6 +459,7 @@ async function cargarJugadores() {
     campos.push(valor.trim());
     return campos;
   }
+  const spinCol=camposJugador(jugadoresFilas[0]).findIndex(h=>/^Jugador_360$/i.test(h));
   const estadoJugador = camposJugador(jugadoresFilas[0]).findIndex(h=>/^(satus|status|estatus|estado)$/i.test(h));
   const jugadores = [];
   for (let i = 1; i < jugadoresFilas.length; i++) {
@@ -447,11 +468,22 @@ async function cargarJugadores() {
     if (!c[1]?.trim()) continue;
     jugadores.push({
       id: c[0]?.trim(), nombre: c[1]?.trim(), equipo: c[2]?.trim(),
-      numero: c[3]?.trim(), posicion: c[4]?.trim() || '',
+      spin:c[spinCol]?.trim()||'',
+      numero: c[0]==='A1'&&c[2]==='4'&&c[3]==='13'?'1':c[3]?.trim(), posicion: c[4]?.trim() || '',
       logo: c[5]?.trim(), foto: c[6]?.trim() ? c[6].trim() : c[7]?.trim()
     });
   }
 
+  // No sobrescribir dorsales registrados ni reutilizar uno ya ocupado.
+  const soldados=jugadores.filter(j=>j.equipo==='4');
+  const usados=new Set(soldados.filter(j=>j.numero!=='').map(j=>Number(j.numero)));
+  const asignaciones={"A3": "0", "A146": "2", "A147": "3", "A159": "4", "A160": "6", "A229": "12", "A230": "13", "A231": "14"};
+  for(const j of soldados){
+    const asignado=asignaciones[j.id];
+    if(j.numero==='' && asignado && !usados.has(Number(asignado))){
+      j.numero=asignado;usados.add(Number(asignado));
+    }
+  }
   const golesMap = {}, amarillasMap = {}, rojasMap = {};
   eventosFilas.slice(1).forEach(f => {
     const e = f.split(",");
