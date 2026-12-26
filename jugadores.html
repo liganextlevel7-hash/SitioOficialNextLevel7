@@ -258,8 +258,47 @@ header,footer{padding-block:12px}section{padding:10px 0}
   selector.value=equipo||list[0]?.jugador.equipo||'';
   if(selector.selectedIndex<0) selector.selectedIndex=0;
 
+
+  // A2 · Soldados del Amor. Las demás fichas conservan el visor original.
+  const turn=document.createElement('canvas');
+  turn.width=640;turn.height=960;turn.hidden=true;
+  turn.style.cssText='position:absolute;top:2%;width:100%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 9px 10px #0006)';
+  turn.setAttribute('role','img');
+  stage.append(turn);
+  const ctx=turn.getContext('2d'),caption=stage.querySelector('figcaption');
+  const originalCaption=caption.textContent;
+  let assets,views=null,current=-1;
+  function loadViews(){
+    return assets??=fetch('beto-7-v1.json').then(r=>{if(!r.ok)throw Error();return r.json()})
+      .then(arr=>Promise.all(arr.map(async url=>{
+        const img=new Image();img.src=url;await img.decode();return img;
+      }))).catch(e=>{assets=null;throw e});
+  }
+  function turnTo(deg){
+    const n=((Math.round(deg/45)%8)+8)%8;
+    if(current===n)return;
+    current=n;
+    const [front,side,diag]=views;
+    ctx.clearRect(0,0,640,960);
+    if(!n)ctx.drawImage(front,0,0,640,960);
+    else{
+      const sheet=n%2?diag:side,cols=n%2?4:3;
+      const w=sheet.width/cols,k=940/sheet.height;
+      ctx.drawImage(sheet,Math.floor((n-1)/2)*w,0,w,sheet.height,320-w*k/2,10,w*k,940);
+      if(n===4){
+        ctx.save();ctx.translate(320,194);ctx.scale(1.02,1.02);
+        const seven=new Path2D('M-48 0 H48 V31 L-3 175 H-37 L15 31 H-18 V44 H-48 Z');
+        ctx.fillStyle='#f8f8f5';ctx.shadowColor='#0005';ctx.shadowBlur=3;ctx.fill(seven);ctx.restore();
+      }
+      ctx.save();ctx.beginPath();ctx.arc(318.5,886,57.4,0,2*Math.PI);ctx.clip();
+      ctx.drawImage(front,0,0,640,960);ctx.restore();
+    }
+    turn.setAttribute('aria-label','Alberto Gonzalez, número 7, '+n*45+' grados');
+  }
   function show(){
     const token = ++revision;
+    views=null;current=-1;turn.hidden=true;caption.textContent=originalCaption;
+    stage.removeAttribute('tabindex');
     tabs.forEach((tab,k)=>tab.classList.toggle('on',group===k));
     selector.hidden = group!==0;
     for(const id of ['prev','next']) $(id).hidden=list.length<2;
@@ -293,6 +332,13 @@ header,footer{padding-block:12px}section{padding:10px 0}
     }
     stage.hidden=false;
     photo.alt=j.nombre;
+    if(j.id==='A2' && j.equipo==='4' && Number(j.numero)===7){
+      loadViews().then(images=>{
+        if(token!==revision)return;
+        views=images;angle=0;turnTo(0);photo.hidden=true;turn.hidden=false;
+        caption.textContent='↔  Arrastra para girar 360°';stage.tabIndex=0;
+      }).catch(()=>{if(token===revision){views=null;turn.hidden=true;photo.hidden=false}});
+    }
     $('nombre').textContent=j.nombre;
     $('num').textContent=j.numero?'#'+j.numero:'';
     $('club').textContent=equipo;
@@ -331,17 +377,25 @@ header,footer{padding-block:12px}section{padding:10px 0}
   $('next').onclick=()=>{i++;show()};
   document.onkeydown=e=>{
     if(root.activeElement===selector)return;
+    if(views&&root.activeElement===stage&&['ArrowRight','ArrowLeft'].includes(e.key)){
+      e.preventDefault();auto=false;label();angle=(current+(e.key==='ArrowRight'?1:-1))*45;turnTo(angle);return;
+    }
     if(e.key==='ArrowRight')$('next').click();
     if(e.key==='ArrowLeft')$('prev').click();
   };
   function label(){$('pause').textContent=auto?'Ⅱ  Pausar giro':'▷  Activar giro'}
   $('pause').onclick=()=>{auto=!auto;label()};
-  stage.onpointerdown=e=>{drag=[e.clientX,angle];stage.setPointerCapture(e.pointerId)};
-  stage.onpointermove=e=>{if(drag)angle=Math.max(-54,Math.min(54,drag[1]+(e.clientX-drag[0])*.35))};
+  stage.onpointerdown=e=>{if(views){auto=false;label()}drag=[e.clientX,angle];stage.setPointerCapture(e.pointerId)};
+  stage.onpointermove=e=>{if(drag&&views){angle=drag[1]+(e.clientX-drag[0])*360/Math.min(365,stage.clientWidth*.85);turnTo(angle)}else if(drag)angle=Math.max(-54,Math.min(54,drag[1]+(e.clientX-drag[0])*.35))};
   stage.onlostpointercapture=()=>drag=null;
   function loop(t){
     const dt=Math.min(50,t-last);
     last=t;
+    if(views){
+      if(auto&&!drag)angle=(angle+dt*.045)%360;
+      turnTo(angle);
+      frame=requestAnimationFrame(loop);return;
+    }
     if(auto&&!drag){
       phase+=dt*.00082;
       angle+=(25*Math.sin(phase)-angle)*dt*.006;
