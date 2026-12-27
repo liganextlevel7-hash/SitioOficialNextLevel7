@@ -6,7 +6,7 @@
 <title>Partidos 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="paisaje-nl7.js?v=2"></script>
+<script src="paisaje-nl7.js?v=visita21"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
 <script src="futbolistas-next-level.js?v=abiertas4"></script>
@@ -118,7 +118,16 @@ const juegoTexto=(p,t)=>NL7Juegos.etiqueta(p,p.Equipo_Local===t.id?'local':'visi
 const resumenTexto=t=>{const {r,contado,b}=resumenEquipo(t);return `${r.jugados} jugados${contado?' + 1 contado':''} · ${b.especial?'Meta por definir':b.faltan+' por jugar para completar 15'}`};
 
 /* ---------- escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.25:2));renderer.setSize(innerWidth,innerHeight);
+function iniciarVistaNL(){
+ try{return new THREE.WebGLRenderer({antialias:true})}
+ catch(error){
+ const aviso=document.getElementById('msg')||document.body.appendChild(document.createElement('div'))
+ aviso.style.cssText='position:fixed;inset:0;display:grid;place-content:center;padding:24px;z-index:99999;background:#12271d;color:white;text-align:center'
+ aviso.innerHTML='Para ver la cancha 3D, activa la aceleración gráfica en tu navegador.<br><a style="color:#c3ff82" href="partidos.html">Consultar partidos sin 3D</a>'
+ throw error
+ }
+}
+const renderer=iniciarVistaNL();renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.25:2));renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x81b9df);scene.fog=new THREE.Fog(0x81b9df,165,365);
 const camera=new THREE.PerspectiveCamera(innerWidth<=760?65:46,innerWidth/innerHeight,.5,750);
@@ -453,7 +462,7 @@ async function jugarPartido(id){
   elegir(null);document.body.classList.remove('ab');
   SIM={busy:true,p};
   partido3D.position.z=aficion.position.z=zRol(p);
-  sun.position.z=25+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
+  sun.position.z=89+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
   $('campoSim').textContent=nombreCampo(p);
   document.body.classList.remove('sel','ab','resultados-abiertos');const sesion=SIM;$('sP').textContent='Pausar';document.body.classList.add('sim');grupo.visible=false;
   const mk=async(t,e)=>{const dir=e?-1:1,pj=[];
@@ -478,7 +487,7 @@ async function jugarPartido(id){
   aviso(jug?'¡Inicia el partido!':'Aún sin resultado<br><small>Demostración sin goles</small>',2200);
 }
 function salirPartido(repetir=false){if(!SIM)return;const anterior=SIM;SIM.run=false;SIM=null;while(sg.children.length)sg.remove(sg.children[0]);balon.visible=false;grupo.visible=true;porra.colores(null,null);cheerG[0]=cheerG[1]=0;
-  document.body.classList.remove('sim');$('gol').classList.remove('on');aficion.position.z=0;sun.position.z=25;sun.target.position.z=0;sun.target.updateMatrixWorld();
+  document.body.classList.remove('sim');$('gol').classList.remove('on');aficion.position.z=0;sun.position.z=89;sun.target.position.z=0;sun.target.updateMatrixWorld();
   if(repetir===true)return;
   vistaCampos();
 }
