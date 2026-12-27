@@ -179,7 +179,7 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <button id="btnL">Equipos</button><button id="vistaGeneral" class="panel">↺ Vista general</button>
 <aside id="lado" class="panel"><div id="tabs"></div><div id="cont"></div></aside>
 <aside id="card" class="panel"></aside>
-<script src="paisaje-nl7.js?v=visita21"></script>
+<script src="paisaje-v27.js"></script>
 <script src="juegos-control.js?v=20261101-carta"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
@@ -333,7 +333,7 @@ function ambienteNL(n=0){
  const cielo=[0x81b9df,0x04091e,0x585799,0x270413][n];
  scene.background.set(cielo);scene.fog.color.set(n?cielo:0xe1ecee);scene.fog.near=n?90:125;scene.fog.far=n?200:435;
  const cieloVisita=scene.getObjectByName('cieloVisita')
- if(cieloVisita)cieloVisita.material.uniforms.night.value=n?.87:0;
+ if(scene.userData.cambiarLuz27)scene.userData.cambiarLuz27(n);else if(cieloVisita)cieloVisita.material.uniforms.night.value=n?.87:0;
  const fondo=scene.getObjectByName('fondoNL');
  if(fondo)fondo.material.color.set([0xffffff,0x49566b,0x8683a3,0x946965][n]);
  sun.color.set([0xfff4d6,0xffefc0,0xffd7cf,0xffe1bc][n]);
@@ -462,7 +462,7 @@ const nombreCampo=p=>p.previa?'Vista previa · cancha por definir':campoRol(p)?'
     x.beginPath();if(s>0)x.arc(cx,460,95,-.82,.82);else x.arc(cx,460,95,Math.PI-.82,Math.PI+.82);x.stroke()});
   [[m,m,0],[1360,m,Math.PI/2],[1360,880,Math.PI],[m,880,Math.PI*1.5]].forEach(([cx,cy,a0])=>{x.beginPath();x.arc(cx,cy,14,a0,a0+Math.PI/2);x.stroke()});
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:t,roughness:.95}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;campoBase.add(f);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:t,roughness:.95}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;f.name="pasto27";campoBase.add(f);
   const netC=document.createElement('canvas');netC.width=netC.height=32;const nx=netC.getContext('2d');nx.strokeStyle='rgba(255,255,255,.9)';nx.lineWidth=2;nx.strokeRect(0,0,32,32);
   const netT=new THREE.CanvasTexture(netC);netT.wrapS=netT.wrapT=THREE.RepeatWrapping;netT.anisotropy=4;
   const netMat=new THREE.MeshBasicMaterial({map:netT,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false});
@@ -1075,7 +1075,7 @@ function animar(){
  scene.fog.far=scene.fog.near+(temaActual>0?110:200);
  camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.d*Math.cos(cam.ph)+1.5,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   camera.lookAt(cam.o.x,equipoRuta&&!SIM&&pantallaMovil.matches?3.1:sel?2:0,cam.o.z);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
-  animarNL();renderer.render(scene,camera);
+  animarNL();renderNL27(renderer,scene,camera);
 }
 
 new ResizeObserver(ajustarCancha).observe($('cancha'));
