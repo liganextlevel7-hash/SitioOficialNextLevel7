@@ -179,7 +179,7 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <button id="btnL">Equipos</button><button id="vistaGeneral" class="panel">↺ Vista general</button>
 <aside id="lado" class="panel"><div id="tabs"></div><div id="cont"></div></aside>
 <aside id="card" class="panel"></aside>
-<script src="paisaje-nl7.js?v=2"></script>
+<script src="paisaje-nl7.js?v=visita21"></script>
 <script src="juegos-control.js?v=20261101-carta"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
@@ -202,7 +202,16 @@ const resumenTexto=t=>{const {r,contado,b}=resumenEquipo(t);return `${r.jugados}
 
 const pantallaMovil=matchMedia("(max-width:760px), (orientation:landscape) and (max-height:500px) and (pointer:coarse)");
 /* ---------- escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,pantallaMovil.matches?1.5:2));renderer.setSize(innerWidth,innerHeight,false);
+function iniciarVistaNL(){
+ try{return new THREE.WebGLRenderer({antialias:true})}
+ catch(error){
+ const aviso=document.getElementById('msg')||document.body.appendChild(document.createElement('div'))
+ aviso.style.cssText='position:fixed;inset:0;display:grid;place-content:center;padding:24px;z-index:99999;background:#12271d;color:white;text-align:center'
+ aviso.innerHTML='Para ver la cancha 3D, activa la aceleración gráfica en tu navegador.<br><a style="color:#c3ff82" href="partidos.html">Consultar partidos sin 3D</a>'
+ throw error
+ }
+}
+const renderer=iniciarVistaNL();renderer.setPixelRatio(Math.min(devicePixelRatio,pantallaMovil.matches?1.5:2));renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('cancha').append(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x81b9df);scene.fog=new THREE.Fog(0x81b9df,165,365);
 const camera=new THREE.PerspectiveCamera(pantallaMovil.matches?65:46,innerWidth/innerHeight,.5,750);
@@ -322,7 +331,9 @@ function ambienteNL(n=0){
  document.body.dataset.torneo=n;
  document.body.style.setProperty('--acento',colorNL[n]);
  const cielo=[0x81b9df,0x04091e,0x585799,0x270413][n];
- scene.background.set(cielo);scene.fog.color.set(cielo);scene.fog.near=n?90:165;scene.fog.far=n?200:365;
+ scene.background.set(cielo);scene.fog.color.set(n?cielo:0xe1ecee);scene.fog.near=n?90:125;scene.fog.far=n?200:435;
+ const cieloVisita=scene.getObjectByName('cieloVisita')
+ if(cieloVisita)cieloVisita.material.uniforms.night.value=n?.87:0;
  const fondo=scene.getObjectByName('fondoNL');
  if(fondo)fondo.material.color.set([0xffffff,0x49566b,0x8683a3,0x946965][n]);
  sun.color.set([0xfff4d6,0xffefc0,0xffd7cf,0xffe1bc][n]);
@@ -515,7 +526,7 @@ paisajeNextLevel(scene,[0,Z2]);
  ctx.fillStyle='#393a40';ctx.fillRect(0,0,2,128);
  const trama=new THREE.CanvasTexture(tela);trama.encoding=THREE.sRGBEncoding;
  trama.wrapS=THREE.RepeatWrapping;trama.repeat.x=7;trama.anisotropy=4;
- const lona=new THREE.MeshBasicMaterial({map:trama,fog:false,side:THREE.DoubleSide});
+ const lona=new THREE.MeshLambertMaterial({map:trama,fog:false,side:THREE.DoubleSide});
  const plano=new THREE.PlaneGeometry(35,3.61);
  const frente=new THREE.BufferGeometry();
  frente.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-3.32,0,1.41,0,0,0,3.32],3));
@@ -523,7 +534,7 @@ paisajeNextLevel(scene,[0,Z2]);
  for(const z of [29.5,Z2/2]){
   for(const lado of [-1,1]){
    const cubierta=new THREE.Mesh(plano,lona);
-   cubierta.rotation.x=-Math.PI/2+lado*.4; cubierta.position.set(17.5,4.9,z+lado*1.65);scene.add(cubierta);
+   cubierta.rotation.x=-Math.PI/2+lado*.4; cubierta.position.set(17.5,4.9,z+lado*1.65);cubierta.castShadow=true;scene.add(cubierta);
    pieza3d(0x020203,17.5,4.05,z+lado*3.31,35,.34,.07);
    for(const x of [0,17.5,35]){
     pieza3d(0xaeb4b3,x,2.1,z+lado*3.2,.14,4.2,.14);
@@ -890,7 +901,7 @@ async function jugarPartido(id){
   panorama=false;++versionRuta;detenerRuta();viaje=null;
   SIM={busy:true,p,origen:equipoRuta,paso};
   partido3D.position.z=aficion.position.z=zRol(p);
-  sun.position.z=25+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
+  sun.position.z=89+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
   $('campoSim').textContent=nombreCampo(p);
   document.body.classList.remove('sel','ab','resultados-abiertos');const sesion=SIM;$('sP').textContent='Pausar';document.body.classList.add('sim');grupo.visible=false;
   const mk=async(t,e)=>{const dir=e?-1:1,pj=[];
@@ -915,7 +926,7 @@ async function jugarPartido(id){
   aviso(jug?'¡Inicia el partido!':'Aún sin resultado<br><small>Demostración sin goles</small>',2200);
 }
 function salirPartido(repetir=false){if(!SIM)return;const anterior=SIM;SIM.run=false;SIM=null;while(sg.children.length)sg.remove(sg.children[0]);balon.visible=false;grupo.visible=true;porra.colores(null,null);cheerG[0]=cheerG[1]=0;
-  document.body.classList.remove('sim');$('gol').classList.remove('on');aficion.position.z=0;sun.position.z=25;sun.target.position.z=0;sun.target.updateMatrixWorld();
+  document.body.classList.remove('sim');$('gol').classList.remove('on');aficion.position.z=0;sun.position.z=89;sun.target.position.z=0;sun.target.updateMatrixWorld();
   if(repetir===true)return;
   if(anterior.origen){document.body.classList.add('sel');mostrarPaso(anterior.paso,false)}
   else dibujarClasificacion();
