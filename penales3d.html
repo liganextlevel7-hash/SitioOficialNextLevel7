@@ -6,7 +6,7 @@
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="three.min.js"></script>
-<script src="paisaje-nl7.js?v=2"></script>
+<script src="paisaje-nl7.js?v=visita21"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
 <script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
@@ -182,8 +182,6 @@ if(typeof paisajeNextLevel==="function") paisajeNextLevel(scene,[-4]);
  for(const a of [-1,1]){const box=new THREE.Mesh(new THREE.BoxGeometry(.85,.65,.2),new THREE.MeshStandardMaterial({color:0x45554e}));box.position.set(x+a*.48,10,z);box.rotation.x=.3;entorno.add(box);const face=new THREE.Mesh(new THREE.PlaneGeometry(.68,.48),new THREE.MeshBasicMaterial({color:0xe4eeee}));face.position.set(x+a*.48,10,z+.12);face.rotation.x=.3;entorno.add(face);}
 });
 // Nubes suaves, sin texturas externas.
-const nubeGeo=new THREE.SphereGeometry(1,10,7),nubeMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75});
-for(let i=0;i<12;i++){const g=new THREE.Group();g.position.set(-130+azar()*260,45+azar()*25,-100+azar()*140);for(let k=0;k<4;k++){const m=new THREE.Mesh(nubeGeo,nubeMat);m.position.set(k*5,azar()*2,0);m.scale.set(7,2.5+azar()*2,4);g.add(m);}scene.add(g);}
 
 
 const bola=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}));bola.castShadow=true;scene.add(bola);
