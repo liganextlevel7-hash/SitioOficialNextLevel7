@@ -3,12 +3,12 @@ function pastoNL(ctx,w,h,franjas=true){
  let sem=193
  const rnd=()=>((sem=sem*16807%2147483647)/2147483647)
  ctx.save()
- ctx.fillStyle=franjas?'#397538':'#446d33';ctx.fillRect(0,0,w,h)
+ ctx.fillStyle=franjas?'#346f31':'#497934';ctx.fillRect(0,0,w,h)
  if(franjas)for(let i=0;i<14;i++){
   ctx.fillStyle=i%2?'#ffffff0c':'#0e3c1f12'
   ctx.fillRect(i*w/14,0,w/14+.5,h)
  }
- for(const [n,alpha] of [[23,.20],[115,.21],[410,.31]]){
+ for(const [n,alpha] of [[19,.23],[96,.32],[360,.39]]){
   const c=document.createElement('canvas');c.width=n;c.height=Math.round(n*h/w)
   const g=c.getContext('2d'),im=g.createImageData(n,c.height)
   for(let i=0;i<im.data.length;i+=4){
@@ -136,7 +136,7 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
   }
   let tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding
   let mat=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,alphaTest:.28})
-  let leaves=new THREE.InstancedMesh(new THREE.PlaneGeometry(),mat,5800);leaves.count=0;leaves.castShadow=false;scene.add(leaves);clusters.push(leaves)
+  let leaves=new THREE.InstancedMesh(new THREE.PlaneGeometry(),mat,3200);leaves.count=0;leaves.castShadow=innerWidth>760;scene.add(leaves);clusters.push(leaves)
  }
  for(const [x,z] of arboles){
   const h=8.8+azar()*4.3,w=4.3+azar()*2.3,V=THREE.Vector3
@@ -153,7 +153,7 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
       let twig=end.clone().add(new V(Math.sin(a)*d,azar()*1.35,-Math.cos(a)*d))
       branch(end,twig,.032)
     }
-    for(let j=0;j<(innerWidth<760?4:8);j++){
+    for(let j=0;j<(innerWidth<760?5:9);j++){
      let l=clusters[Math.min(2,Math.floor(azar()*2+i/19))]
      obj.position.copy(end).add(new V(azar()*2-1,azar()*1.8-.9,azar()*2-1))
      obj.rotation.set(azar()*3.14,azar()*6.28,azar()*3.14)
@@ -191,6 +191,7 @@ for(let n=0;n<74000;n++){
 const micro=new T.CanvasTexture(fibras.canvas);micro.wrapS=micro.wrapT=T.RepeatWrapping;micro.anisotropy=8
 scene.traverse(o=>{
  if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width>=36&&o.material.map&&o.rotation.x===-Math.PI/2){
+ o.material.roughness=.97;
  o.material.onBeforeCompile=shader=>{
  shader.uniforms.blades={value:micro}
  shader.vertexShader='varying vec2 groundXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n groundXZ=(modelMatrix*vec4(position,1.)).xz;')
@@ -215,4 +216,44 @@ scene.traverse(o=>{
  }
  piezas(0xb47a43,[-.29,0,.29].map(d=>[0,.76,d,1.46,.11,.27]))
  piezas(0x323934,[-.46,.46].flatMap(x=>[[x,.65,0,.09,.11,.82],[x,.32,.31,.09,.64,.09],[x,.32,-.31,.09,.64,.09]]))
+
+ const sun=scene.children.find(o=>o.isDirectionalLight)
+ const ambient=scene.children.find(o=>o.isHemisphereLight)
+ if(sun){
+  sun.position.set(-99,165,89);sun.intensity=1.43
+  const px=innerWidth<=760?1024:2048
+  sun.shadow.mapSize.set(px,px)
+  Object.assign(sun.shadow.camera,{left:-110,right:110,bottom:-110,top:110,near:2,far:410})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.bias=-.00016;sun.shadow.normalBias=.035
+ }
+ if(ambient){ambient.color.set(0xfff9ee);ambient.groundColor.set(0xa2b991);ambient.intensity=.82}
+ scene.fog=new T.Fog(0xe1ecee,125,435)
+const hills11=new T.BufferGeometry(),verts11=[]
+for(let i=0;i<=300;i++){let a=i*Math.PI/150,r=305+Math.sin(a*7)*14,h=23+11*Math.sin(5*a)+6*Math.sin(13*a)+azar()*3
+ verts11.push(Math.sin(a)*r,-3,Math.cos(a)*r,Math.sin(a)*r,h,Math.cos(a)*r)}
+hills11.setAttribute('position',new T.Float32BufferAttribute(verts11,3));hills11.setIndex(Array.from({length:600},(_,i)=>[i,i+1,i+2]).flat())
+const ridge=new T.Mesh(hills11,new T.MeshBasicMaterial({color:0x617b80,side:T.DoubleSide}));scene.add(ridge)
+const sky11=new T.Mesh(new T.SphereGeometry(580,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{night:{value:0}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w;}',fragmentShader:`varying vec3 v;uniform float night;
+float hash(vec2 p){return fract(sin(dot(p,vec2(41.2,63.7)))*4135.37);}
+float noise(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+vec2(1)),b.x),b.y);}
+void main(){vec3 d=normalize(v);float h=max(0.,d.y);vec2 p=d.xz/(h+.055)*3.;float f=noise(p)*.58+noise(p*2.4)*.28+noise(p*5.)*.14;
+vec3 c=mix(vec3(.98,.91,.79),vec3(.17,.5,.84),pow(h,.48));c=mix(c,vec3(1.,.98,.94),smoothstep(.51,.8,f)*.78);float s=max(0.,dot(d,normalize(vec3(-99,165,89))));c+=vec3(1.,.85,.62)*(pow(s,42.)*.34+pow(s,2300.));gl_FragColor=vec4(mix(c,mix(vec3(.16,.22,.35),vec3(.012,.024,.085),pow(h,.37))+pow(s,4500.),night),1.);}`}))
+scene.add(sky11)
+ sky11.renderOrder=-100;sky11.frustumCulled=false;sky11.name='cieloVisita'
+ const sombra=lienzo(128)
+ const grad=sombra.createRadialGradient(64,64,0,64,64,64)
+ grad.addColorStop(0,'rgba(12,29,9,.48)');grad.addColorStop(.57,'rgba(12,29,9,.23)');grad.addColorStop(1,'rgba(12,29,9,0)')
+ sombra.fillStyle=grad;sombra.fillRect(0,0,128,128)
+ const soft=new T.MeshBasicMaterial({map:new T.CanvasTexture(sombra.canvas),transparent:true,depthWrite:false})
+ const huellas=[]
+ for(const [x,z] of arboles)huellas.push([x+2.5,z-2.4,16,13])
+ for(let i=0;i<15;i++)huellas.push([-42,centros[0]-27+i*3.8,9,7])
+ huellas.push([-25,40,12,9])
+ for(const [x,z] of plazas)huellas.push([x+.15,z-.14,2.6,1.9])
+ const sombras=new T.InstancedMesh(new T.PlaneGeometry(),soft,huellas.length)
+ huellas.forEach(([x,z,w,h],i)=>{obj.position.set(x,-.039,z);obj.rotation.set(-Math.PI/2,0,0);obj.scale.set(w,h,1);obj.updateMatrix();sombras.setMatrixAt(i,obj.matrix)})
+ scene.add(sombras)
+ juegos.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
+ trunks.castShadow=reeds.castShadow=true
 }
