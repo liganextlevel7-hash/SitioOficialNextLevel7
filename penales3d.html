@@ -75,7 +75,7 @@ body.sel #card{display:block}
 <style>#ctl{max-width:98vw;white-space:nowrap}@media(max-width:500px){#ctl button{padding:5px 7px;font-size:11px}}</style></head>
 <body>
 <div id="msg">Cargando a los mejores…</div>
-<div id="top"><h1>Penales Next Level 7</h1><p>Los 5 mejores goleadores contra los 5 mejores porteros · toca a un jugador para ver sus estadísticas</p></div>
+<div id="top"><h1>Penales Next Level 7</h1><p>Los 5 mejores goleadores contra los 5 mejores porteros de equipos distintos · toca a un jugador para ver sus estadísticas</p></div>
 <div id="marc" class="panel"><div>Goleadores<b id="sG">0</b></div><div><small id="sN">Penal 0</small></div><div class="p">Porteros<b id="sP">0</b></div></div>
 <nav id="nav"><a class="nb" href="jugadores.html" title="Volver a Jugadores"><span aria-hidden="true">←</span><svg viewBox="0 0 32 40" aria-hidden="true"><rect x="4" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="24" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="10" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="17" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="9" y="14" width="14" height="14" rx="2" fill="#5eb50d"/><circle cx="16" cy="7" r="6" fill="#f1c9a0"/><path d="M10 6a6 6 0 0 1 12 0z" fill="#1a1410"/></svg><span class="t">Jugadores</span></a><a class="nb" href="index.html" title="Ir al inicio del portal"><span aria-hidden="true">🏠</span><span class="t">Inicio</span></a></nav>
 <button id="btnL">Jugadores</button>
@@ -116,7 +116,17 @@ function calcular(ju,pr,ev,pa){
       else if(k=='amarilla')s.am++;else if(k=='roja')s.ro++})});
   const all=Object.values(S);all.forEach(s=>{s.n=s.pj.size;Object.values(s.gp).forEach(n=>{if(n>=3)s.hat++})});
   TOP=all.filter(s=>s.g>0).sort((a,b)=>b.g-a.g).slice(0,5);   // igual que jugadores.js
-  KEE=all.filter(s=>s.porte&&s.cm.size).sort((a,b)=>a.conc-b.conc||a.conc/a.cm.size-b.conc/b.cm.size||b.cm.size-a.cm.size).slice(0,5);   // igual que jugadores.js: menos goles recibidos, luego promedio, luego más partidos
+  const clasificados=all.filter(s=>s.porte&&s.cm.size).sort((a,b)=>a.conc-b.conc||a.conc/a.cm.size-b.conc/b.cm.size||b.cm.size-a.cm.size);
+  // Respetar el orden de la tabla y tomar al primer portero de cada equipo.
+  const equiposEnPorteria=new Set();
+  KEE=[];
+  for(const portero of clasificados){
+    const equipo=String(portero.j.Equipo).trim();
+    if(equiposEnPorteria.has(equipo))continue;
+    equiposEnPorteria.add(equipo);
+    KEE.push(portero);
+    if(KEE.length===5)break;
+  }
 }
 
 /* ---------- escena ---------- */
