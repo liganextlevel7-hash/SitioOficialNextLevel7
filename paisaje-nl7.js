@@ -1,12 +1,95 @@
+// Variación de tono a tres escalas para conservar textura en la vista aérea.
+function pastoNL(ctx,w,h,franjas=true){
+ let sem=193
+ const rnd=()=>((sem=sem*16807%2147483647)/2147483647)
+ ctx.save()
+ ctx.fillStyle=franjas?'#397538':'#446d33';ctx.fillRect(0,0,w,h)
+ if(franjas)for(let i=0;i<14;i++){
+  ctx.fillStyle=i%2?'#ffffff0c':'#0e3c1f12'
+  ctx.fillRect(i*w/14,0,w/14+.5,h)
+ }
+ for(const [n,alpha] of [[23,.20],[115,.21],[410,.31]]){
+  const c=document.createElement('canvas');c.width=n;c.height=Math.round(n*h/w)
+  const g=c.getContext('2d'),im=g.createImageData(n,c.height)
+  for(let i=0;i<im.data.length;i+=4){
+   const v=rnd()
+   im.data[i]=13+v*112;im.data[i+1]=60+v*112;im.data[i+2]=27+v*44;im.data[i+3]=255
+  }
+  g.putImageData(im,0,0);ctx.globalAlpha=alpha;ctx.drawImage(c,0,0,w,h)
+ }
+ ctx.globalAlpha=.28
+ for(let i=0;i<62000;i++){
+  ctx.fillStyle=i%2?'#bacf77':'#103923'
+  ctx.fillRect(rnd()*w,rnd()*h,.5+rnd(),1+rnd()*4)
+ }
+ ctx.restore()
+}
 // Vegetación y césped del recorrido Next Level 7
 function paisajeNextLevel(scene,centros){
  const T=THREE,obj=new T.Object3D()
  let seed=1287
  function azar(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
  function lienzo(n){const c=document.createElement('canvas');c.width=c.height=n;return c.getContext('2d')}
- const fondo=Math.min(...centros)-40
- const arboles=Array.from({length:9},(_,i)=>[-41+i*10,fondo-azar()*6])
- for(const z of centros)arboles.push([-52,z-19],[-51,z+11])
+
+ const arboles=Array.from({length:9},(_,i)=>[-46-azar()*2,(centros.length===2?-31:-32)-i*7.2])
+ if(centros.length===1)for(let i=0;i<6;i++)arboles[i]=[-39+i*13,-46]
+ const base=lienzo(512)
+ pastoNL(base,512,512,false)
+ const texBase=new T.CanvasTexture(base.canvas)
+ texBase.encoding=T.sRGBEncoding;texBase.wrapS=texBase.wrapT=T.RepeatWrapping
+ texBase.repeat.set(22,22);texBase.anisotropy=8
+ const terreno=new T.Mesh(new T.PlaneGeometry(460,460),new T.MeshStandardMaterial({map:texBase,roughness:1}))
+ terreno.rotation.x=-Math.PI/2;terreno.position.y=-.055;terreno.name='fondoNL';terreno.receiveShadow=true;scene.add(terreno)
+ const entorno=scene
+// Juego infantil azul con techo rojo, al costado de la cancha.
+const azul=new THREE.MeshStandardMaterial({color:0x0877c9,roughness:.6}),amarillo=new THREE.MeshStandardMaterial({color:0xe8ba29,roughness:.6});
+const juegos=new THREE.Group();juegos.position.set(-26,0,40);entorno.add(juegos);
+function pieza(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);juegos.add(m);return m;}
+for(const x of [-.9,.9])for(const z of [-.9,.9])pieza(new THREE.CylinderGeometry(.06,.06,3.5,6),amarillo,x,1.75,z);
+pieza(new THREE.BoxGeometry(2,.12,2),azul,0,2.1,0);const roof=pieza(new THREE.ConeGeometry(1.7,.9,4),new THREE.MeshStandardMaterial({color:0xb42d25}),0,4,0);roof.rotation.y=Math.PI/4;
+
+const coral=new THREE.MeshStandardMaterial({color:0xd62b22,roughness:.43})
+const tubo13=(a,b,r,m)=>{
+ const v=new THREE.Vector3(...a),w=new THREE.Vector3(...b),d=w.clone().sub(v),p=v.clone().lerp(w,.5)
+ const o=pieza(new THREE.CylinderGeometry(r,r,d.length(),12),m,p.x,p.y,p.z)
+ o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())
+}
+const perfil=new THREE.CatmullRomCurve3([[0,2.14,.9],[0,2.09,1.36],[0,1.15,2.56],[0,.32,3.7],[0,.24,4.4]].map(a=>new THREE.Vector3(...a))).getPoints(26)
+for(let i=1;i<perfil.length;i++){
+ const a=perfil[i-1],b=perfil[i]
+ for(let k of [-1,0,1]){
+ const p=pieza(new THREE.BoxGeometry(k?.078:.88,k?.26:.085,a.distanceTo(b)+.029),k?coral:azul,-.47+k*.429,(a.y+b.y)/2+(k?.095:0),(a.z+b.z)/2)
+ p.rotation.x=Math.atan2(a.y-b.y,b.z-a.z)
+ }}
+
+
+const ang15=Math.atan2(2.12,1.78),len15=Math.hypot(2.12,1.78)
+const chapa15=new THREE.MeshStandardMaterial({color:0xc02e24,metalness:.17,roughness:.44})
+const lamina=pieza(new THREE.BoxGeometry(len15,.051,.94),chapa15,1.84,1.068,0)
+lamina.rotation.z=-ang15
+for(let i=1;i<=9;i++){
+ const u=i/10,xx=.95+1.78*u,yy=2.128-2.12*u
+ const liston=pieza(new THREE.BoxGeometry(.095,.071,.803),coral,xx+.04,yy+.039,0)
+ liston.rotation.z=-ang15
+ for(let d of [-1,1])pieza(new THREE.BoxGeometry(.045,.045,.026),chapa15,xx+.033,yy+.027,d*.405)
+}
+for(let d of [-1,1]){
+ const z=d*.47
+ tubo13([.94,2.13,z],[2.73,.012,z],.037,coral)
+ tubo13([.94,3.02,z],[2.73,.9,z],.037,amarillo)
+ for(let t of [0,.5,1])tubo13([.94+1.79*t,2.13-2.12*t,z],[.94+1.79*t,3.02-2.12*t,z],.032,amarillo)
+}
+
+pieza(new THREE.BoxGeometry(1.86,1.29,.09),coral,0,2.84,-.92)
+pieza(new THREE.BoxGeometry(1.86,.17,.13),coral,0,2.04,-.92)
+
+for(let [x,z,axis,len] of [[-.92,0,0,1.86],[.92,-.71,0,.44],[.92,.71,0,.44],[.47,.92,1,.89]]){
+ pieza(new THREE.BoxGeometry(axis?len:.09,.54,axis?.09:len),coral,x,2.43,z)
+ tubo13([x-axis*len/2,3.18,z-(1-axis)*len/2],[x+axis*len/2,3.18,z+(1-axis)*len/2],.05,coral)
+ for(let v=-len/2+.1;v<len/2;v+=.2)tubo13([x+axis*v,2.66,z+(1-axis)*v],[x+axis*v,3.18,z+(1-axis)*v],.034,amarillo)
+}
+
+juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
  // Grupos de hojas con silueta irregular, compartidos entre las ramas.
  function follaje(bambu){
   const c=document.createElement('canvas');c.width=c.height=256;
@@ -84,7 +167,7 @@ function paisajeNextLevel(scene,centros){
 
 
  const stems=[],V13=THREE.Vector3
- for(const centro of centros)for(let i=0;i<136;i++){
+ for(const centro of [centros[0]])for(let i=0;i<136;i++){
   const z=centro-29+azar()*56,h=6+azar()*5.7,x=-44-azar()*2,tilt=azar()*3-1.5,dx=azar()*2-1
   let prev=new V13(x,0,z)
   for(let j=1;j<=12;j++){
@@ -119,7 +202,7 @@ scene.traverse(o=>{
  const plazas=[]
  for(const z of centros){
   const lateral=centros.length===2?z+29.5:z+(z===-4?32:28)
-  for(let i=0;i<14;i++) plazas.push([4.5+i*2,lateral])
+  for(let i=0;i<26;i++) plazas.push([-32+i*2.5,lateral])
  }
  function piezas(color,componentes){
   const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color,roughness:.72}),plazas.length*componentes.length)
@@ -130,6 +213,6 @@ scene.traverse(o=>{
   }
   lote.castShadow=lote.receiveShadow=true;scene.add(lote)
  }
- piezas(0xb47a43,[-.29,0,.29].map(d=>[0,.76,d,1.22,.11,.27]))
+ piezas(0xb47a43,[-.29,0,.29].map(d=>[0,.76,d,1.46,.11,.27]))
  piezas(0x323934,[-.46,.46].flatMap(x=>[[x,.65,0,.09,.11,.82],[x,.32,.31,.09,.64,.09],[x,.32,-.31,.09,.64,.09]]))
 }
