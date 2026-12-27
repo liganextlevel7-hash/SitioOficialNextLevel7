@@ -285,7 +285,10 @@ function texto(lineas,w,h){const c=document.createElement('canvas');c.width=w;c.
 /* ---------- jugadores: modelo 3D (Quaternius, CC0) con uniforme por equipo ---------- */
 const {preparar:cargarModelo,animarFigura}=FutbolistasNL;
 async function jugador(t,i){
- return FutbolistasNL.representante(t,i,await textura(t));
+ const j=await FutbolistasNL.representante(t,i,await textura(t));
+ // En la cancha se usa la escala natural del modelo, sin el aumento del desfile.
+ j.g.scale.setScalar(1);
+ return j;
 }
 
 const modeloListo=cargarModelo().catch(e=>{console.error(e);throw Error('modelo')});
