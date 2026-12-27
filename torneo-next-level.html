@@ -84,7 +84,7 @@ button.go.alt{background:#284b15;color:#fff}button.go.big{display:block;width:10
 <div id="m2" style="display:none"><h2 id="m2t" style="font-size:34px;color:var(--gold)"></h2><p>Elige con qué equipo juegas</p><div id="grid"></div><button class="go" id="ini" disabled>Iniciar</button> <button class="go alt" id="atras">Atrás</button></div></div></div>
 <div id="br"><div class="box panel" style="text-align:left;margin:auto"><h2 id="brt" style="font-size:36px;color:var(--gold)"></h2><p id="brs" style="font-size:15px;color:#f3f5ee"></p><div class="sedeNL" role="group" aria-label="Elegir cancha"><span>Cancha</span><button type="button" data-campo-nl="1" aria-pressed="true">Campo 1</button><button type="button" data-campo-nl="2" aria-pressed="false">Campo 2</button></div><div class="acts" id="acts"></div><div id="brl"></div></div></div>
 <div id="fin"><div class="box panel"><h2 id="fr" style="font-size:52px;color:var(--gold)"></h2><h1 id="fs" style="margin:6px 0 16px"></h1><button class="go big" id="fsuper" style="display:none">Jugar Campeón de Campeones</button><button class="go" id="fcont">Continuar</button></div></div>
-<script src="paisaje-nl7.js?v=visita21"></script>
+<script src="paisaje-v27.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
 <script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
@@ -128,7 +128,7 @@ const campoBase=new THREE.Group();scene.add(campoBase);
     x.beginPath();if(s>0)x.arc(cx,460,95,-.82,.82);else x.arc(cx,460,95,Math.PI-.82,Math.PI+.82);x.stroke()});
   [[m,m,0],[1360,m,Math.PI/2],[1360,880,Math.PI],[m,880,Math.PI*1.5]].forEach(([cx,cy,a0])=>{x.beginPath();x.arc(cx,cy,14,a0,a0+Math.PI/2);x.stroke()});
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:t,roughness:.95}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;campoBase.add(f);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),new THREE.MeshStandardMaterial({map:t,roughness:.95}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;f.name="pasto27";campoBase.add(f);
   const netC=document.createElement('canvas');netC.width=netC.height=32;const nx=netC.getContext('2d');nx.strokeStyle='rgba(255,255,255,.9)';nx.lineWidth=2;nx.strokeRect(0,0,32,32);
   const netT=new THREE.CanvasTexture(netC);netT.wrapS=netT.wrapT=THREE.RepeatWrapping;netT.anisotropy=4;
   const netMat=new THREE.MeshBasicMaterial({map:netT,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false});
@@ -417,7 +417,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const d=Math.max(115,42+66/(cam.aspect*Math.tan(cam.fov*Math.PI/360)))
   cam.far=650;cam.updateProjectionMatrix();cam.position.set(d*.6,d*.8,centro);cam.lookAt(0,0,centro)
  }
- renderer.render(scene,cam)}
+ renderNL27(renderer,scene,cam)}
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 /* ---------- arranque ---------- */
 $('mLig').onclick=()=>elegirModo('lig');$('mCop').onclick=()=>elegirModo('cop');$('atras').onclick=irMenu;
