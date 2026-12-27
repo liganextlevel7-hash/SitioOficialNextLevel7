@@ -1225,7 +1225,7 @@ for(const b of document.querySelectorAll('#pad button')){
  b.onlostpointercapture=()=>keys.delete(b.dataset.k)
 }
 try{iniciar();disponible=true}catch(err){console.error(err);plano=true}
-const gruposNL=[['Acceso',[7,1,0,8]],['Canchas',[5,6,11,15,18]],['Juegos',[4,21,3]],['Cafetería',[2,9,16,23]],['Baños',[19,12,13,17,22,10,14,20]]]
+const gruposNL=[['Acceso',[7,1,0,8]],['Canchas',[5,6,11,15,18]],['Juegos',[4,21,3]],['Cafetería',[2,9,16,23]],['Baños',[19,12,13,17,10,14,20]]]
 const pie=document.querySelector('footer')
 pie.innerHTML='<div class="fila grupos"></div><div class="fila zonas"></div>'
 const grupos=pie.firstElementChild, destinos=pie.lastElementChild
