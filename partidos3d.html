@@ -181,7 +181,7 @@ const netGeo=new THREE.BufferGeometry();netGeo.setAttribute('position',new THREE
 const copia=entorno.clone();
 copia.position.z=Z2;scene.add(copia);
 let semilla=1287;function azar(){semilla=(semilla*1664525+1013904223)>>>0;return semilla/4294967296;}
-if(typeof paisajeNextLevel==="function") paisajeNextLevel(scene,[0,Z2])
+if(typeof paisajeNextLevel==="function") paisajeNextLevel(scene,[0,Z2]);
 // Postes rectos con dos reflectores.
 [[-35,-27],[0,-27],[35,-27],[-35,27],[0,27],[35,27]].forEach(([x,z])=>{
  cilindro(.12,10,metal,x,5,z);
