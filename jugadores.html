@@ -267,7 +267,9 @@ header,footer{padding-block:12px}section{padding:10px 0}
   const pumas360={"A22": "14", "A23": "7", "A24": "38", "A25": "19", "A26": "26", "A27": "11", "A28": "1", "A112": "4", "A113": "10", "A114": "17", "A115": "13", "A116": "15", "A117": "79", "A128": "12"};
   const rivera360={"A29":"8","A30":"15","A34":"18","A35":"59","A107":"1","A109":"13","A111":"9","A129":"57","A130":"17","A131":"11","A186":"12","A187":"8","A225":"30"};
   const diablos360={A87:"26",A88:"18",A89:"11",A90:"1",A91:"87",A132:"78",A178:"12",A179:"8",A180:"3",A181:"7",A182:"71",A183:"9"};
+  const realFamily360={"A163":"2","A169":"17","A170":"1","A173":"5","A184":"7","A185":"21","A43":"9","A44":"99","A45":"10","A46":"14","A47":"19","A48":"4","A49":"12"};
   function fileFor(j){
+    if(j.equipo==='7' && Object.hasOwn(realFamily360,j.id) && realFamily360[j.id]===String(j.numero))return 'family-'+j.id+'.json?v=rf1';
     if(j.equipo==='13' && Object.hasOwn(diablos360,j.id) && diablos360[j.id]===String(j.numero))return j.id+'.json?v=diablos1';
     if(j.equipo==='5' && Object.hasOwn(rivera360,j.id) && rivera360[j.id]===String(j.numero))return j.id==='A107'?'rivera-A107.json?v=portugal-839381be':'rivera-'+j.id+'.json';
     const entry=defaults[j.id];
@@ -307,7 +309,10 @@ header,footer{padding-block:12px}section{padding:10px 0}
     ctx.clearRect(0,0,640,960);
     if(views.length===2){
       const box=side[n],k=912/box[3];
+      ctx.save();
+      if(list[i].jugador.id==='A170' && (n===1||n===2)){ctx.translate(640,0);ctx.scale(-1,1)}
       ctx.drawImage(front,...box,320-box[2]*k/2,22,box[2]*k,912);
+      ctx.restore();
       const fix={"A112": [3, 40, 218, "4"]}[list[i].jugador.id];
       if(fix && fix[0]===n){
         ctx.save();ctx.translate(320+(fix[1]-box[2]/2)*k,22+fix[2]*k);
@@ -319,7 +324,7 @@ header,footer{padding-block:12px}section{padding:10px 0}
         ctx.transform(.43*k,0,0,k,0,0);
         ctx.font='bold 105px Arial';ctx.textAlign='center';ctx.fillStyle='#f7f7f7';ctx.fillText('8',0,0);ctx.restore();
       }
-      if(list[i].jugador.id!=='A19'){ctx.save();ctx.beginPath();ctx.arc(320,886,56.8,0,2*Math.PI);ctx.clip();
+      if(!['A19','A170'].includes(list[i].jugador.id)){ctx.save();ctx.beginPath();ctx.arc(320,886,56.8,0,2*Math.PI);ctx.clip();
       ctx.drawImage(ball,262,828);ctx.restore();}
     }else if(!n)ctx.drawImage(front,0,0,640,960);
     else{
@@ -381,7 +386,7 @@ header,footer{padding-block:12px}section{padding:10px 0}
       }).catch(()=>{if(token===revision){views=null;turn.hidden=true;photo.hidden=false}});
     }
     $('nombre').textContent=j.nombre;
-    $('nombre').classList.toggle('rivera',j.equipo==='5'||j.equipo==='13');
+    $('nombre').classList.toggle('rivera',j.equipo==='7'||j.equipo==='5'||j.equipo==='13');
     $('num').textContent=j.numero?'#'+j.numero:'';
     $('club').textContent=equipo;
     $('pos').textContent=(group?'Puesto '+(i+1)+' · ':'')+(j.posicion||'Jugador');
@@ -607,7 +612,7 @@ async function cargarJugadores() {
   const normal=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
   const key=normal(params.get('equipo')||'');
   const team=player?.equipo||Object.keys(equiposID).find(id=>key&&normal(equiposID[id])===key);
-  const teamList=porEquipo(team,!player&&!!team);
+  const teamList=porEquipo(team,!player&&!!team&&team!=='7');
   fichasNL['carrusel-equipo']=teamList;
   mostrarFichas(team?0:1,Math.max(0,teamList.findIndex(f=>f.jugador===player)),team,porEquipo);
 }
