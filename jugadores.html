@@ -239,11 +239,12 @@ h1.rivera{overflow-wrap:normal;word-break:normal}
 div.panel{position:relative;width:100%;max-width:none;max-height:none;padding:0;border:0;isolation:isolate;overflow:auto}
 header{justify-content:center;gap:24px}main{min-height:61svh}figure{height:60svh}@media(max-width:800px){main{min-height:0}figure{height:39svh}strong{display:none}header{padding:9px 5vw}}
 #close,select{background:#151925;color:white;border:1px solid #fff5;border-radius:24px;padding:10px 15px}
+.pickers{display:flex;justify-content:center;gap:8px;padding:0 12px}.pickers select{margin:0;min-width:0;max-width:55%;text-overflow:ellipsis}.arrow{touch-action:manipulation;user-select:none}@media(max-width:600px){.pickers select{font-size:12px;padding:9px 6px}.pickers #teams{max-width:40%}}
 select{display:block;margin:auto;max-width:84%} [hidden]{display:none!important}
 header,footer{padding-block:12px}section{padding:10px 0}
 @media(max-width:800px){select{margin-bottom:10px}section{font-size:12px;gap:4px}aside{gap:0 10px}}
 </style>
-<div class="panel" aria-label="Ficha del jugador"><header><strong>Jugadores</strong><nav><button>Por equipo</button><button>Goleadores</button><button>Porteros</button></nav></header><select aria-label="Equipo" id="teams"></select>
+<div class="panel" aria-label="Ficha del jugador"><header><strong>Jugadores</strong><nav><button>Por equipo</button><button>Goleadores</button><button>Porteros</button></nav></header><div class="pickers"><select aria-label="Equipo" id="teams"></select><select aria-label="Jugador" id="pick"></select></div>
 <main><button class=arrow id=prev aria-label=Anterior>‹</button><article><div class=club><img id=logo alt=""><b id=club></b></div><span id=pos></span><h1 id=nombre></h1><big id=num></big></article>
 <figure id=stage><img id=mark alt=""><img id=player alt=""><figcaption>↔ &nbsp; Arrastra para girar</figcaption></figure><aside><h2>Estadísticas</h2><div id=stats style="display:contents"></div></aside><button class=arrow id=next aria-label=Siguiente>›</button></main>
 <footer><span>Fútbol 7</span><span id=count></span><button id=pause></button></footer>
@@ -253,6 +254,9 @@ header,footer{padding-block:12px}section{padding:10px 0}
   const stage = $('stage'), photo = $('player'), selector = $('teams');
   const ids = ['carrusel-equipo','carrusel-goleadores','carrusel-porteros'];
   let list=fichasNL[ids[group]];
+  const pick=$('pick');
+  let displayedList=null, lastMove=-Infinity, lastStep=0;
+  pick.onchange=()=>{i=pick.selectedIndex;lastMove=-Infinity;show()};
   let angle=0, phase=0, drag=null, frame, last=performance.now(), revision=0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let auto = !reduced;
@@ -353,6 +357,12 @@ header,footer{padding-block:12px}section{padding:10px 0}
     stage.removeAttribute('tabindex');
     tabs.forEach((tab,k)=>tab.classList.toggle('on',group===k));
     selector.hidden = group!==0;
+    pick.hidden=group!==0||!list.length;
+    if(group===0 && displayedList!==list){
+      pick.replaceChildren();
+      list.forEach(({jugador:j},k)=>pick.add(new Option((k+1)+'. '+j.nombre+(j.numero?' · #'+j.numero:''),String(k))));
+      displayedList=list;
+    }
     for(const id of ['prev','next']) $(id).hidden=list.length<2;
     if(!list.length){
       $('nombre').textContent='Sin jugadores';
@@ -361,6 +371,7 @@ header,footer{padding-block:12px}section{padding:10px 0}
       return;
     }
     i=(i+list.length)%list.length;
+    if(group===0)pick.selectedIndex=i;
     const {jugador:j,equipo,items}=list[i];
     const logo=logosEquipos[j.equipo]||j.logo;
     const src=j.foto||logo;
@@ -426,15 +437,21 @@ header,footer{padding-block:12px}section{padding:10px 0}
   }
   tabs.forEach((tab,k)=>tab.onclick=()=>switchGroup(k));
   selector.onchange=()=>switchGroup(0);
-  $('prev').onclick=()=>{i--;show()};
-  $('next').onclick=()=>{i++;show()};
+  function step(delta){
+    const now=performance.now();
+    if(!list.length || (delta===lastStep && now-lastMove<280)) return;
+    lastMove=now;lastStep=delta;i+=delta;show();
+  }
+  $('prev').onclick=()=>step(-1);
+  $('next').onclick=()=>step(1);
   document.onkeydown=e=>{
-    if(root.activeElement===selector)return;
+    if(root.activeElement===selector||root.activeElement===pick||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.repeat && ['ArrowRight','ArrowLeft','Enter',' '].includes(e.key)){e.preventDefault();return;}
     if(views&&root.activeElement===stage&&['ArrowRight','ArrowLeft'].includes(e.key)){
       e.preventDefault();auto=false;label();angle=(current+(e.key==='ArrowRight'?1:-1))*45;turnTo(angle);return;
     }
-    if(e.key==='ArrowRight')$('next').click();
-    if(e.key==='ArrowLeft')$('prev').click();
+    if(e.key==='ArrowRight'){e.preventDefault();step(1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
   };
   function label(){$('pause').textContent=auto?'Ⅱ  Pausar giro':'▷  Activar giro'}
   $('pause').onclick=()=>{auto=!auto;label()};
