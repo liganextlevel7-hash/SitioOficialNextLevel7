@@ -351,7 +351,7 @@ function player(G,mat,slot){
    return new T.Vector3(-3,G?-126:-77,3).applyMatrix4(limbs[1].fore.matrixWorld)
  }
  function instep(){root.updateWorldMatrix(true,true);return new T.Vector3(0,-8,26).applyMatrix4(limbs[0].boot.matrixWorld)}
- return {root,pose,slot,palm,grip,instep}
+ return {root,pose,slot,palm,grip,instep,head}
 }
 
 
@@ -464,7 +464,7 @@ return {mount24,registered,pick24,loadProfile,player,groups,replay}
 })()
 
 async function vestir({figura,contenedor,anterior,t,esc,pla,col,gk,numero,puesto}){
- try{if(await V24.mount24({figura,contenedor,anterior,t,gk,puesto}))return}
+ try{if(!figura.podio&&await V24.mount24({figura,contenedor,anterior,t,gk,puesto}))return}
  catch(error){console.warn('Ficha 3D no disponible. Se usará el uniforme del equipo.',error)}
 
  try{
@@ -518,12 +518,36 @@ async function vestir({figura,contenedor,anterior,t,esc,pla,col,gk,numero,puesto
    pos.setXYZ(i,x+(x-centro)*.32*f,y,z*(1+.20*f));
  }
  pos.needsUpdate=true;malla.geometry.computeVertexNormals();malla.geometry.computeBoundingSphere();
+ if(figura.podio){
+  try{
+   const ficha=await V24.pick24(t,figura.s.j,undefined,false)
+   if(ficha){
+    const {slot,mat}=await V24.loadProfile(ficha)
+    const avatar=V24.player(slot===6,mat,slot)
+    const cara=avatar.head.children[0]
+    const bone=malla.skeleton.bones.find(b=>b.name==='Head')
+    const geo=cara.geometry
+    geo.computeBoundingBox()
+    const size=geo.boundingBox.getSize(new THREE.Vector3())
+    const mid=geo.boundingBox.getCenter(new THREE.Vector3())
+    geo.translate(-mid.x,-mid.y,-mid.z)
+    cara.scale.set(.189/size.x,.255/size.y,.217/size.z)
+    cara.position.set(0,1.697,.018)
+    cara.material=cara.material.clone()
+    cara.material.color.setScalar(.91)
+    malla.add(cara);bone.attach(cara)
+    avatar.root.traverse(o=>o.geometry?.dispose())
+    figura.id24=ficha[0]
+   }
+  }catch(err){console.warn('Rostro de podio',err)}
+ }
  malla.material=malla.material.clone();
  malla.material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uni);
   shader.vertexShader='varying vec3 cuerpo;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cuerpo=position;');
   shader.fragmentShader='varying vec3 cuerpo;uniform float mangaPumas;uniform sampler2D frente,dorsal;uniform vec3 tonoBase, tonoShort, tonoMedias;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float y=cuerpo.y, x=abs(cuerpo.x);
+ ${figura.id24?'if(y>1.609 && x<.19) discard;':''}
  float cuello=1.506+.055*smoothstep(.065,.145,x);
  vec3 hilo=dot(tonoBase,vec3(.299,.587,.114))>.48?vec3(.035,.05,.09):vec3(.94);
  if(y<.105){
@@ -591,7 +615,7 @@ ${uniforme===uniformesLocales.sanfrancisco ? `
      #include <alphamap_fragment>`);
   }
  };
- malla.material.customProgramCacheKey=()=>uniforme===uniformesLocales.sanfrancisco?"asf-celeste":uniforme===uniformesLocales.realfamily?'real-family-blanca':uniforme===uniformesLocales.soldadosdelamor?'manga-larga':'manga-corta';
+ malla.material.customProgramCacheKey=()=> (figura.id24?"rostro-":"base-")+(uniforme===uniformesLocales.sanfrancisco?"asf-celeste":uniforme===uniformesLocales.realfamily?'real-family-blanca':uniforme===uniformesLocales.soldadosdelamor?'manga-larga':'manga-corta');
  /* animación: Idle_Loop / Walk_Loop mezclados por peso */
  const mixer=new THREE.AnimationMixer(modelo),idle=mixer.clipAction(MODELO.clips[0]),walk=mixer.clipAction(MODELO.clips[1]);
  walk.timeScale=1.3;idle.play();walk.play();idle.setEffectiveWeight(1);walk.setEffectiveWeight(0);mixer.update(Math.random()*3);
@@ -601,7 +625,7 @@ ${uniforme===uniformesLocales.sanfrancisco ? `
     Object.assign(figura,{mixer,idle,walk});
     return;
   }
-  g.scale.copy(anterior.scale);
+  if(figura.podio)g.scale.set(1,1,1);else g.scale.copy(anterior.scale);
   contenedor.remove(anterior);
   contenedor.add(g);
   const huesos=Object.fromEntries(malla.skeleton.bones.map(b=>[b.name,b]));
