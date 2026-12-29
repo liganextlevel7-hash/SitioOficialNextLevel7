@@ -531,10 +531,29 @@ async function vestir({figura,contenedor,anterior,t,esc,pla,col,gk,numero,puesto
     const size=geo.boundingBox.getSize(new THREE.Vector3())
     const mid=geo.boundingBox.getCenter(new THREE.Vector3())
     geo.translate(-mid.x,-mid.y,-mid.z)
-    cara.scale.set(.189/size.x,.255/size.y,.217/size.z)
-    cara.position.set(0,1.697,.018)
+    const xyz=geo.attributes.position
+    for(let i=0;i<xyz.count;i++){
+      const y=xyz.getY(i)/size.y+.5
+      const u=Math.max(0,(y-.64)/.36)
+      xyz.setX(i,xyz.getX(i)*(1-.17*u*u))
+    }
+    geo.computeBoundingSphere()
+    cara.scale.set(.193/size.x,.261/size.y,.226/size.z)
+    cara.position.set(0,1.694,.016)
     cara.material=cara.material.clone()
-    cara.material.color.setScalar(.91)
+    cara.material.color.setScalar(.93)
+    figura.cara=cara
+    cara.material.onBeforeCompile=shader=>{
+     shader.uniforms.pixelFace={value:new THREE.Vector2(1/cara.material.map.image.width,1/cara.material.map.image.height)}
+     shader.fragmentShader='uniform vec2 pixelFace;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+       vec2 dx=vec2(pixelFace.x*2.,0.);
+       vec2 dy=vec2(0.,pixelFace.y*2.);
+       vec4 src=texture2D(map,vUv);
+       vec3 avg=.25*(texture2D(map,vUv+dx).rgb+texture2D(map,vUv-dx).rgb+texture2D(map,vUv+dy).rgb+texture2D(map,vUv-dy).rgb);
+       src.rgb=clamp((src.rgb+clamp((src.rgb-avg)*.74,-.075,.075)-.45)*1.06+.45,0.,1.);
+       diffuseColor*=mapTexelToLinear(src);
+     `)
+    }
     malla.add(cara);bone.attach(cara)
     avatar.root.traverse(o=>o.geometry?.dispose())
     figura.id24=ficha[0]
