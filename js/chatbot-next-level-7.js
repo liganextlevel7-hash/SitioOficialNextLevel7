@@ -1,6 +1,6 @@
 /*
   Instala este archivo junto al HTML del portal y agrega antes de </body>:
-  <script src="./chatbot-next-level-7.js" defer></script>
+  <script src="js/chatbot-next-level-7.js" defer></script>
 
   Opcional: define window.NextLevel7Chat antes de cargar el script.
   En "enlaces" agrega las rutas reales de tu portal.

@@ -1,5 +1,5 @@
 // ===== Reportes de partidos (PNG oficial) y descansos =====
-// Generado a partir de partidos.js para usarse en reporte_por_equipo.html.
+// Generado a partir de js/partidos.js para usarse en reporte_por_equipo.html.
 // Va encerrado en una función para no chocar con el código de esa página.
 // Incluye las mismas tarjetas de partidos; NO incluye confirmar asistencia (contraseñas de equipos / WhatsApp).
 (function () {
@@ -600,7 +600,7 @@ function mostrarDescansos() {
 // ===== REPORTE PNG DE DESCANSOS · TAMAÑO CARTA (8.5 x 11 in) =====
 // Cada página mide 816 x 1056 px (carta vertical a 96 dpi) y se exporta a ~240 dpi.
 // Mismo formato del "Rol propuesto del domingo": encabezado verde, recordatorio amarillo, tablas y leyenda.
-const LOGOS_ENCABEZADO = ['logo-liga.png.png', 'laregionallstars.png'];  // mismos logos de la página de reportes
+const LOGOS_ENCABEZADO = ['escudos/logo-liga.png.png', 'escudos/laregionallstars.png'];  // mismos logos de la página de reportes
 const CARTA_ANCHO = 816, CARTA_ALTO = 1056, CARTA_ESCALA = 2.5;
 
 function fechasTxt(fechas) {
@@ -1077,11 +1077,11 @@ function partidosAtrasadosPNG(fecha) {
 // Exportación acotada: cada equipo ocupa su propia columna y el centro no crece con sus etiquetas.
 function pngPagina(tipo,partidos,pagina,total,titulo,opciones){
  const G=NL7Juegos,E=Object.fromEntries(todosEquipos.map(e=>[String(e.ID_Equipo).trim(),e]));opciones=opciones||{};
- const root=document.createElement('div');root.className='png-pagina';root.style.cssText="position:relative;width:816px;height:1056px;overflow:hidden;background-color:#071b10;background-image:linear-gradient(rgba(0,15,7,.25),rgba(0,15,7,.25)),url('fondonuevo.png');background-position:center bottom;background-size:100% 180%;padding:24px;box-sizing:border-box;color:#fff;font-family:Arial,sans-serif;";
+ const root=document.createElement('div');root.className='png-pagina';root.style.cssText="position:relative;width:816px;height:1056px;overflow:hidden;background-color:#071b10;background-image:linear-gradient(rgba(0,15,7,.25),rgba(0,15,7,.25)),url('imagenes/fondonuevo.png');background-position:center bottom;background-size:100% 180%;padding:24px;box-sizing:border-box;color:#fff;font-family:Arial,sans-serif;";
  const content=document.createElement('div');content.style.cssText='position:relative;z-index:1;';
- const imagen=(url,w,h)=>`<img crossorigin="anonymous" src="${G.esc(url||'logo-liga.png.png')}" alt="" style="display:block;width:${w}px;height:${h}px;object-fit:contain;flex:none;" onerror="this.onerror=null;this.style.opacity='.25'">`;
+ const imagen=(url,w,h)=>`<img crossorigin="anonymous" src="${G.esc(url||'escudos/logo-liga.png.png')}" alt="" style="display:block;width:${w}px;height:${h}px;object-fit:contain;flex:none;" onerror="this.onerror=null;this.style.opacity='.25'">`;
  const h=document.createElement('div');h.className='png-cabecera';h.style.cssText='height:112px;display:flex;align-items:center;justify-content:center;gap:20px;text-align:center;border-bottom:1px solid #7da632;background:#071b10;box-sizing:border-box;padding:8px;margin-bottom:8px;';
- h.innerHTML=imagen('logo-liga.png.png',76,76)+`<div style="flex:1"><div style="font-size:25px;line-height:1.15;color:#a6dc53;font-weight:bold">${G.esc(titulo)}</div>${opciones.subtitulo?`<div style="font-size:19px;margin-top:5px">${G.esc(opciones.subtitulo)}</div>`:''}<div style="font-size:11px;color:#d4e7be;margin-top:5px">Página ${pagina} de ${total}</div></div>`+imagen('laregionallstars.png',76,76);content.append(h);
+ h.innerHTML=imagen('escudos/logo-liga.png.png',76,76)+`<div style="flex:1"><div style="font-size:25px;line-height:1.15;color:#a6dc53;font-weight:bold">${G.esc(titulo)}</div>${opciones.subtitulo?`<div style="font-size:19px;margin-top:5px">${G.esc(opciones.subtitulo)}</div>`:''}<div style="font-size:11px;color:#d4e7be;margin-top:5px">Página ${pagina} de ${total}</div></div>`+imagen('escudos/laregionallstars.png',76,76);content.append(h);
  const rows=document.createElement('div');rows.style.cssText='height:620px;';
  for(const p of partidos){
   const row=document.createElement('div');row.className='png-partido';row.dataset.id=String(p.ID_Partido);row.style.cssText='display:grid;grid-template-columns:270px 208px 270px;gap:10px;align-items:center;height:155px;border-bottom:1px dotted #6d922b;box-sizing:border-box;width:768px;';

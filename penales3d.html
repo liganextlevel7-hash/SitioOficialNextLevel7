@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-<script src="three.min.js"></script>
-<script src="paisaje-v27.js"></script>
-<script src="GLTFLoader.js"></script>
-<script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
+<script src="nl3d/three.min.js"></script>
+<script src="simulador/paisaje-v27.js"></script>
+<script src="nl3d/GLTFLoader.js"></script>
+<script src="nl3d/SkeletonUtils.js"></script>
+<script src="simulador/futbolistas-next-level.js?v=asf-celeste-1"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--cian:#2fb8e0;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -115,7 +115,7 @@ function calcular(ju,pr,ev,pa){
         if(pick)s.gp[pick.ID_Partido]=(s.gp[pick.ID_Partido]||0)+1}
       else if(k=='amarilla')s.am++;else if(k=='roja')s.ro++})});
   const all=Object.values(S);all.forEach(s=>{s.n=s.pj.size;Object.values(s.gp).forEach(n=>{if(n>=3)s.hat++})});
-  TOP=all.filter(s=>s.g>0).sort((a,b)=>b.g-a.g).slice(0,5);   // igual que jugadores.js
+  TOP=all.filter(s=>s.g>0).sort((a,b)=>b.g-a.g).slice(0,5);   // igual que js/jugadores.js
   const clasificados=all.filter(s=>s.porte&&s.cm.size).sort((a,b)=>a.conc-b.conc||a.conc/a.cm.size-b.conc/b.cm.size||b.cm.size-a.cm.size);
   // Respetar el orden de la tabla y tomar al primer portero de cada equipo.
   const equiposEnPorteria=new Set();

@@ -103,7 +103,7 @@ footer{position:fixed;left:8px;right:8px;bottom:8px;z-index:20;height:auto;backg
 #estado-msg{bottom:96px}#adminPop{left:8px;right:8px;width:auto}
 }
 </style></head><body>
-<header><div class="logo"><button id="escudo" aria-label="Escudo" onclick="toggleAdmin()"><img src="logo-liga.png.png" alt="" onerror="this.parentNode.innerHTML='<svg viewBox=&quot;0 0 24 24&quot; style=&quot;width:30px;height:30px&quot;><path d=&quot;M12 3L20 6V12C20 16.5 16.5 20 12 21C7.5 20 4 16.5 4 12V6Z&quot;/></svg>'"></button><a href="radio.html">NEXT LEVEL <em>7</em></a></div>
+<header><div class="logo"><button id="escudo" aria-label="Escudo" onclick="toggleAdmin()"><img src="escudos/logo-liga.png.png" alt="" onerror="this.parentNode.innerHTML='<svg viewBox=&quot;0 0 24 24&quot; style=&quot;width:30px;height:30px&quot;><path d=&quot;M12 3L20 6V12C20 16.5 16.5 20 12 21C7.5 20 4 16.5 4 12V6Z&quot;/></svg>'"></button><a href="radio.html">NEXT LEVEL <em>7</em></a></div>
 <div class="search"><button id="btn-buscar" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M15 15L21 21"/></svg></button><input id="input-buscar" placeholder="¿Qué quieres escuchar en la cancha?" aria-label="Buscar en YouTube"></div>
 <button id="mastAdmin" hidden></button></header>
 <main>
@@ -188,7 +188,7 @@ if(np){el('mini').src=el('np-thumb').src;document.body.style.setProperty('--tone
 }
 window.addEventListener('error',e=>{if(e.target?.src?.includes('gstatic.com'))el('estado-msg').textContent='No se pudo conectar con Firebase. Revisa la conexión.'},true)
 </script>
-<audio id="jingle-nl7" preload="auto" src="jingle-nl7.mp3"></audio><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
+<audio id="jingle-nl7" preload="auto" src="audio/jingle-nl7.mp3"></audio><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
     const firebaseConfig = {
       apiKey: "AIzaSyCDStSLESm2UbqcIRpqrnHGfTsZJUtCVwc",
       authDomain: "liga-next-level-7.firebaseapp.com",

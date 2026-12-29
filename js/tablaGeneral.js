@@ -312,7 +312,7 @@ async function cargarTablaCompleta() {
 // ==================== PNG IMPRIMIBLE (horizontal, tamaño A4) ====================
 // Mismo diseño que la tabla de la página: fondo azul marino, dorado, píldoras y zonas Líder / Clasificados / Resto
 const PNG_FONDO = "fondo-tabla.png";   // opcional: si subes esta imagen al repo se usa de fondo
-const PNG_LOGO  = "logo-liga.png.png"; // logo de la liga (opcional)
+const PNG_LOGO  = "escudos/logo-liga.png.png"; // logo de la liga (opcional)
 
 function cargarImagenPNG(src){
   return new Promise(res => {

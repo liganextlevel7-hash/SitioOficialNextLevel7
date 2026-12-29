@@ -84,10 +84,10 @@ button.go.alt{background:#284b15;color:#fff}button.go.big{display:block;width:10
 <div id="m2" style="display:none"><h2 id="m2t" style="font-size:34px;color:var(--gold)"></h2><p>Elige con qué equipo juegas</p><div id="grid"></div><button class="go" id="ini" disabled>Iniciar</button> <button class="go alt" id="atras">Atrás</button></div></div></div>
 <div id="br"><div class="box panel" style="text-align:left;margin:auto"><h2 id="brt" style="font-size:36px;color:var(--gold)"></h2><p id="brs" style="font-size:15px;color:#f3f5ee"></p><div class="sedeNL" role="group" aria-label="Elegir cancha"><span>Cancha</span><button type="button" data-campo-nl="1" aria-pressed="true">Campo 1</button><button type="button" data-campo-nl="2" aria-pressed="false">Campo 2</button></div><div class="acts" id="acts"></div><div id="brl"></div></div></div>
 <div id="fin"><div class="box panel"><h2 id="fr" style="font-size:52px;color:var(--gold)"></h2><h1 id="fs" style="margin:6px 0 16px"></h1><button class="go big" id="fsuper" style="display:none">Jugar Campeón de Campeones</button><button class="go" id="fcont">Continuar</button></div></div>
-<script src="paisaje-v27.js"></script>
-<script src="GLTFLoader.js"></script>
-<script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=asf-celeste-1"></script>
+<script src="simulador/paisaje-v27.js"></script>
+<script src="nl3d/GLTFLoader.js"></script>
+<script src="nl3d/SkeletonUtils.js"></script>
+<script src="simulador/futbolistas-next-level.js?v=asf-celeste-1"></script>
 <script>
 window.addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.innerHTML='Error: '+e.message+'<br><small style="font-size:14px;letter-spacing:0">Mándame este texto para arreglarlo</small>'});
 if(typeof THREE==='undefined')document.getElementById('msg').textContent='No cargó three.js (revisa tu conexión)';

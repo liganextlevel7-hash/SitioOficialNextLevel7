@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jugadores | Liga Next Level 7</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
 <style>
 
-body.standings{--green:#a4e55f;--gold:#e0bb58;--text:#eef5e8;--muted:#a4b398;--line:#ffffff13;background:radial-gradient(ellipse at 50% 10%,#30451b44,transparent 65%),linear-gradient(#0a110af2,#0c120bf5),url('nl7-fondo.webp') center/cover fixed;color:var(--text);font-family:'Segoe UI',Arial,sans-serif;}
+body.standings{--green:#a4e55f;--gold:#e0bb58;--text:#eef5e8;--muted:#a4b398;--line:#ffffff13;background:radial-gradient(ellipse at 50% 10%,#30451b44,transparent 65%),linear-gradient(#0a110af2,#0c120bf5),url('imagenes/nl7-fondo.webp') center/cover fixed;color:var(--text);font-family:'Segoe UI',Arial,sans-serif;}
 .standings *{box-sizing:border-box;}.standings a:focus-visible,.standings button:focus-visible{outline:3px solid var(--gold);outline-offset:4px;}
 .standings .standings-header{max-width:1160px;margin:auto;padding:26px 24px 20px;text-align:left;}
 .standings .brand-row{display:flex;align-items:center;justify-content:space-between;gap:20px;}
@@ -45,7 +45,7 @@ body.standings{margin:0;background:#06080f}.standings .standings-header{padding:
 </head>
 <body class="standings">
 <div class="christmas-snow" aria-hidden="true"></div>
-<header class="standings-header"><div class="brand-row"><div class="brand-logos"><img src="logo-liga.png.png" srcset="nl7-liga.webp 1x" class="logo-liga" alt="Liga Next Level 7"><img src="laregionallstars.png" srcset="nl7-regional.webp 1x" class="logo-liga" alt="La Región All Stars"><div class="brand-label"><strong>Next Level 7</strong><small>TORNEO DOMINICAL</small></div><span class="brand-season" aria-hidden="true"><img class="season-holidays" alt="" width="114" height="69" src="nl7-fiestas.webp"><span class="season-icon season-reyes">👑</span><span class="season-icon season-candelaria">🫔</span></span></div><nav aria-label="Navegación de Jugadores">
+<header class="standings-header"><div class="brand-row"><div class="brand-logos"><img src="escudos/logo-liga.png.png" srcset="escudos/nl7-liga.webp 1x" class="logo-liga" alt="Liga Next Level 7"><img src="escudos/laregionallstars.png" srcset="escudos/nl7-regional.webp 1x" class="logo-liga" alt="La Región All Stars"><div class="brand-label"><strong>Next Level 7</strong><small>TORNEO DOMINICAL</small></div><span class="brand-season" aria-hidden="true"><img class="season-holidays" alt="" width="114" height="69" src="imagenes/nl7-fiestas.webp"><span class="season-icon season-reyes">👑</span><span class="season-icon season-candelaria">🫔</span></span></div><nav aria-label="Navegación de Jugadores">
 <a href="index.html">Inicio</a>
 <a href="jugadores3d.html?v=campos22" title="Modo 3D interactivo"><svg style="height:1.15em;width:auto;vertical-align:-.2em;margin-right:6px" viewBox="0 0 32 40" aria-hidden="true"><rect x="4" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="24" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="10" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="17" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="9" y="14" width="14" height="14" rx="2" fill="#5eb50d"/><circle cx="16" cy="7" r="6" fill="#f1c9a0"/><path d="M10 6a6 6 0 0 1 12 0z" fill="#1a1410"/></svg>Modo 3D</a>
 <a href="penales3d.html?v=campos22" title="Penales 3D"><svg style="height:1.15em;width:auto;vertical-align:-.2em;margin-right:6px" viewBox="0 0 32 40" aria-hidden="true"><rect x="4" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="24" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="10" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="17" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="9" y="14" width="14" height="14" rx="2" fill="#5eb50d"/><circle cx="16" cy="7" r="6" fill="#f1c9a0"/><path d="M10 6a6 6 0 0 1 12 0z" fill="#1a1410"/></svg>Penales 3D</a>
@@ -275,7 +275,129 @@ header,footer{padding-block:12px}section{padding:10px 0}
   const sporting360={"A99":"33","A100":"11","A101":"29","A102":"9","A103":"7","A104":"15","A105":"19","A148":"1","A149":"10","A164":"8"};
   const warriors360={"A52":"39","A53":"8","A55":"5","A56":"13","A133":"10","A134":"7","A135":"17"};
   const puebla360={"A57":"2","A58":"3","A59":"4","A60":"5","A61":"6","A62":"7","A206":"8","A207":"9","A211":"10","A212":"11","A213":"12"};
+  // Mantener compatibles los nombres guardados en la columna Jugador_360.
+  const rutas360 = {
+    "A1.json": "jugadores/soldados-del-amor/A1.json",
+    "A106.json": "jugadores/cuervos/A106.json",
+    "A112.json": "jugadores/pumas/A112.json",
+    "A113.json": "jugadores/pumas/A113.json",
+    "A114.json": "jugadores/pumas/A114.json",
+    "A115.json": "jugadores/pumas/A115.json",
+    "A116.json": "jugadores/pumas/A116.json",
+    "A117.json": "jugadores/pumas/A117.json",
+    "A118.json": "jugadores/cuervos/A118.json",
+    "A119.json": "jugadores/cuervos/A119.json",
+    "A120.json": "jugadores/cuervos/A120.json",
+    "A128.json": "jugadores/pumas/A128.json",
+    "A132.json": "jugadores/diablos/A132.json",
+    "A136.json": "jugadores/cuervos/A136.json",
+    "A137.json": "jugadores/cuervos/A137.json",
+    "A138.json": "jugadores/cuervos/A138.json",
+    "A139.json": "jugadores/cuervos/A139.json",
+    "A140.json": "jugadores/cuervos/A140.json",
+    "A146.json": "jugadores/soldados-del-amor/A146.json",
+    "A147.json": "jugadores/soldados-del-amor/A147.json",
+    "A15.json": "jugadores/cuervos/A15.json",
+    "A159.json": "jugadores/soldados-del-amor/A159.json",
+    "A16.json": "jugadores/cuervos/A16.json",
+    "A160.json": "jugadores/soldados-del-amor/A160.json",
+    "A17.json": "jugadores/cuervos/A17.json",
+    "A178.json": "jugadores/diablos/A178.json",
+    "A179.json": "jugadores/diablos/A179.json",
+    "A18.json": "jugadores/cuervos/A18.json",
+    "A180.json": "jugadores/diablos/A180.json",
+    "A181.json": "jugadores/diablos/A181.json",
+    "A182.json": "jugadores/diablos/A182.json",
+    "A183.json": "jugadores/diablos/A183.json",
+    "A19.json": "jugadores/cuervos/A19.json",
+    "A20.json": "jugadores/cuervos/A20.json",
+    "A21.json": "jugadores/cuervos/A21.json",
+    "A22.json": "jugadores/pumas/A22.json",
+    "A229.json": "jugadores/soldados-del-amor/A229.json",
+    "A23.json": "jugadores/pumas/A23.json",
+    "A230.json": "jugadores/soldados-del-amor/A230.json",
+    "A231.json": "jugadores/soldados-del-amor/A231.json",
+    "A24.json": "jugadores/pumas/A24.json",
+    "A25.json": "jugadores/pumas/A25.json",
+    "A26.json": "jugadores/pumas/A26.json",
+    "A27.json": "jugadores/pumas/A27.json",
+    "A28.json": "jugadores/pumas/A28.json",
+    "A3.json": "jugadores/soldados-del-amor/A3.json",
+    "A4.json": "jugadores/soldados-del-amor/A4.json",
+    "A7.json": "jugadores/soldados-del-amor/A7.json",
+    "A87.json": "jugadores/diablos/A87.json",
+    "A88.json": "jugadores/diablos/A88.json",
+    "A89.json": "jugadores/diablos/A89.json",
+    "A90.json": "jugadores/diablos/A90.json",
+    "A91.json": "jugadores/diablos/A91.json",
+    "B2.json": "jugadores/soldados-del-amor/B2.json",
+    "B3.json": "jugadores/soldados-del-amor/B3.json",
+    "beto-7-v1.json": "jugadores/soldados-del-amor/beto-7-v1.json",
+    "family-A163.json": "jugadores/real-family/family-A163.json",
+    "family-A169.json": "jugadores/real-family/family-A169.json",
+    "family-A170.json": "jugadores/real-family/family-A170.json",
+    "family-A173.json": "jugadores/real-family/family-A173.json",
+    "family-A184.json": "jugadores/real-family/family-A184.json",
+    "family-A185.json": "jugadores/real-family/family-A185.json",
+    "family-A209.json": "jugadores/real-family/family-A209.json",
+    "family-A210.json": "jugadores/real-family/family-A210.json",
+    "family-A43.json": "jugadores/real-family/family-A43.json",
+    "family-A44.json": "jugadores/real-family/family-A44.json",
+    "family-A45.json": "jugadores/real-family/family-A45.json",
+    "family-A46.json": "jugadores/real-family/family-A46.json",
+    "family-A47.json": "jugadores/real-family/family-A47.json",
+    "family-A48.json": "jugadores/real-family/family-A48.json",
+    "family-A49.json": "jugadores/real-family/family-A49.json",
+    "puebla450-A206.json": "jugadores/puebla-450/puebla450-A206.json",
+    "puebla450-A207.json": "jugadores/puebla-450/puebla450-A207.json",
+    "puebla450-A211.json": "jugadores/puebla-450/puebla450-A211.json",
+    "puebla450-A212.json": "jugadores/puebla-450/puebla450-A212.json",
+    "puebla450-A213.json": "jugadores/puebla-450/puebla450-A213.json",
+    "puebla450-A57.json": "jugadores/puebla-450/puebla450-A57.json",
+    "puebla450-A58.json": "jugadores/puebla-450/puebla450-A58.json",
+    "puebla450-A59.json": "jugadores/puebla-450/puebla450-A59.json",
+    "puebla450-A60.json": "jugadores/puebla-450/puebla450-A60.json",
+    "puebla450-A61.json": "jugadores/puebla-450/puebla450-A61.json",
+    "puebla450-A62.json": "jugadores/puebla-450/puebla450-A62.json",
+    "rivera-A107.json": "jugadores/rivera-fc/rivera-A107.json",
+    "rivera-A109.json": "jugadores/rivera-fc/rivera-A109.json",
+    "rivera-A111.json": "jugadores/rivera-fc/rivera-A111.json",
+    "rivera-A129.json": "jugadores/rivera-fc/rivera-A129.json",
+    "rivera-A130.json": "jugadores/rivera-fc/rivera-A130.json",
+    "rivera-A131.json": "jugadores/rivera-fc/rivera-A131.json",
+    "rivera-A186.json": "jugadores/rivera-fc/rivera-A186.json",
+    "rivera-A187.json": "jugadores/rivera-fc/rivera-A187.json",
+    "rivera-A225.json": "jugadores/rivera-fc/rivera-A225.json",
+    "rivera-A29.json": "jugadores/rivera-fc/rivera-A29.json",
+    "rivera-A30.json": "jugadores/rivera-fc/rivera-A30.json",
+    "rivera-A34.json": "jugadores/rivera-fc/rivera-A34.json",
+    "rivera-A35.json": "jugadores/rivera-fc/rivera-A35.json",
+    "sporting-A100.json": "jugadores/sporting/sporting-A100.json",
+    "sporting-A101.json": "jugadores/sporting/sporting-A101.json",
+    "sporting-A102.json": "jugadores/sporting/sporting-A102.json",
+    "sporting-A103.json": "jugadores/sporting/sporting-A103.json",
+    "sporting-A104.json": "jugadores/sporting/sporting-A104.json",
+    "sporting-A105.json": "jugadores/sporting/sporting-A105.json",
+    "sporting-A148.json": "jugadores/sporting/sporting-A148.json",
+    "sporting-A149.json": "jugadores/sporting/sporting-A149.json",
+    "sporting-A164.json": "jugadores/sporting/sporting-A164.json",
+    "sporting-A99.json": "jugadores/sporting/sporting-A99.json",
+    "warriors-A133.json": "jugadores/usg-warriors/warriors-A133.json",
+    "warriors-A134.json": "jugadores/usg-warriors/warriors-A134.json",
+    "warriors-A135.json": "jugadores/usg-warriors/warriors-A135.json",
+    "warriors-A52.json": "jugadores/usg-warriors/warriors-A52.json",
+    "warriors-A53.json": "jugadores/usg-warriors/warriors-A53.json",
+    "warriors-A55.json": "jugadores/usg-warriors/warriors-A55.json",
+    "warriors-A56.json": "jugadores/usg-warriors/warriors-A56.json"
+};
   function fileFor(j){
+    const archivo=nombreFicha(j);
+    if(!archivo)return '';
+    const [nombre,consulta]=archivo.split('?');
+    const ruta=Object.hasOwn(rutas360,nombre)?rutas360[nombre]:nombre;
+    return consulta ? ruta+'?'+consulta : ruta;
+  }
+  function nombreFicha(j){
     if(j.equipo==='9' && Object.hasOwn(puebla360,j.id) && puebla360[j.id]===String(j.numero))return 'puebla450-'+j.id+'.json?v=p450v1';
     if(j.equipo==='8' && Object.hasOwn(warriors360,j.id) && warriors360[j.id]===String(j.numero))return 'warriors-'+j.id+'.json?v=usg1';
     if(j.equipo==='16' && Object.hasOwn(sporting360,j.id) && sporting360[j.id]===String(j.numero))return 'sporting-'+j.id+'.json?v=sp1';

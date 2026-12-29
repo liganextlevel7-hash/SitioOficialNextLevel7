@@ -13,7 +13,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Liga Next Level 7</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/styles.css">
 <style>
 #titulo-letras { display:inline; }
 .logo-liga { height: clamp(56px, 14vw, 110px); width: auto; }
@@ -132,7 +132,7 @@
 .piramide-1 { grid-column: 1 / 3; justify-self: center; }
 .piramide-2 { grid-column: 1; justify-self: end; }
 .piramide-3 { grid-column: 2; justify-self: start; }
-.c-tabla .card-contenido { position:absolute; inset:0; background-image:url('nl7-podio.webp'); background-size:cover; background-position:center top; z-index:1; }
+.c-tabla .card-contenido { position:absolute; inset:0; background-image:url('imagenes/nl7-podio.webp'); background-size:cover; background-position:center top; z-index:1; }
 .pn-escudo { position:absolute; transform:translate(-50%,-50%); filter:drop-shadow(0 2px 8px rgba(0,0,0,0.85)); }
 .pn-escudo img { width:100%; display:block; }
 .pn-escudo.pn-1 { left:50%; top:58%; width:30%; }
@@ -145,7 +145,7 @@
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.15} }
 
 /* Propuesta centrada en el carrusel: exclusiva de index.html. */
-body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient(ellipse at 50% 25%,#25351b66,transparent 65%),linear-gradient(#080e0af2,#0b110bf7),url('nl7-fondo.webp') center/cover fixed;color:#f3f6ee;font-family:'Segoe UI',Arial,sans-serif;overflow-x:hidden;}
+body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient(ellipse at 50% 25%,#25351b66,transparent 65%),linear-gradient(#080e0af2,#0b110bf7),url('imagenes/nl7-fondo.webp') center/cover fixed;color:#f3f6ee;font-family:'Segoe UI',Arial,sans-serif;overflow-x:hidden;}
 .arena *{box-sizing:border-box;}.arena a:focus-visible,.arena button:focus-visible{outline:3px solid var(--arena-gold);outline-offset:4px;}
 .arena .arena-header{padding:25px 18px 8px;max-width:1200px;margin:auto;text-align:center;}
 .arena .arena-topline{font-size:10px;letter-spacing:3px;color:#b8c5ad;font-weight:700;margin-bottom:12px;}
@@ -216,7 +216,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 }
 .arena .c-reglamento .rg-atleta {
   position:absolute; left:0; bottom:0; width:112px; height:164px;
-  background-image:url("nl7-atleta.webp"); background-size:500% 400%;
+  background-image:url("imagenes/nl7-atleta.webp"); background-size:500% 400%;
   background-repeat:no-repeat; transform-origin:center bottom;
 }
 
@@ -232,7 +232,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
   background:
     linear-gradient(180deg,#03110922 70%,#080e0a),
     radial-gradient(ellipse at 50% 45%,#000b,transparent 69%),
-    url("nl7-navidad.webp") center 54% / cover no-repeat;
+    url("imagenes/nl7-navidad.webp") center 54% / cover no-repeat;
 }
 .arena .arena-christmas-snow,
 .arena .arena-christmas-greeting {display:none;}
@@ -271,9 +271,9 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 <header class="arena-header">
  <div class="arena-christmas-snow" aria-hidden="true"></div>
  <div class="arena-topline">FÚTBOL 7 · LA PASIÓN NOS REÚNE</div>
- <div class="arena-brand-row"><div class="escudo-con-entrenador"><img src="logo-liga.png.png" srcset="nl7-liga.webp 1x" class="logo-liga" alt="Liga Next Level 7"><picture><source media="(prefers-reduced-motion: reduce)" srcset="nl7-saludo.webp"><img class="saludo-bajo-escudo" width="360" height="540" alt="Tu entrenador de Next Level saludando con gorro de Navidad" src="nl7-detalle.webp"></picture></div><div class="arena-title-wrap">
+ <div class="arena-brand-row"><div class="escudo-con-entrenador"><img src="escudos/logo-liga.png.png" srcset="escudos/nl7-liga.webp 1x" class="logo-liga" alt="Liga Next Level 7"><picture><source media="(prefers-reduced-motion: reduce)" srcset="imagenes/nl7-saludo.webp"><img class="saludo-bajo-escudo" width="360" height="540" alt="Tu entrenador de Next Level saludando con gorro de Navidad" src="imagenes/nl7-detalle.webp"></picture></div><div class="arena-title-wrap">
  <h1><div class="balon-container" id="balon-wrap" aria-hidden="true"><div class="balon-emoji">⚽</div><div class="balon-sombra"></div></div><span id="titulo-letras"></span></h1>
- <p class="subtitulo">Torneo Dominical</p></div><img src="laregionallstars.png" srcset="nl7-regional.webp 1x" class="logo-liga" alt="La Región All Stars"></div>
+ <p class="subtitulo">Torneo Dominical</p></div><img src="escudos/laregionallstars.png" srcset="escudos/nl7-regional.webp 1x" class="logo-liga" alt="La Región All Stars"></div>
  <p class="arena-intro"><span class="arena-intro-original">Tu equipo, tus resultados y toda la emoción de la liga.</span><span class="arena-christmas-greeting">Feliz Navidad, familia futbolera</span></p>
  <style>
  .arena-header .nl7-links{display:flex;align-self:center;justify-content:center;align-items:stretch;gap:10px;margin:14px auto 0;max-width:100%;position:relative;z-index:5}
@@ -327,7 +327,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 
   <div class="card-sec c-goles" id="ccard-1" data-link="jugadores.html">
     <div class="card-body" style="padding:14px 10px;">
-      <img loading="lazy" decoding="async" src="goleadores.png" srcset="nl7-goles.webp 1x" class="goleadores-bg" alt="">
+      <img loading="lazy" decoding="async" src="imagenes/goleadores.png" srcset="imagenes/nl7-goles.webp 1x" class="goleadores-bg" alt="">
       <div class="goleadores-overlay"></div>
       <div class="card-titulo">⚽ Top Goleadores</div>
       <div class="card-contenido" id="car-goles" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 0;"><div class="car-cargando">Cargando...</div></div>
@@ -336,7 +336,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
   </div>
 
   <div class="card-sec c-partidos" id="ccard-2" data-link="partidos.html">
-    <div class="card-body" style="background-image:url('nl7-jornada.webp');background-size:cover;background-position:center;">
+    <div class="card-body" style="background-image:url('imagenes/nl7-jornada.webp');background-size:cover;background-position:center;">
       <div class="card-titulo">📊 Últimos Resultados</div>
       <div class="card-contenido" id="car-resultados" style="margin-top:90px;"><div class="car-cargando">Cargando...</div></div>
       <div class="car-hint">👆👆 Doble clic para entrar</div>
@@ -344,7 +344,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
   </div>
 
   <div class="card-sec c-proxima" id="ccard-3" data-link="partidos.html">
-    <div class="card-body" style="background-image:url('nl7-jornada.webp');background-size:cover;background-position:center;">
+    <div class="card-body" style="background-image:url('imagenes/nl7-jornada.webp');background-size:cover;background-position:center;">
       <div class="card-titulo">📅 Próxima Jornada</div>
       <div class="card-contenido" id="car-proxima" style="margin-top:90px;"><div class="car-cargando">Cargando...</div></div>
       <div class="car-hint">👆👆 Doble clic para entrar</div>
@@ -353,15 +353,15 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 
   <div class="card-sec c-equipos" id="ccard-4" data-link="equipos.html">
     <div class="card-body" style="position:relative;padding:0 !important;">
-      <img loading="lazy" decoding="async" src="equipos.png" srcset="nl7-equipos.webp 1x" class="liguilla-img" alt="Equipos" onerror="this.style.display='none'">
+      <img loading="lazy" decoding="async" src="imagenes/equipos.png" srcset="imagenes/nl7-equipos.webp 1x" class="liguilla-img" alt="Equipos" onerror="this.style.display='none'">
       <div class="card-titulo">👕 EQUIPOS</div>
       <div class="car-hint">👆👆 Doble clic para entrar</div>
     </div>
   </div>
 
   <div class="card-sec c-liguilla" id="ccard-5" data-link="liguilla.html">
-    <div class="card-body" style="position:relative;background-image:url('nl7-jornada.webp');background-size:cover;background-position:center;">
-      <img loading="lazy" decoding="async" src="liguilla.png" srcset="nl7-liguilla.webp 1x" class="liguilla-img" alt="Liguilla" onerror="this.style.display='none'">
+    <div class="card-body" style="position:relative;background-image:url('imagenes/nl7-jornada.webp');background-size:cover;background-position:center;">
+      <img loading="lazy" decoding="async" src="imagenes/liguilla.png" srcset="imagenes/nl7-liguilla.webp 1x" class="liguilla-img" alt="Liguilla" onerror="this.style.display='none'">
       <div class="card-titulo">🥇 LIGUILLA</div>
       <div class="car-hint">👆👆 Doble clic para entrar</div>
     </div>
@@ -370,15 +370,15 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
   <!-- ===== CARD: LA FAMILIA FUTBOLERA ===== -->
   <div class="card-sec c-reglamento" id="ccard-reglamento" data-link="reglamento.html">
     <div class="card-body">
-      <div class="rg-pista" aria-hidden="true"><div class="rg-atleta"></div><img hidden class="rg-torso" alt="" src="nl7-torso.webp"></div>
+      <div class="rg-pista" aria-hidden="true"><div class="rg-atleta"></div><img hidden class="rg-torso" alt="" src="imagenes/nl7-torso.webp"></div>
       <div class="card-titulo">Reglamento oficial del torneo</div>
       <p>Consulta las reglas de juego, el registro y los requisitos de liguilla. Descarga el PDF desde el reglamento.</p>
     </div>
   </div>
 
   <div class="card-sec c-familia" id="ccard-11" data-link="familia-futbolera.html">
-    <div class="card-body" style="position:relative;background-image:url('nl7-jornada.webp');background-size:cover;background-position:center;">
-      <img loading="lazy" decoding="async" src="Red-Social-Next-Leve-en-la-Cancha.png" srcset="nl7-familia.webp 1x" class="familia-img" alt="La Familia Futbolera" onerror="this.style.display='none'">
+    <div class="card-body" style="position:relative;background-image:url('imagenes/nl7-jornada.webp');background-size:cover;background-position:center;">
+      <img loading="lazy" decoding="async" src="imagenes/Red-Social-Next-Leve-en-la-Cancha.png" srcset="imagenes/nl7-familia.webp 1x" class="familia-img" alt="La Familia Futbolera" onerror="this.style.display='none'">
       <div class="card-titulo">👨‍👩‍👧‍👦 LA FAMILIA FUTBOLERA</div>
       <div class="car-hint">👆👆 Doble clic para entrar</div>
     </div>
@@ -386,7 +386,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 
   <!-- ===== CARD: EN VIVO ===== -->
   <div class="card-sec c-envivo" id="ccard-7">
-    <div class="card-body" style="position:relative;padding:0 !important;background-image:url('nl7-envivo.webp');background-size:cover;background-position:center;min-height:440px;overflow:hidden;">
+    <div class="card-body" style="position:relative;padding:0 !important;background-image:url('imagenes/nl7-envivo.webp');background-size:cover;background-position:center;min-height:440px;overflow:hidden;">
       <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,0.75) 100%);pointer-events:none;z-index:0;"></div>
       <!-- CAMBIO 2: badge EN VIVO dinámico arriba -->
       <div id="envivo-publico" style="position:absolute;bottom:14px;left:18px;right:18px;z-index:5;display:none;">
@@ -407,7 +407,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 
   <!-- ===== CARD RADIO ===== -->
   <div class="card-sec c-radio" id="ccard-9" data-link="radio.html">
-    <div class="card-body" style="position:relative;padding:0 !important;background-image:url('nl7-radio.webp');background-size:cover;background-position:center;min-height:440px;overflow:hidden;">
+    <div class="card-body" style="position:relative;padding:0 !important;background-image:url('imagenes/nl7-radio.webp');background-size:cover;background-position:center;min-height:440px;overflow:hidden;">
       <div class="card-overlay-color"></div>
       <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 30%,rgba(94,181,13,0.12) 0%,transparent 65%);pointer-events:none;z-index:0;"></div>
       <div style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;z-index:1;pointer-events:none;">
@@ -427,7 +427,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
 
   <!-- ===== CARD REGISTRO DE JUGADORES ===== -->
   <div class="card-sec c-jugadores" id="ccard-10" data-link="registro-jugadores.html">
-    <div class="card-body" style="position:relative;padding:0 !important;background-image:url('nl7-jornada.webp');background-size:cover;background-position:center;min-height:440px;overflow:hidden;">
+    <div class="card-body" style="position:relative;padding:0 !important;background-image:url('imagenes/nl7-jornada.webp');background-size:cover;background-position:center;min-height:440px;overflow:hidden;">
       <div class="card-overlay-color"></div>
       <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 30%,rgba(94,181,13,0.12) 0%,transparent 65%);pointer-events:none;z-index:0;"></div>
       <div style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;z-index:1;pointer-events:none;">
@@ -441,7 +441,7 @@ body.arena{--arena-green:#9fe751;--arena-gold:#e0bb58;background:radial-gradient
   <!-- ===== FIN CARD REGISTRO DE JUGADORES =====-->
 
   <div class="card-sec c-juegos" id="ccard-juegos" data-link="torneo-next-level.html?v=portal27">
-    <div class="card-body"><img loading="lazy" decoding="async" src="Juegos-Next%20Level.png" srcset="nl7-juegos.webp 1x" class="juegos-img" alt="Juegos Next Level 7: Liguilla, Copa y Campeón de Campeones"></div>
+    <div class="card-body"><img loading="lazy" decoding="async" src="imagenes/Juegos-Next%20Level.png" srcset="imagenes/nl7-juegos.webp 1x" class="juegos-img" alt="Juegos Next Level 7: Liguilla, Copa y Campeón de Campeones"></div>
   </div>
 
   <button type="button" class="car-flecha car-fl" onclick="carMover(-1)" aria-label="Sección anterior">&#8592;</button>

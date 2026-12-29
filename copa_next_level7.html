@@ -6,9 +6,9 @@
 <title>Presentación de Copa 3D · Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="GLTFLoader.js"></script>
-<script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=abiertas4"></script>
+<script src="nl3d/GLTFLoader.js"></script>
+<script src="nl3d/SkeletonUtils.js"></script>
+<script src="simulador/futbolistas-next-level.js?v=abiertas4"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -121,8 +121,8 @@ body nav.previas-nl7 a[href]:nth-child(n):is(:hover,:focus-visible){border-color
 body nav.previas-nl7 a[href]::before{background:none;color:inherit;font-size:10px;width:auto;line-height:1}
 body nav.previas-nl7 a[href] span{max-width:none;white-space:nowrap}
 @media(max-width:400px){body nav.previas-nl7 a[href]:nth-child(n){font-size:12px;padding:6px 9px}}
-</style><script src="premiacion26.js"></script>
-<script src="paisaje-v27.js"></script></head>
+</style><script src="js/premiacion26.js"></script>
+<script src="simulador/paisaje-v27.js"></script></head>
 <body><style>
 #guiaPT{position:fixed;right:15px;bottom:78px;z-index:5;display:flex;flex-direction:column;align-items:end;pointer-events:none}
 #guiaPT canvas{position:static;width:auto;height:clamp(135px,31vh,330px);pointer-events:none}
@@ -151,8 +151,8 @@ body.recorrido #guiaPT button{display:none}
 <button id="siguiente">Siguiente</button>
 <button id="salir">Salir</button>
 </section>
-<script src="juegos-control.js?v=20261202-cupo13"></script>
-<script src="nl7-cuetes.js?v=1"></script>
+<script src="juegos/juegos-control.js?v=20261202-cupo13"></script>
+<script src="js/nl7-cuetes.js?v=1"></script>
 <script>
 if(new URLSearchParams(location.search).get('vista')!=='cuadro'){
  document.body.innerHTML='<header class="accesosNL"><nav class="previas-nl7" aria-label="Previas con el Profe Thanos"><a href="liguilla3d.html?vista=cuadro&amp;previa=1&amp;v=mesa26"><span>Previa Liguilla</span></a><a href="copa_next_level7.html?vista=cuadro&amp;previa=1&amp;v=mesa26"><span>Previa Copa</span></a></nav><div><a href="?vista=cuadro">Cuadro de Copa</a><a href="index.html">Inicio</a></div></header><iframe title="Partidos en las dos canchas" style="display:block;border:0;width:100%;height:calc(100dvh - var(--altoNL))" src="rol3d.html?competencia=2&v=juegos2"></iframe>';
@@ -459,10 +459,10 @@ let luz=new THREE.DirectionalLight(0xfff6ec,.94);luz.position.set(-3,5,5);s.add(
 function block(g,c,x,y,z,w,h,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c}));g.add(m);m.position.set(x,y,z);return m}
 function panel3(g,x,y,z,w,h,draw){let c=document.createElement('canvas');c.width=768;c.height=Math.round(768*h/w);let ctx=c.getContext('2d');ctx.fillStyle='#071b1b';ctx.fillRect(0,0,c.width,c.height);draw(ctx,c);let tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;let m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(x,y,z);g.add(m);return tex}
 coach=new THREE.Group();entrenador={mode:'idle'};s.add(coach);regresarPT=()=>{s.add(coach);coach.position.set(0,0,0);coach.visible=true}
-new THREE.GLTFLoader().load('profethanos.glb',file=>{
+new THREE.GLTFLoader().load('modelos3d/profethanos.glb',file=>{
  const model=file.scene;model.scale.setScalar(3.04);coach.add(model)
  model.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.material.emissiveMap=m.material.map;m.material.emissive.setHex(0x333333)}})
-const facial=new THREE.TextureLoader().load('nl7-profe-rostro.webp')
+const facial=new THREE.TextureLoader().load('imagenes/nl7-profe-rostro.webp')
 facial.anisotropy=8
 model.traverse(obj=>{
  if(!obj.isSkinnedMesh)return
@@ -807,7 +807,7 @@ const insigniaNL=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,dep
 insigniaNL.visible=false
 insigniaNL.renderOrder=999
 scene.add(insigniaNL)
-new THREE.TextureLoader().load('nl7-liga.webp',t=>{
+new THREE.TextureLoader().load('escudos/nl7-liga.webp',t=>{
  t.encoding=THREE.sRGBEncoding
  insigniaNL.material.map=t;insigniaNL.material.needsUpdate=true
 })
@@ -946,7 +946,7 @@ function animar(){
       $('ver-presentacion').click()
     }
    }catch(e){
-    $('msg').textContent=e.message==='modelo'?'No se pudo cargar el modelo 3D de los jugadores (jugador.glb / animaciones.glb).':'No se pudieron cargar los datos de la liga.';
+    $('msg').textContent=e.message==='modelo'?'No se pudo cargar el modelo 3D de los jugadores (modelos3d/jugador.glb / modelos3d/animaciones.glb).':'No se pudieron cargar los datos de la liga.';
     const boton=document.createElement('button');
     boton.textContent='Reintentar';
     boton.onclick=()=>location.reload();
