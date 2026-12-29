@@ -103,7 +103,7 @@ td.n{font-weight:800;font-size:13px;color:#1d3d05}
       cursor: pointer;
       touch-action: manipulation;}
 #stackContainer .stack-card-inner {background: #000;
-      background-image: url('fondotarjetas.png');
+      background-image: url('imagenes/fondotarjetas.png');
       background-size: cover;
       background-position: center;
       border: 5px solid rgba(94,181,13,0.5);
@@ -257,7 +257,7 @@ td.n{font-weight:800;font-size:13px;color:#1d3d05}
 </div>
 <div id="vista-wrap" hidden><div id="vista"></div></div>
 
-<script src="juegos-control.js?v=20261101-carta"></script>
+<script src="juegos/juegos-control.js?v=20261101-carta"></script>
 <script>
 // ═══════════════════════════════════════════════
 //  CONFIGURACIÓN
@@ -720,7 +720,7 @@ function encabezado(titulo, sub){
   const { hoy, fechaHoy } = contexto();
   return `<div class="rq-head">
     <div><div class="rq-liga">Liga Next Level 7 · Torneo Dominical</div><div class="rq-titulo">${esc(titulo)}</div><div class="rq-sub">${sub}</div></div>
-    <div class="rq-der"><div class="rq-logos"><img crossorigin="anonymous" src="logo-liga.png.png" alt="" onerror="this.style.display='none'"><img crossorigin="anonymous" src="laregionallstars.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="rq-der"><div class="rq-logos"><img crossorigin="anonymous" src="escudos/logo-liga.png.png" alt="" onerror="this.style.display='none'"><img crossorigin="anonymous" src="escudos/laregionallstars.png" alt="" onerror="this.style.display='none'"></div>
       <div>Torneo iniciado el <b>${esc(FECHA_INICIO)}</b><br>Hoy: Fecha ${fechaHoy || '—'} · Emitido ${ahoraTxt()}</div></div></div>${notaRecordatorio()}`;
 }
 const PILL = {
@@ -1236,7 +1236,7 @@ function docHorarios(n){return planJuegos(n,false,true);}
 function docTentativo(){const a=juegosValidos().filter(p=>estadoDe(p)==='programado');return documentoConFormato('Partidos programados',NL7Juegos.tabla(a,EQUIPOS)+`<p class="jg-nota">Se conserva la distinción de publicación: la fecha se considera confirmada desde el jueves anterior; antes es tentativa.</p>`+notaEspecialJuegos());}
 
 // Presentación recuperada del reporte original: encabezado, logos, ficha, KPIs y tablas.
-function encabezado(titulo,sub){const {fechaHoy}=contexto();return `<div class="rq-head"><div><div class="rq-liga">Liga Next Level 7 · Torneo Dominical</div><div class="rq-titulo">${esc(titulo)}</div><div class="rq-sub">${esc(sub||'Juegos, fechas y resultados')}</div></div><div class="rq-der"><div class="rq-logos"><img crossorigin="anonymous" src="logo-liga.png.png" alt="Liga Next Level 7"><img crossorigin="anonymous" src="laregionallstars.png" alt="La Regional All Stars"></div><div>Torneo iniciado el <b>${esc(FECHA_INICIO)}</b><br>Fecha de control ${fechaHoy||'—'} · Emitido ${ahoraTxt()}</div></div></div>`;}
+function encabezado(titulo,sub){const {fechaHoy}=contexto();return `<div class="rq-head"><div><div class="rq-liga">Liga Next Level 7 · Torneo Dominical</div><div class="rq-titulo">${esc(titulo)}</div><div class="rq-sub">${esc(sub||'Juegos, fechas y resultados')}</div></div><div class="rq-der"><div class="rq-logos"><img crossorigin="anonymous" src="escudos/logo-liga.png.png" alt="Liga Next Level 7"><img crossorigin="anonymous" src="escudos/laregionallstars.png" alt="La Regional All Stars"></div><div>Torneo iniciado el <b>${esc(FECHA_INICIO)}</b><br>Fecha de control ${fechaHoy||'—'} · Emitido ${ahoraTxt()}</div></div></div>`;}
 function documentoConFormato(titulo,contenido){return `<div class="rq-doc" style="width:1000px">${encabezado(titulo)}<div class="rq-body">${contenido}</div><div class="rq-pie"><span>Liga Next Level 7 · Reporte de juegos y fechas</span><span>${ahoraTxt()}</span></div></div>`;}
 function tablaEquipoConFormato(partidos,idE){
  const G=NL7Juegos,E=Object.fromEntries(EQUIPOS.map(e=>[idDe(e),e]));
@@ -1317,6 +1317,6 @@ async function asegurarDatosReporte(){
 
 cargaReporte=init().finally(()=>cargaReporte=null);
 </script>
-<script src="reportes_imagenes.js?v=20261111-atrasos"></script>
+<script src="js/reportes_imagenes.js?v=20261111-atrasos"></script>
 </body>
 </html>

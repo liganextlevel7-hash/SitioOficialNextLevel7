@@ -6,9 +6,9 @@
 <title>Partidos 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="GLTFLoader.js"></script>
-<script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=abiertas4"></script>
+<script src="nl3d/GLTFLoader.js"></script>
+<script src="nl3d/SkeletonUtils.js"></script>
+<script src="simulador/futbolistas-next-level.js?v=abiertas4"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -179,8 +179,8 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <button id="btnL">Equipos</button><button id="vistaGeneral" class="panel">↺ Vista general</button>
 <aside id="lado" class="panel"><div id="tabs"></div><div id="cont"></div></aside>
 <aside id="card" class="panel"></aside>
-<script src="paisaje-v27.js"></script>
-<script src="juegos-control.js?v=20261101-carta"></script>
+<script src="simulador/paisaje-v27.js"></script>
+<script src="juegos/juegos-control.js?v=20261101-carta"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID_EQ='1894947293',GID_PA='1362473459';
@@ -1089,8 +1089,8 @@ pantallaMovil.addEventListener('change',()=>{
     const [te,tp,tes]=await Promise.all([GID_EQ,GID_PA,'979195152'].map(async gid=>{const r=await fetch(SHEET+gid);if(!r.ok)throw Error('No se pudo leer la clasificación o los partidos.');return r.text()}));
     teams=csv(te).filter(e=>(e.Status||'').trim().toLowerCase()==='activo').map(e=>({...e,id:e.ID_Equipo}));teams.forEach(t=>T[t.id]=t);
     csv(te).forEach(e=>{if(!T[e.ID_Equipo])T[e.ID_Equipo]={...e,id:e.ID_Equipo,baja:true}});   // equipos en baja: sus partidos ya jugados se siguen mostrando
-    const PALL=NL7Juegos.correcciones(csv(tp));P=PALL;calcDescansos();   // descansos con TODOS los partidos, como partidos.js
-    /* igual que partidos.js: los jugados siempre se ven; los pendientes/programados solo si los dos equipos están activos */
+    const PALL=NL7Juegos.correcciones(csv(tp));P=PALL;calcDescansos();   // descansos con TODOS los partidos, como js/partidos.js
+    /* igual que js/partidos.js: los jugados siempre se ven; los pendientes/programados solo si los dos equipos están activos */
     const act=new Set(teams.map(t=>String(t.id).trim())),ok=x=>{x=String(x||'').trim();return !x||act.has(x)};
     P=PALL.filter(p=>!NL7Juegos.estado(p).includes('cancel')&&!NL7Juegos.esCubierto(p,Object.values(T))&&(NL7Juegos.estado(p)==='jugado'||ok(p.Equipo_Local)&&ok(p.Equipo_Visita))); 
     clasificarTrayectoria(csv(tes));

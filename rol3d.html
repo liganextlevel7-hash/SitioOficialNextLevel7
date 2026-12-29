@@ -6,9 +6,9 @@
 <title>Rol 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="GLTFLoader.js"></script>
-<script src="SkeletonUtils.js"></script>
-<script src="futbolistas-next-level.js?v=abiertas4"></script>
+<script src="nl3d/GLTFLoader.js"></script>
+<script src="nl3d/SkeletonUtils.js"></script>
+<script src="simulador/futbolistas-next-level.js?v=abiertas4"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071610;color:white;font:14px Roboto,Arial;display:grid;height:100dvh;grid-template-columns:340px 1fr;overflow:hidden}
@@ -104,9 +104,9 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <select id="competencia" aria-label="Competencia" disabled><option value="0">Liga</option><option value="1">Liguilla</option><option value="2">Torneo de Copa</option><option value="3">Campeón de Campeones</option></select><select id="fecha"  aria-label="Fecha del rol"></select><button type="button" id="vozRol" aria-pressed="false" style="color:#e1f7af;background:#102423;border:1px solid #658766;padding:6px 12px;border-radius:16px;cursor:pointer">Activar voz</button><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="cafeteria">Cafetería</button><button id="otra" disabled>↻ Entrada</button></footer></main>
-<script src="paisaje-v27.js"></script>
-<script src="juegos-control.js?v=20261202-cupo13"></script>
-<script src="nl7-cuetes.js?v=1"></script>
+<script src="simulador/paisaje-v27.js"></script>
+<script src="juegos/juegos-control.js?v=20261202-cupo13"></script>
+<script src="js/nl7-cuetes.js?v=1"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID_EQ='1894947293',GID_PA='1362473459';
@@ -1156,8 +1156,8 @@ encuadre(0);animar();
     const [te,tp]=await Promise.all([fetch(SHEET+GID_EQ).then(r=>r.text()),fetch(SHEET+GID_PA).then(r=>r.text())]);
     teams=csv(te).filter(e=>(e.Status||'').trim().toLowerCase()==='activo'&&!['11','15'].includes(String(e.ID_Equipo))).map(e=>({...e,id:e.ID_Equipo}));teams.forEach(t=>T[t.id]=t);
     csv(te).forEach(e=>{if(!T[e.ID_Equipo])T[e.ID_Equipo]={...e,id:e.ID_Equipo,baja:true}});   // equipos en baja: sus partidos ya jugados se siguen mostrando
-    const PALL=NL7Juegos.correcciones(csv(tp));P=PALL;calcDescansos();   // descansos con TODOS los partidos, como partidos.js
-    /* igual que partidos.js: los jugados siempre se ven; los pendientes/programados solo si los dos equipos están activos */
+    const PALL=NL7Juegos.correcciones(csv(tp));P=PALL;calcDescansos();   // descansos con TODOS los partidos, como js/partidos.js
+    /* igual que js/partidos.js: los jugados siempre se ven; los pendientes/programados solo si los dos equipos están activos */
     const act=new Set(teams.map(t=>String(t.id).trim())),ok=x=>{x=String(x||'').trim();return !x||act.has(x)};
     P=PALL.filter(p=>!NL7Juegos.estado(p).includes('cancel')&&!NL7Juegos.esCubierto(p,Object.values(T))&&(NL7Juegos.estado(p)==='jugado'||ok(p.Equipo_Local)&&ok(p.Equipo_Visita))); 
     fechas=[...new Set(P.map(p=>p.Fecha).filter(Boolean))].sort((a,b)=>tf(a)-tf(b));
