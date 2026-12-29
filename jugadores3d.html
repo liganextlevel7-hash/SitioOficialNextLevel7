@@ -9,7 +9,7 @@
 <script src="simulador/paisaje-v27.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=podio26"></script>
+<script src="simulador/futbolistas-next-level.js?v=rostro27"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -83,6 +83,8 @@ body.sel #rec,body.ab #rec{display:none}
  #rec{width:55vw;left:8px;transform:none}
  body.sel #res{display:none}
 }
+body.sel #lado{display:none}
+#plano{background:#132b1b;color:#d6ffab;border:1px solid #85ca47;border-radius:18px;padding:8px 15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -407,7 +409,7 @@ async function figura(s,i){
 
  const nm=texto([[corto(s).slice(0,18),50,'#ffffff',48]],512,96);nm.scale.set(2.95,.55,1);nm.position.y=2.97;g.add(nm);
  const groups=[];g.traverse(o=>{if(o.isGroup)groups.push(o)});groups.reverse().forEach(fusionarMallas);
- const f={g,s,podio:true,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,bz:[-.16,.16]};
+ const f={g,s,nm,podio:true,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,bz:[-.16,.16]};
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,4.5,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.f=f;g.add(hit);f.hit=hit;
  await FutbolistasNL.vestir({figura:f,contenedor:g,anterior:cuerpo,t:s.t,esc:escudo,pla,col:color,gk:null,numero:numTex(num,lum<.55)});
  return f;
@@ -447,27 +449,35 @@ let dobleNL=false;const cam={th:0,ph:.57,d:distanciaDoble()+23,o:new THREE.Vecto
 const ptr=new Map();let mov=0,pinch=0,idle=0;const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});mov=0;idle=0;if(ptr.size==2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;idle=0;
-  if(ptr.size==2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...ptr.values()],n=Math.hypot(a.x-b.x,a.y-b.y);meta.d=Math.min(350,Math.max(5,meta.d*pinch/n));pinch=n;mov=99;return}
+  if(ptr.size==2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...ptr.values()],n=Math.hypot(a.x-b.x,a.y-b.y);meta.d=Math.min(350,Math.max(sel?1.3:5,meta.d*pinch/n));pinch=n;mov=99;return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;mov+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;meta.th-=dx*.006;meta.ph=Math.min(1.45,Math.max(.3,meta.ph-dy*.005))});
 cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(mov<8&&!ptr.size){ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),camera);const h=ray.intersectObjects(hits)[0];elegir(h?h.object.userData.f.s:null)}});
 cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
-cv.addEventListener('wheel',e=>{e.preventDefault();meta.d=Math.min(350,Math.max(5,meta.d*(1+e.deltaY*.001)))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();meta.d=Math.min(350,Math.max(sel?1.3:5,meta.d*(1+e.deltaY*.001)))},{passive:false});
 const ray=new THREE.Raycaster();
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(dobleNL)vistaGeneral();else if(!sel)podio()});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(dobleNL)vistaGeneral();else if(!sel)podio();else encuadre()});
 
 /* ---------- ficha del jugador ---------- */
+let retrato=true
+const relleno=new THREE.DirectionalLight(0xfff6ef,.32)
+relleno.position.set(3,4,8);scene.add(relleno)
+function encuadre(){
+ meta.ph=Math.PI/2;meta.th=0
+ meta.d=retrato?(innerWidth<=760?1.66:1.76):(innerWidth<=760?6.6:5.6)
+ if($('plano'))$('plano').textContent=retrato?'Cuerpo completo':'Ver rostro'
+}
 function elegir(s){
   sel=s;document.body.classList.toggle('sel',!!s);
   document.querySelectorAll('#cont .fila').forEach(e=>e.classList.toggle('on',!!s&&lista[+e.dataset.i]&&lista[+e.dataset.i].s===s));
-  figs.forEach(f=>f.et.visible=!s||f.s===s);
+  figs.forEach(f=>{f.et.visible=!s||f.s===s;f.nm.visible=!s||f.s!==s});
   if(!s){if(dobleNL)return;meta.d=cam.metaD||15;meta.ph=1.48;objetivo.set(+$('rec').value,3.45,0);return}
-  dobleNL=false;meta.d=innerWidth<=760?8:6.6;meta.ph=1.55;meta.th=0;
+  dobleNL=false;retrato=true;encuadre();
   const j=s.j,partidos=Object.entries(s.gp).map(([id,n])=>{const p=PA[id],rv=p?T[p.Equipo_Local==j.Equipo?p.Equipo_Visita:p.Equipo_Local]:null;return {p,n,rv}}).sort((a,b)=>tf(b.p&&b.p.Fecha)-tf(a.p&&a.p.Fecha));
-  $('card').innerHTML=`<button id="x" aria-label="Cerrar">×</button><div class="cab"><img src="${esc(j.Foto||s.t.URL)}" alt=""><div><h2>${esc(j.Nombre)}</h2><div class="ds">${j.Apodo?'“'+esc(j.Apodo)+'” · ':''}${j.Numero?'#'+esc(j.Numero)+' · ':''}${esc(j.Posicion||'Jugador')}</div><div class="ds" style="color:#cfe3b9">${esc(s.t.Nombre)}</div></div></div>
+  $('card').innerHTML=`<button id="x" aria-label="Cerrar">×</button><button id="plano"></button><div class="cab"><img src="${esc(j.Foto||s.t.URL)}" alt=""><div><h2>${esc(j.Nombre)}</h2><div class="ds">${j.Apodo?'“'+esc(j.Apodo)+'” · ':''}${j.Numero?'#'+esc(j.Numero)+' · ':''}${esc(j.Posicion||'Jugador')}</div><div class="ds" style="color:#cfe3b9">${esc(s.t.Nombre)}</div></div></div>
   <div class="grid">${[['Goles',s.g],['Partidos',s.n],['Promedio',s.n?(s.g/s.n).toFixed(2):'—'],['Hat-tricks',s.hat],['Amarillas',s.am],['Rojas',s.ro]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
   ${s.cpj?`<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><b>${s.conc}</b><span>Goles recibidos</span></div><div><b>${(s.conc/s.cpj).toFixed(2)}</b><span>Por partido</span></div></div>`:''}
   <div class="tit">Goles por partido</div>${partidos.map(x=>`<div class="fila" style="cursor:default"><div class="m">${x.rv?'vs '+esc(x.rv.Nombre):'Partido '+esc(x.p&&x.p.ID_Partido)}<small>${esc((x.p&&x.p.Fecha)||'')} · J${esc((x.p&&x.p.Jornada)||'?')}</small></div><em>${x.n} ⚽</em></div>`).join('')+(s.gx?`<div class="fila" style="cursor:default"><div class="m">Sin partido identificado<small>ID viejo en la hoja Eventos</small></div><em>${s.gx} ⚽</em></div>`:'')||'<div class="fila" style="cursor:default">Todavía sin goles</div>'}`;
-  $('x').onclick=()=>elegir(null);
+  encuadre();$('plano').onclick=()=>{retrato=!retrato;encuadre()};$('x').onclick=()=>elegir(null);
 }
 function podio(){
  dobleNL=false;idle=0
@@ -479,7 +489,7 @@ function podio(){
 }
 function vistaGeneral(){elegir(null);dobleNL=true;meta.th=0;meta.ph=.57;meta.d=distanciaDoble()+23;objetivo.set(-10,1,-29.5);idle=0}
 $('podioNL').onclick=()=>{elegir(null);podio()};
-function zoomCamara(dir){meta.d=Math.min(350,Math.max(5,meta.d*(dir<0?.82:1.22)));idle=0;}
+function zoomCamara(dir){meta.d=Math.min(350,Math.max(sel?1.3:5,meta.d*(dir<0?.82:1.22)));idle=0;}
 $('vista-general').onclick=vistaGeneral;
 $('acercar').onclick=()=>zoomCamara(-1);
 $('alejar').onclick=()=>zoomCamara(1);
@@ -500,14 +510,14 @@ function animar(){
     f.et.position.y=h*.67;
     if(f.haz){f.haz.position.y=h+8;f.haz.material.opacity=.12+Math.sin(t*2)*.03}
   });
-  if(sel){const f=figs.find(x=>x.s===sel);if(f)objetivo.set(f.base,f.g.position.y+1.45,0)}
+  if(sel){const f=figs.find(x=>x.s===sel);if(f)objetivo.set(f.base,f.g.position.y+(retrato?2.29:1.38),0)}
   idle+=dt;if(!dobleNL&&!sel&&!reduce&&idle>10&&figs.length>1&&!ptr.size){objetivo.x=Math.sin((idle-10)*.065)*Math.max(0,+$('rec').max-2);$('rec').value=objetivo.x;meta.th=0}
   const k=Math.min(1,dt*4);cam.th+=(meta.th-cam.th)*k;cam.ph+=(meta.ph-cam.ph)*k;cam.d+=(meta.d-cam.d)*k;cam.o.lerp(objetivo,k);
-  camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.o.y+cam.d*Math.cos(cam.ph)-2,cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
+  camera.position.set(cam.o.x+cam.d*Math.sin(cam.ph)*Math.sin(cam.th),cam.o.y+cam.d*Math.cos(cam.ph)-(sel?0:2),cam.o.z+cam.d*Math.sin(cam.ph)*Math.cos(cam.th));
   if(innerWidth>760&&!dobleNL){
     const left=$('lado').getBoundingClientRect().right, right=sel?$('card').getBoundingClientRect().width+16:0
     camera.setViewOffset(innerWidth,innerHeight,(right-left)/2,-24,innerWidth,innerHeight)
-  }else if(innerWidth<=760 && sel){camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.16,innerWidth,innerHeight)}else if(camera.view?.enabled){camera.clearViewOffset()}
+  }else if(innerWidth<=760 && sel){camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.11,innerWidth,innerHeight)}else if(camera.view?.enabled){camera.clearViewOffset()}
   camera.lookAt(cam.o);scene.traverseVisible(o=>{if(o.userData.actualizarModelo)o.userData.actualizarModelo(reduce?0:dt)});
   renderNL27(renderer,scene,camera);
 }
