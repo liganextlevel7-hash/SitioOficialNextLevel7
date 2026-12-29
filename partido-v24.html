@@ -1218,6 +1218,7 @@ $('changes').onclick=()=>{$('panel').hidden=!$('panel').hidden}
 $('close').onclick=()=>{$('panel').hidden=true}
 
 function start(game){
+ if(game&&focusId===-1){focusId=-2;$('follow').value='-2';orbit=0;zoom=1}
  playing=game;time=0;freeze=false;$('pause').textContent='Pausar';banner=0;$('gol').style.display='none'
  $('intro').classList.toggle('active',!game);$('play').classList.toggle('active',game)
  $('mT').textContent=game?($('fixed').checked?'RECREACIÓN':'SIMULACIÓN'):'ENTRADA';$('mS').textContent=game?'0 - 0':'VS'
@@ -1285,7 +1286,7 @@ function walk(){
 function animate(dt){
  time+=dt
  if(playing){if(!SIM.fin||SIM.finT<4)simStep(dt)}
- else if(time>entryEnd)start(true)
+ else if(time>entryEnd){start(true);view(0,true)}
  else walk()
  if(banner>0&&(banner-=dt)<=0)$('gol').style.display='none'
  for(const j of players){
@@ -1337,7 +1338,13 @@ function view(dt,snap){
  }else if(focusId===-3&&playing){
   point.copy(balon.position);point.y=1.26;dist=small?13:9;lift=3.2;ang-=.55*point.x/35
  }else if(focusId===-2){
-  point.set(0,0,0);dist=Math.max(48,48/camera.aspect);lift=dist*.94
+  point.set(0,1.6,0)
+  if(small)ang+=pi/2
+  const a=Math.abs(Math.cos(ang)),b=Math.abs(Math.sin(ang))
+  const w=37*a+24.3*b,h=24.3*a+37*b
+  const t=Math.tan((innerWidth<=760?65:46)*pi/360)
+  const radius=.6*h+2+Math.max(w/(.95*t*camera.aspect),(.8*h+1.4)/(.82*t))
+  dist=.6*radius;lift=.8*radius
  }else if(!playing){
   const u=Math.min(1,time/6.47),v=.42*smooth((time-2)/4)+.58*smooth((time-4)/6)
   point.set(0,1.4,(-12.3+13.2*u-4.8*v)*(1-v)*sign)
@@ -1474,10 +1481,10 @@ function benchCam(id){
 }
 $('homeBench').onclick=()=>benchCam(-5)
 $('awayBench').onclick=()=>benchCam(-6)
-$('backGame').onclick=()=>benchCam(-1)
+$('backGame').onclick=()=>benchCam(-2)
 $('intro').onclick=()=>enterAt(0)
 
-$('play').onclick=()=>{benchCam(-1);start(true);view(0,true)}
+$('play').onclick=()=>{benchCam(-2);start(true);view(0,true)}
 $('pause').onclick=()=>{freeze=!freeze;$('pause').textContent=freeze?'Continuar':'Pausar'}
 $('rate').onclick=()=>{pace=pace===1?.5:pace===.5?2:1;$('rate').textContent='×'+pace}
 $('follow').onchange=()=>{focusId=+$('follow').value;orbit=0;zoom=1;view(0,true)}
