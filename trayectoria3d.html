@@ -8,7 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=abiertas4"></script>
+<script src="simulador/futbolistas-next-level.js?v=plantillas24"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -174,7 +174,7 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <div id="marc" class="panel"><div class="eq"><img id="mL" alt=""><b id="nL"></b></div><div class="mid"><b id="mS">0 - 0</b><small id="mT">Min 0'</small><small class="recreacion">Recreación del resultado</small></div><div class="eq"><b id="nV"></b><img id="mV" alt=""></div></div>
 <div id="gol"></div>
 <div id="nota"><strong id="campoSim"></strong> · Recreación ilustrativa: los goles caen indistintamente y no reflejan cómo fue el partido; lo importante es el marcador. Lo mismo aplica en los penales.</div>
-<div id="simbar"><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
+<style>body.sim #simbar{max-width:98vw;flex-wrap:wrap;justify-content:center}#match24[hidden]{display:none}</style><div id="simbar"><button id="match24" hidden>V24 · Plantillas</button><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
 <nav id="nav"><a class="nb" href="tablaGeneral.html" title="Volver a Tabla General"><span aria-hidden="true">←</span><svg viewBox="0 0 32 40" aria-hidden="true"><rect x="4" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="24" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="10" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="17" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="9" y="14" width="14" height="14" rx="2" fill="#5eb50d"/><circle cx="16" cy="7" r="6" fill="#f1c9a0"/><path d="M10 6a6 6 0 0 1 12 0z" fill="#1a1410"/></svg><span class="t">Tabla General</span></a><a class="nb" href="index.html" title="Ir al inicio del portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11L12 3l9 8M5 10v11h14V10M9 21v-8h6v8"/></svg><span class="t">Inicio</span></a></nav>
 <button id="btnL">Equipos</button><button id="vistaGeneral" class="panel">↺ Vista general</button>
 <aside id="lado" class="panel"><div id="tabs"></div><div id="cont"></div></aside>
@@ -632,7 +632,7 @@ function camisetaMesh(mat){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat);
 }
 const {numTex}=FutbolistasNL;
-async function jugador(t,i,gk){
+async function jugador(t,i,gk,puesto){
  const {esc,pla,col,manga,caja,short:sCol,calc:cCol}=await textura(t,i),color=gk?new THREE.Color(gk):col,mcol=gk?color:manga,g=new THREE.Group();
  const h=((i+1)*2654435761+(parseInt(t.id,10)||0)*40503)>>>0,estilo=(h>>>4)%6,pCol=peloCol[(h>>>9)%6],alto=.95+((h>>>13)%11)*.01,ancho=.93+((h>>>17)%12)*.012;
  const piel=new THREE.MeshStandardMaterial({color:pieles[(h>>>2)%6],roughness:.85});
@@ -680,7 +680,7 @@ async function jugador(t,i,gk){
  if(!pla||gk){const badge=new THREE.Mesh(new THREE.PlaneGeometry(.115,.135),new THREE.MeshStandardMaterial({map:esc,transparent:true,roughness:.8}));badge.position.set(-.16,.62,.2);up.add(badge);}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:esc,transparent:true,depthTest:false}));sp.scale.set(1.15,1.15,1);sp.position.y=3.3;sp.renderOrder=2;g.add(sp);
  const j={g,t,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,col:color,sp};
- const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;await FutbolistasNL.vestir({figura:j,contenedor:g,anterior:cuerpo,t:t,esc:esc,pla,col:color,gk:gk,numero:numTex(num,lum<.55)});return j;
+ const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;await FutbolistasNL.vestir({puesto,figura:j,contenedor:g,anterior:cuerpo,t:t,esc:esc,pla,col:color,gk:gk,numero:numTex(num,lum<.55)});return j;
 }
 
 
@@ -692,7 +692,7 @@ const banco=new Map();
 function plantilla(t,lado){
  const key=t.id+'-'+lado;
  if(!banco.has(key)){
-  const carga=Promise.all(formacion.map((_,i)=>jugador(t,i,i?0:[0xffbb00,0x46cbef][lado])));
+  const carga=Promise.all(formacion.map((_,i)=>jugador(t,i,i?0:[0xffbb00,0x46cbef][lado],i)));
   banco.set(key,carga);carga.catch(()=>banco.delete(key));
   if(banco.size>10)banco.delete(banco.keys().next().value);
  }
@@ -904,15 +904,15 @@ async function jugarPartido(id){
   sun.position.z=89+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
   $('campoSim').textContent=nombreCampo(p);
   document.body.classList.remove('sel','ab','resultados-abiertos');const sesion=SIM;$('sP').textContent='Pausar';document.body.classList.add('sim');grupo.visible=false;
-  const mk=async(t,e)=>{const dir=e?-1:1,pj=[];
-    for(let k=0;k<7;k++){const j=await jugador(t,k+e,k?0:GKC[e]);if(SIM!==sesion)return null;j.sp.visible=false;j.e=e;j.i=k;j.dir=dir;j.bx=FORM[k][0]*dir;j.bz=FORM[k][1]*dir+(e?2.5:-2.5);
+  FutbolistasNL.V24.replay(p);const mk=async(t,e)=>{const dir=e?-1:1,pj=[];
+    for(let k=0;k<7;k++){const j=await jugador(t,k+e,k?0:GKC[e],k);if(SIM!==sesion)return null;j.sp.visible=false;j.e=e;j.i=k;j.dir=dir;j.bx=FORM[k][0]*dir;j.bz=FORM[k][1]*dir+(e?2.5:-2.5);
       j.g.position.set(j.bx,0,j.bz);j.g.rotation.y=dir*Math.PI/2;j.cel=0;sg.add(j.g);pj.push(j)}
     return{e,dir,t,pj}};
   const local=await mk(tl,0);if(SIM!==sesion)return;
   const eq=[local,await mk(tv,1)];
   if(SIM!==sesion)return;
   const subs=[];
-  for(const e of [0,1])for(let k=0;k<4;k++){const j=await jugador(eq[e].t,8+e*3+k,0);if(SIM!==sesion)return;j.sp.visible=false;j.e=e;j.fase=Math.random()*9;
+  for(const e of [0,1])for(let k=0;k<4;k++){const j=await jugador(eq[e].t,8+e*3+k,0,7+k);if(SIM!==sesion)return;j.sp.visible=false;j.e=e;j.fase=Math.random()*9;
     j.g.position.set((e?1:-1)*(15+k*3.4),0,25.2);j.g.rotation.y=Math.PI;sg.add(j.g);subs.push(j)}
   const jug=p.Estado=='Jugado'&&p.Goles_Local!==''&&p.Goles_Visita!=='',gl=jug?+p.Goles_Local:0,gv=jug?+p.Goles_Visita:0,rnd=mkRnd(+p.ID_Partido*7919+13),pl=[];
   for(let i=0;i<gl;i++)pl.push({e:0,r:'gol'});for(let i=0;i<gv;i++)pl.push({e:1,r:'gol'});
@@ -943,7 +943,7 @@ function nuevaJugada(){
   const sh=ch[ch.length-1],gk=O.pj[0];
   if(q.r=='gol'){const z=(r()<.5?-1:1)*(1.2+r()*2.6),y=.6+r()*2.4;
     seg({x:d*36.3,y,z},.75,.4,()=>gol(q.e),()=>{gk.dv={t:0,s:Math.sign(z)}})}
-  else if(q.r=='atajada'){seg(gk,.75,.3,()=>{S.hold=gk;S.q.push({to:null,dur:.9})},()=>{gk.dv={t:0,s:Math.sign(sh.g.position.z-gk.g.position.z)||1}})}
+  else if(q.r=='atajada'){seg(gk,.75,.3,()=>{S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9})},()=>{gk.dv={t:0,s:Math.sign(sh.g.position.z-gk.g.position.z)||1}})}
   else if(q.r=='fuera'){seg({x:d*39,y:r()<.5?5:1,z:(r()<.5?-1:1)*(6+r()*3)},.8,.5,()=>{S.pausa=.7})}
   else{const it=O.pj[3+Math.floor(r()*3)];seg(it,.7,1,()=>{S.hold=it})}
 }
@@ -968,7 +968,7 @@ function penalti(q){const S=SIM,E=S.eq[q.e],O=S.eq[1-q.e],r=S.rnd,gk=O.pj[0],kk=
  seg(null,3,0);
  seg(null,.55,0,null,()=>{kk.pt=[spotX-.8,0]});
  if(q.k=='gol')seg({x:36.3,y,z},.6,.25,()=>penRes(q,true,kk),()=>{if(r()<.75)gk.dv={t:0,s:-sg}});
- else if(q.k=='ataja')seg(gk,.7,.3,()=>{S.hold=gk;S.q.push({to:null,dur:.9});penRes(q,false,kk)},()=>{gk.dv={t:0,s:sg}});
+ else if(q.k=='ataja')seg(gk,.7,.3,()=>{S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9});penRes(q,false,kk)},()=>{gk.dv={t:0,s:sg}});
  else seg({x:38.8,y:r()<.5?5:1,z:sg*(5.6+r()*1.8)},.7,.5,()=>penRes(q,false,kk))}
 function penRes(q,ok,kk){const S=SIM;if(ok){S.pen.sc[q.e]++;cheerG[q.e]=2.4;kk.cel=1.5}
  S.pausa=1.2;aviso(ok?'¡GOL!':q.k=='ataja'?'¡Atajado!':'¡Afuera!',1300)}
@@ -984,8 +984,11 @@ function simStep(dt){
   if(!S.fin){
     if(S.seg){const g=S.seg;g.t+=dt;const k=Math.min(1,g.t/g.dur);
       if(g.to){const e=g.to.g?g.to.g.position:g.to,y1=g.to.g?.17:g.to.y;
-        balon.position.set(g.f.x+(e.x-g.f.x)*k,g.f.y+(y1-g.f.y)*k+Math.sin(k*Math.PI)*g.arc,g.f.z+(e.z-g.f.z)*k);balon.rotation.x+=dt*9}
-      else if(S.hold){const h=S.hold.g.position;balon.position.set(h.x,1.3,h.z)}
+        balon.position.set(g.f.x+(e.x-g.f.x)*k,g.f.y+(y1-g.f.y)*k+Math.sin(k*Math.PI)*g.arc,g.f.z+(e.z-g.f.z)*k);balon.rotation.x+=dt*9
+        if(g.to.v24&&g.to.dv)balon.position.lerp(g.to.v24.palm().sub(partido3D.position),k*k)}
+      else if(S.hold){const h=S.hold.g.position
+       if(S.hold.v24)balon.position.copy(S.hold.v24.palm()).sub(partido3D.position)
+       else balon.position.set(h.x,1.3,h.z)}
       if(k>=1){S.seg=null;g.fin&&g.fin()}}
     else if(S.q.length){S.seg=S.q.shift();S.seg.t=0;S.seg.f=balon.position.clone();S.seg.ini&&S.seg.ini();
       if(S.seg.to){let kj=null,kd=4;S.eq[0].pj.concat(S.eq[1].pj).forEach(o=>{const d=Math.hypot(o.g.position.x-balon.position.x,o.g.position.z-balon.position.z);if(d<kd&&!o.dv){kd=d;kj=o}});if(kj)kj.kick=.32}}
@@ -998,6 +1001,16 @@ function simStep(dt){
   if(S.regreso>0){if(S.centro&&S.regreso<7.4){balon.position.set(0,.17,0);S.centro=false}
     if(all.every(j=>!(j.cel>0)&&!j.dv&&Math.hypot(j.g.position.x-j.bx,j.g.position.z-j.bz)<1.3))S.regreso=0;else S.regreso-=dt}
   all.forEach(j=>{const g=j.g,p=g.position;
+    if(j.dv&&j.v24){
+      const a=j.dv;a.t+=dt
+      if(a.z==null){a.z=p.z;a.h=.55;a.save=S.seg?.to===j;a.end=2.22}
+      j.v24Dive=a
+      const u=Math.min(1,Math.max(0,(a.t-.2)/.68))
+      g.rotation.set(0,j.dir*Math.PI/2,0)
+      p.y=1.45*u*(1-u);p.z=a.z+a.s*1.72*Math.min(1,a.t/.92)
+      if(a.t>=a.end){j.dv=j.v24Dive=null;p.y=0}
+      return
+    }
     if(j.dv){j.dv.t+=dt;const t=j.dv.t,a=Math.min(1,t/.3)*(t>1.3?Math.max(0,1-(t-1.3)/.4):1);
       g.rotation.z=j.dv.s*j.dir*1.25*a;j.bI.rotation.z=-2.3*a;j.bD.rotation.z=2.3*a;if(t<.4)p.z=Math.max(-5.5,Math.min(5.5,p.z+j.dv.s*dt*7));if(t>1.7){j.dv=null;g.rotation.z=0}return}
     if(j.cel>0){j.cel-=dt;j.fase+=dt*8;const s=Math.sin(j.fase);j.bI.rotation.z=-2.6-s*.3;j.bD.rotation.z=2.6+s*.3;g.position.y=Math.abs(Math.sin(j.fase*.75))*.5;j.up.rotation.x=-.12;j.rodillas[0].rotation.x=j.rodillas[1].rotation.x=.25+Math.max(0,-Math.sin(j.fase*.75))*.5;return}
