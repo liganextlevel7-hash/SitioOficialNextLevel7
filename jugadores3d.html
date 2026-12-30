@@ -9,7 +9,7 @@
 <script src="simulador/paisaje-v27.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=rostro27"></script>
+<script src="simulador/futbolistas-next-level.js?v=mov28"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -503,7 +503,7 @@ function animar(){
   figs.forEach(f=>{
     f.col.scale.y+=(f.col.userData.h-f.col.scale.y)*Math.min(1,dt*(reduce?30:3));const h=f.col.scale.y;f.col.position.y=h/2;
     f.fase+=dt*3;const s=Math.sin(f.fase),fest=f.rank<=3||f.s===sel;
-    f.g.position.y=h;
+    f.festejoNL=fest&&!reduce;f.g.position.y=h;
     f.pI.rotation.x=s*.08;f.pD.rotation.x=-s*.08;f.cab.position.y=f.cy+Math.sin(f.fase)*.008;
     if(fest){f.bI.rotation.z=-.22-s*.05;f.bD.rotation.z=.22+s*.05}else{f.bI.rotation.z=f.bz[0];f.bD.rotation.z=f.bz[1]}
     f.codos.forEach(c=>c.rotation.x=fest?-.12:0);f.rodillas.forEach(k=>k.rotation.x=fest?.08:0);

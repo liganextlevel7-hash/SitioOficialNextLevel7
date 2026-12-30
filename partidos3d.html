@@ -9,7 +9,7 @@
 <script src="simulador/paisaje-v27.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=plantillas24"></script>
+<script src="simulador/futbolistas-next-level.js?v=mov28"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -92,7 +92,7 @@ body.sim #gol.on{display:block;position:fixed;left:50%;top:34%;transform:transla
 <div id="marc" class="panel"><div class="eq"><img id="mL" alt=""><b id="nL"></b></div><div class="mid"><b id="mS">0 - 0</b><small id="mT">Min 0'</small><small class="recreacion">Recreación del resultado</small></div><div class="eq"><b id="nV"></b><img id="mV" alt=""></div></div>
 <div id="gol"></div>
 <div id="nota"><strong id="campoSim"></strong> · Recreación ilustrativa: los goles caen indistintamente y no reflejan cómo fue el partido; lo importante es el marcador. Lo mismo aplica en los penales.</div>
-<style>body.sim #simbar{max-width:98vw;flex-wrap:wrap;justify-content:center}#match24[hidden]{display:none}</style><div id="simbar"><button id="match24" hidden>V24 · Plantillas</button><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
+<style>body.sim #simbar{max-width:98vw;flex-wrap:wrap;justify-content:center}#match24[hidden]{display:none}</style><div id="simbar"><button id="verFotosNL" aria-pressed="false">Jugadores · 3D</button><button id="match24" hidden>V24 · Plantillas</button><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
 <nav id="nav"><a class="nb" href="partidos.html" title="Volver a Partidos"><span aria-hidden="true">←</span><svg viewBox="0 0 32 40" aria-hidden="true"><rect x="4" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="24" y="15" width="4" height="11" rx="2" fill="#f1c9a0"/><rect x="10" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="17" y="27" width="5" height="11" rx="2" fill="#f3f5ee"/><rect x="9" y="14" width="14" height="14" rx="2" fill="#5eb50d"/><circle cx="16" cy="7" r="6" fill="#f1c9a0"/><path d="M10 6a6 6 0 0 1 12 0z" fill="#1a1410"/></svg><span class="t">Partidos</span></a><a class="nb" href="index.html" title="Ir al inicio del portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11L12 3l9 8M5 10v11h14V10M9 21v-8h6v8"/></svg><span class="t">Inicio</span></a></nav>
 <button id="btnL">Partidos</button><button id="vistaGeneral" class="panel">↺ Vista general</button>
 <aside id="lado" class="panel"><div id="tabs"></div><div id="cont"></div></aside>
@@ -301,6 +301,12 @@ function camisetaMesh(mat){
  for(let r=0;r<rings.length-1;r++)for(let a=0;a<N;a++){const i=r*(N+1)+a;idx.push(i,i+1,i+N+1,i+1,i+N+2,i+N+1);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat);
 }
+let fotosEnJuegoNL=false
+document.getElementById('verFotosNL').onclick=function(){
+ fotosEnJuegoNL=!fotosEnJuegoNL
+ this.textContent=fotosEnJuegoNL?'Jugadores · 2.5D':'Jugadores · 3D'
+ this.setAttribute('aria-pressed',String(fotosEnJuegoNL))
+}
 const {numTex}=FutbolistasNL;
 async function jugador(t,i,gk,puesto){
  const {esc,pla,col,manga,caja,short:sCol,calc:cCol}=await textura(t,i),color=gk?new THREE.Color(gk):col,mcol=gk?color:manga,g=new THREE.Group();
@@ -349,7 +355,7 @@ async function jugador(t,i,gk,puesto){
  else if(estilo==3){cap(.2,.235,.205,.085,-.01,1.38);}
  if(!pla||gk){const badge=new THREE.Mesh(new THREE.PlaneGeometry(.115,.135),new THREE.MeshStandardMaterial({map:esc,transparent:true,roughness:.8}));badge.position.set(-.16,.62,.2);up.add(badge);}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:esc,transparent:true,depthTest:false}));sp.scale.set(1.15,1.15,1);sp.position.y=3.3;sp.renderOrder=2;g.add(sp);
- const j={g,t,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,col:color,sp};
+ const j={g,t,matchNL:puesto!=null,photoNL:()=>fotosEnJuegoNL,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,col:color,sp};
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;await FutbolistasNL.vestir({puesto,figura:j,contenedor:g,anterior:cuerpo,t:t,esc:esc,pla,col:color,gk:gk,numero:numTex(num,lum<.55)});return j;
 }
 
@@ -466,14 +472,14 @@ async function jugarPartido(id){
   $('campoSim').textContent=nombreCampo(p);
   document.body.classList.remove('sel','ab','resultados-abiertos');const sesion=SIM;$('sP').textContent='Pausar';document.body.classList.add('sim');grupo.visible=false;
   FutbolistasNL.V24.replay(p);const mk=async(t,e)=>{const dir=e?-1:1,pj=[];
-    for(let k=0;k<7;k++){const j=await jugador(t,k+e,k?0:GKC[e],k);if(SIM!==sesion)return null;j.sp.visible=false;j.e=e;j.i=k;j.dir=dir;j.bx=FORM[k][0]*dir;j.bz=FORM[k][1]*dir+(e?2.5:-2.5);
+    for(let k=0;k<7;k++){const j=await jugador(t,k+e,k?0:GKC[e],k);if(SIM!==sesion)return null;j.matchNL=true;j.sp.visible=false;j.e=e;j.i=k;j.dir=dir;j.bx=FORM[k][0]*dir;j.bz=FORM[k][1]*dir+(e?2.5:-2.5);
       j.g.position.set(j.bx,0,j.bz);j.g.rotation.y=dir*Math.PI/2;j.cel=0;sg.add(j.g);pj.push(j)}
     return{e,dir,t,pj}};
   const local=await mk(tl,0);if(SIM!==sesion)return;
   const eq=[local,await mk(tv,1)];
   if(SIM!==sesion)return;
   const subs=[];
-  for(const e of [0,1])for(let k=0;k<4;k++){const j=await jugador(eq[e].t,8+e*3+k,0,7+k);if(SIM!==sesion)return;j.sp.visible=false;j.e=e;j.fase=Math.random()*9;
+  for(const e of [0,1])for(let k=0;k<4;k++){const j=await jugador(eq[e].t,8+e*3+k,0,7+k);if(SIM!==sesion)return;j.matchNL=true;j.sp.visible=false;j.e=e;j.fase=Math.random()*9;
     j.g.position.set((e?1:-1)*(15+k*3.4),0,25.2);j.g.rotation.y=Math.PI;sg.add(j.g);subs.push(j)}
   const jug=p.Estado=='Jugado'&&p.Goles_Local!==''&&p.Goles_Visita!=='',gl=jug?+p.Goles_Local:0,gv=jug?+p.Goles_Visita:0,rnd=mkRnd(+p.ID_Partido*7919+13),pl=[];
   for(let i=0;i<gl;i++)pl.push({e:0,r:'gol'});for(let i=0;i<gv;i++)pl.push({e:1,r:'gol'});

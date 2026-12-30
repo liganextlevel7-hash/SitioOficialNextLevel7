@@ -410,6 +410,371 @@ async function pick24(t,person,index,keeper){
  if(keeper)return gk
  return field[index==null?0:index-1]
 }
+const sheetNL=document.createElement('canvas');sheetNL.width=sheetNL.height=1254
+const routesNL={
+ "A20": "jugadores/cuervos/A20.json",
+ "A17": "jugadores/cuervos/A17.json",
+ "A18": "jugadores/cuervos/A18.json",
+ "A16": "jugadores/cuervos/A16.json",
+ "A21": "jugadores/cuervos/A21.json",
+ "A15": "jugadores/cuervos/A15.json",
+ "A106": "jugadores/cuervos/A106.json",
+ "A118": "jugadores/cuervos/A118.json",
+ "A119": "jugadores/cuervos/A119.json",
+ "A120": "jugadores/cuervos/A120.json",
+ "A136": "jugadores/cuervos/A136.json",
+ "A137": "jugadores/cuervos/A137.json",
+ "A138": "jugadores/cuervos/A138.json",
+ "A139": "jugadores/cuervos/A139.json",
+ "A140": "jugadores/cuervos/A140.json",
+ "A1": "jugadores/soldados-del-amor/A1.json",
+ "A2": "jugadores/soldados-del-amor/beto-7-v1.json",
+ "A4": "jugadores/soldados-del-amor/A4.json",
+ "B2": "jugadores/soldados-del-amor/B2.json",
+ "B3": "jugadores/soldados-del-amor/B3.json",
+ "A7": "jugadores/soldados-del-amor/A7.json",
+ "A146": "jugadores/soldados-del-amor/A146.json",
+ "A147": "jugadores/soldados-del-amor/A147.json",
+ "A159": "jugadores/soldados-del-amor/A159.json",
+ "A160": "jugadores/soldados-del-amor/A160.json",
+ "A229": "jugadores/soldados-del-amor/A229.json",
+ "A230": "jugadores/soldados-del-amor/A230.json",
+ "A231": "jugadores/soldados-del-amor/A231.json",
+ "A28": "jugadores/pumas/A28.json",
+ "A26": "jugadores/pumas/A26.json",
+ "A112": "jugadores/pumas/A112.json",
+ "A24": "jugadores/pumas/A24.json",
+ "A25": "jugadores/pumas/A25.json",
+ "A22": "jugadores/pumas/A22.json",
+ "A23": "jugadores/pumas/A23.json",
+ "A27": "jugadores/pumas/A27.json",
+ "A113": "jugadores/pumas/A113.json",
+ "A114": "jugadores/pumas/A114.json",
+ "A115": "jugadores/pumas/A115.json",
+ "A116": "jugadores/pumas/A116.json",
+ "A117": "jugadores/pumas/A117.json",
+ "A128": "jugadores/pumas/A128.json",
+ "A107": "jugadores/rivera-fc/rivera-A107.json",
+ "A111": "jugadores/rivera-fc/rivera-A111.json",
+ "A129": "jugadores/rivera-fc/rivera-A129.json",
+ "A29": "jugadores/rivera-fc/rivera-A29.json",
+ "A34": "jugadores/rivera-fc/rivera-A34.json",
+ "A30": "jugadores/rivera-fc/rivera-A30.json",
+ "A109": "jugadores/rivera-fc/rivera-A109.json",
+ "A35": "jugadores/rivera-fc/rivera-A35.json",
+ "A130": "jugadores/rivera-fc/rivera-A130.json",
+ "A131": "jugadores/rivera-fc/rivera-A131.json",
+ "A186": "jugadores/rivera-fc/rivera-A186.json",
+ "A187": "jugadores/rivera-fc/rivera-A187.json",
+ "A225": "jugadores/rivera-fc/rivera-A225.json",
+ "A170": "jugadores/real-family/family-A170.json",
+ "A163": "jugadores/real-family/family-A163.json",
+ "A169": "jugadores/real-family/family-A169.json",
+ "A185": "jugadores/real-family/family-A185.json",
+ "A43": "jugadores/real-family/family-A43.json",
+ "A173": "jugadores/real-family/family-A173.json",
+ "A184": "jugadores/real-family/family-A184.json",
+ "A44": "jugadores/real-family/family-A44.json",
+ "A45": "jugadores/real-family/family-A45.json",
+ "A46": "jugadores/real-family/family-A46.json",
+ "A47": "jugadores/real-family/family-A47.json",
+ "A48": "jugadores/real-family/family-A48.json",
+ "A49": "jugadores/real-family/family-A49.json",
+ "A209": "jugadores/real-family/family-A209.json",
+ "A210": "jugadores/real-family/family-A210.json",
+ "A90": "jugadores/diablos/A90.json",
+ "A87": "jugadores/diablos/A87.json",
+ "A132": "jugadores/diablos/A132.json",
+ "A89": "jugadores/diablos/A89.json",
+ "A181": "jugadores/diablos/A181.json",
+ "A88": "jugadores/diablos/A88.json",
+ "A91": "jugadores/diablos/A91.json",
+ "A178": "jugadores/diablos/A178.json",
+ "A179": "jugadores/diablos/A179.json",
+ "A180": "jugadores/diablos/A180.json",
+ "A182": "jugadores/diablos/A182.json",
+ "A183": "jugadores/diablos/A183.json",
+ "A57": "jugadores/puebla-450/puebla450-A57.json",
+ "A58": "jugadores/puebla-450/puebla450-A58.json",
+ "A59": "jugadores/puebla-450/puebla450-A59.json",
+ "A60": "jugadores/puebla-450/puebla450-A60.json",
+ "A61": "jugadores/puebla-450/puebla450-A61.json",
+ "A62": "jugadores/puebla-450/puebla450-A62.json",
+ "A206": "jugadores/puebla-450/puebla450-A206.json",
+ "A207": "jugadores/puebla-450/puebla450-A207.json",
+ "A211": "jugadores/puebla-450/puebla450-A211.json",
+ "A212": "jugadores/puebla-450/puebla450-A212.json",
+ "A213": "jugadores/puebla-450/puebla450-A213.json",
+ "A53": "jugadores/usg-warriors/warriors-A53.json",
+ "A55": "jugadores/usg-warriors/warriors-A55.json",
+ "A135": "jugadores/usg-warriors/warriors-A135.json",
+ "A52": "jugadores/usg-warriors/warriors-A52.json",
+ "A56": "jugadores/usg-warriors/warriors-A56.json",
+ "A134": "jugadores/usg-warriors/warriors-A134.json",
+ "A133": "jugadores/usg-warriors/warriors-A133.json",
+ "A148": "jugadores/sporting/sporting-A148.json",
+ "A99": "jugadores/sporting/sporting-A99.json",
+ "A104": "jugadores/sporting/sporting-A104.json",
+ "A100": "jugadores/sporting/sporting-A100.json",
+ "A101": "jugadores/sporting/sporting-A101.json",
+ "A102": "jugadores/sporting/sporting-A102.json",
+ "A105": "jugadores/sporting/sporting-A105.json",
+ "A103": "jugadores/sporting/sporting-A103.json",
+ "A149": "jugadores/sporting/sporting-A149.json",
+ "A164": "jugadores/sporting/sporting-A164.json"
+}
+const buildsNL={"A20": 3, "A17": 1, "A18": 0, "A16": 4, "A21": 2, "A15": 2, "A106": 0, "A118": 1, "A119": 3, "A120": 4, "A136": 2, "A137": 1, "A138": 0, "A139": 3, "A140": 3, "A1": 3, "A2": 2, "A4": 4, "B2": 1, "B3": 3, "A7": 0, "A146": 2, "A147": 1, "A159": 4, "A160": 0, "A229": 2, "A230": 3, "A231": 1}
+const boxesNL={"A1": [[55, 12, 250, 595], [385, 13, 227, 595], [722, 13, 113, 595], [985, 14, 190, 594], [45, 642, 259, 595], [364, 640, 201, 599], [720, 642, 118, 596], [967, 642, 213, 596]], "A2": [[123, 19, 389, 925, 0], [91, 13, 281, 867, 2], [181, 12, 172, 1001, 1], [521, 11, 292, 864, 2], [570, 12, 393, 1002, 1], [957, 11, 298, 864, 2], [1183, 12, 173, 1001, 1], [1402, 14, 280, 866, 2]], "A4": [[78, 12, 205, 586], [396, 12, 171, 591], [720, 13, 107, 589], [1012, 13, 157, 589], [72, 639, 204, 589], [383, 639, 165, 590], [722, 639, 113, 593], [980, 639, 189, 591]], "B2": [[92, 12, 191, 591], [408, 14, 174, 591], [732, 13, 102, 589], [1010, 11, 162, 592], [75, 640, 194, 593], [387, 642, 181, 593], [733, 642, 99, 591], [995, 641, 170, 596]], "B3": [[74, 9, 207, 584], [389, 8, 197, 588], [733, 9, 105, 585], [1017, 8, 164, 584], [67, 633, 215, 592], [387, 633, 180, 595], [725, 635, 108, 591], [987, 634, 187, 595]], "A7": [[82, 14, 194, 588], [397, 14, 179, 591], [721, 14, 99, 589], [1004, 13, 163, 590], [73, 638, 192, 595], [381, 638, 176, 598], [719, 639, 107, 596], [974, 639, 177, 597]]}
+const widthsNL=[.91,.96,1,1.09,1.16]
+function adjustNL(avatar,id,keeper){
+ if(!keeper){let width=widthsNL[buildsNL[id]??2];avatar.root.scale.x*=width;avatar.root.scale.z*=width}
+}
+let pendingNL=0
+const jobsNL=[]
+function queueNL(id){
+ return new Promise((resolve)=>{
+  jobsNL.push(()=>photoNL(id).then(resolve).catch(e=>{console.warn('Se conserva el jugador articulado',id,e.message);resolve(null)}))
+  pumpNL()
+ })
+}
+function pumpNL(){
+ while(pendingNL<4&&jobsNL.length){
+   pendingNL++
+   jobsNL.shift()().finally(()=>{pendingNL--;pumpNL()})
+ }
+}
+async function photoNL(id){
+ const resNL=await fetch(routesNL[id],{signal:AbortSignal.timeout(15000)})
+ if(!resNL.ok)throw Error('Ficha '+resNL.status)
+ const file=await resNL.json()
+ if(id!=='A2'&&file.id!==id)throw Error('ID distinto')
+ const p={boxes:boxesNL[id]||file.boxes,image:file.image,extra:id==='A2'?file:null}
+ if(p.boxes?.length!==8)throw Error('Vistas incompletas')
+ const index=Object.keys(routesNL).indexOf(id),im=sheetNL,inGame=true,selector={selectedIndex:buildsNL[id]??2},ratio=[]
+ const imgs=await Promise.all((p.extra||[p.image]).map(async src=>{if(!/^data:image\/webp;base64,/.test(src))throw Error('Formato');let a=new Image;a.src=src;await a.decode();return a}))
+ const cv=document.createElement('canvas');cv.width=cv.height=512
+ const c=cv.getContext('2d',{willReadFrequently:true})
+const {sin,cos,PI,abs,max,min,hypot,atan2,exp}=Math,cl=x=>min(1,max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x)),mix=(a,b,t)=>a+(b-a)*t
+let angle=0,mode=0,t=0,paused=false,frameTime=0,W,H,scale,ground
+function piece(x,y,w,h,path,patch){
+ let a=document.createElement('canvas');a.width=w;a.height=h;let d=a.getContext('2d',{willReadFrequently:true});d.translate(-x,-y)
+ if(path){d.clip(new Path2D(path))}
+ d.drawImage(im,x,y,w,h,x,y,w,h)
+ if(patch)patch(d)
+ return {a,x,y}
+}
+function fill(d,path,color){d.fillStyle=color;d.fill(new Path2D(path))}
+const pic=(p,x=0,y=0)=>c.drawImage(p.a,p.x-x,p.y-y)
+function turn(x,y,a,f){c.save();c.translate(x,y);c.rotate(a);f();c.restore()}
+let whole,rear,calf,heel,fist;let torsos=[],poses=[],sleeve,lower,other,thigh,shins,shoes,seat
+const ranges=[[85,14,183,577],[381,13,177,582],[716,12,102,582],[1011,13,157,579],[83,640,186,580],[374,640,169,581],[717,641,111,580],[993,641,178,582]]
+const torsoInfo=[
+ [176,330,0,55,'M120 125L146 106V10H212V105L236 125L223 191L241 313H110L131 190Z'],
+ [472,330,0,45,'M414 128L431 108L419 8H508L503 108L525 132L511 196L531 313H410L426 193Z'],
+ [766,330,0,0,'M720 9H819V318H719Z'],
+ [1085,330,0,42,'M1031 126L1054 105L1034 7H1127L1110 113L1126 128L1122 202L1144 313H1023L1043 182Z'],
+ [176,959,0,55,'M115 754L146 731L130 635H218L207 731L239 758L224 826L241 943H109L130 820Z'],
+ [462,959,0,41,'M417 755L440 734L424 637H513L493 732L514 752L503 822L523 941H397L420 820Z'],
+ [780,959,0,0,'M719 635H831V940H719Z'],
+ [1089,959,0,44,'M1035 755L1064 735L1035 636H1125L1111 738L1146 754L1128 825L1154 941H1033L1040 840Z']]
+function setup(){
+ whole=piece(84,115,51,246,'M94 199L96 150Q100 126 118 122Q132 120 131 139L125 201L120 205Q123 228 113 270L110 301L115 318L115 353H86L86 302L90 250L95 206L88 204Z')
+ rear=piece(103,937,77,136,'M115 942H175L168 1022L148 1063L111 1061L115 1021L104 1016Z')
+ calf=piece(98,1044,58,142,'M109 1052H148L134 1178H103L100 1101Z')
+ heel=piece(88,1156,62,69,'M106 1167H131L146 1221H89Z')
+ fist=piece(85,214,40,146,'M97 220Q109 207 121 224L112 301L117 334H86L89 230Z',d=>{
+ let g=d.createRadialGradient(96,311,2,103,319,20);g.addColorStop(0,'#c8875f');g.addColorStop(1,'#81432e')
+ fill(d,'M92 299 Q85 309 89 322 Q90 329 104 328 Q116 327 115 317 L112 308 L109 299Z',g)
+ d.drawImage(im,91,313,21,30,90,307,23,20)
+ })
+ poses=ranges.map(b=>piece(...b))
+ torsos=torsoInfo.map(([x,y,_,s,path],i)=>piece(x-90,y-328,180,312,path,d=>{
+ if(i===2||i===6){
+ let flip=i===6;d.save();if(flip){d.translate(1549,628);d.scale(-1,1)}
+ let shape='M729 152 Q731 126 746 111 Q780 128 791 160 L798 304 L799 312 H739 L744 254 L737 196Z'
+ fill(d,shape,'#151419');d.clip(new Path2D(shape))
+ let grad=d.createLinearGradient(730,0,800,0)
+ grad.addColorStop(0,'#111116');grad.addColorStop(.45,'#27272b');grad.addColorStop(1,'#121216');fill(d,shape,grad)
+ d.drawImage(im,744,148,25,42,744,138,37,172)
+ d.restore()
+ }
+ if(i===1)fill(d,'M421 159L430 149L434 306H415L426 195Z','#19181c')
+ if(i===7)fill(d,'M1132 768L1140 784L1128 829L1151 940H1124L1120 811Z','#19181c')
+ if(i===3)fill(d,'M1113 146L1122 159L1121 202L1140 311H1115L1108 170Z','#17161a')
+ if(i===5)fill(d,'M422 774L433 776L428 939H400L421 819Z','#18171a')
+ }))
+ sleeve=piece(86,117,52,134,'M92 204L95 144Q112 104 129 128L126 203L119 232Q110 255 94 232L101 202Z',d=>{d.drawImage(im,89,170,38,34,90,170,38,34)})
+ lower=piece(85,214,40,146,'M97 220Q109 207 121 224L110 301L114 319L114 356H86L89 230Z')
+ thigh=piece(103,302,78,149,'M117 311L174 311L178 335L169 400L148 433Q131 440 116 430L111 397L103 394L116 353Z')
+ other=piece(176,310,76,138,'M178 312H234L236 355L246 395L234 400L236 433Q217 440 201 432L191 400L184 397Z')
+ shins=[piece(100,403,59,151,'M118 414Q134 397 150 416L149 477L137 547L113 549L105 460Z'),piece(717,400,67,155,'M738 413Q757 398 779 415L761 526L756 546L724 548L719 454Z')]
+ shoes=[piece(88,522,64,70,'M110 535Q129 520 139 535L149 591H90Z'),piece(711,528,108,66,'M728 538Q747 526 758 541L769 550L777 558L812 576V591H715Z',d=>{fill(d,'M756 540L761 540L764 551L783 555L794 564L771 561Z','#22242a')})]
+ seat=piece(115,312,122,34,'M117 313H236L233 341H118Z')
+}
+const curve=(a,p)=>{let n=a.length,i=Math.floor(p*n),x=p*n-i,A=a[(i+n-1)%n],B=a[i%n],C=a[(i+1)%n],D=a[(i+2)%n];return B+.5*x*(C-A+x*(2*A-5*B+4*C-D+x*(3*(B-C)+D-A)))}
+const down=(a,l)=>[sin(a)*l,cos(a)*l]
+let sizes,originals
+function pickBuild(){
+ if(!originals) originals=[poses,torsos]
+ let n=selector.selectedIndex
+ sizes=[[-.11,-.11,-.12,-.11],[-.055,.025,-.06,-.03],[0,0,0,0],[.13,.16,.15,.12],[.15,.34,.19,.22]][n]
+ const [chest,waist,arm,leg]=sizes
+ ;[poses,torsos]=originals.map((group,type)=>group.map((part,i)=>{
+ if(n===2)return part
+ let src=part.a,w=src.width,h=src.height,a=document.createElement('canvas')
+ a.width=w+100;a.height=h
+ let d=a.getContext('2d',{willReadFrequently:true}),profile=i===2||i===6
+ for(let j=0;j<h;j++){
+ let y=j+part.y-ranges[i][1]
+ let v=mix(0,chest,ease((y-79)/57))
+ v=mix(v,waist,ease((y-158)/105))
+ v=mix(v,leg,ease((y-264)/70))
+ v=mix(v,leg*.48,ease((y-365)/70))
+ v=mix(v,0,ease((y-455)/80))
+ let shift=profile?(i===2?1:-1)*v*19*ease((y-145)/80)*(1-ease((y-271)/75)):0
+ d.drawImage(src,0,j,w,1,50-w*v/2+shift,j,w*(1+v),1)
+ }
+ return {a,x:part.x-50,y:part.y}
+ }))
+}
+let gait=0,stride=1,previousAngle=null
+const styleNL=1+.043*sin(index*4.71+.6)
+function pose(){
+ let [chest,waist,armWidth,legWidth]=sizes
+ let i=angle,dir=i*PI/4,side=sin(dir),face=cos(dir),depth=abs(side),sign=side<0?-1:1,run=mode===2,walk=mode===1,move=run||walk
+ let p=walk?gait%1:(t*(run?1.48:.92))%1,k=t%2.45,prep=mode===3?exp(-(((k-.60)/.24)**2)):0,kick=mode===3?exp(-(((k-1.01)/.19)**2)):0,z=t%3.2,cheer=mode===4?ease((z-.1)/.75)*ease((3.12-z)/.86):0
+ let pump=mode===4?.65*exp(-(((z-.33)/.19)**2))+.32*exp(-(((z-2.75)/.22)**2)):0,bounce=0,breath=sin(1.9*t),wave=move?cos(2*PI*p):0
+ let lean=(run?.213:walk?.065:.012)*side+side*(.12*prep-.15*kick)+face*(.034*wave+.095*kick-.025*prep)+.007*breath
+ lean+=face*(.092*cheer*sin(z*3.1)+.034*pump)+side*(.16*pump-.068*cheer)
+ const shift=sin(2*PI*(p-.025)),rise=sin(2*PI*p)**2
+ if(walk)lean=side*(.036+.012*wave)+face*.022*shift*stride+.005*breath
+ let parts=[],low=-1e3
+ for(let s of [-1,1]){
+ let ph=(p+(s>0?.5:0))%1,front=s*face,lift=s===-1
+ let a=move?curve(run?[.71,.39,-.1,-.55,-.36,.36,.96,.99]:[.40,.20,-.05,-.24,-.38,-.15,.26,.44],ph):0
+ let bend=move?curve(run?[.46,.74,.74,.80,1.34,1.98,1.62,.93]:[.11,.14,.1,.1,.25,.94,1,.51],ph):0
+ let pitchFoot=0
+ if(walk){
+  const stance=.54,u=cl((ph-stance)/(1-stance)),swingHeight=sin(PI*u)**2
+  const travel=334*styleNL*stride
+  const x=travel*(.27-ph+ease(u))
+  pitchFoot=stride*curve([-.16,-.025,0,0,0,.12,.34,.49,.34,.12,-.08,-.20],ph)
+  let contact=max(40*cos(pitchFoot)+56*sin(pitchFoot),42*cos(pitchFoot)-21*sin(pitchFoot))
+  let y=252-(21-19*rise)*stride*stride-contact-stride*swingHeight*(24+12*sin(2*PI*u))
+  let r=min(213.9,hypot(x,y))
+  bend=Math.acos(cl((r*r-92*92-122*122)/(2*92*122)))
+  a=atan2(x,y)+atan2(122*sin(bend),92+122*cos(bend))
+ }
+ if(lift){a+=1.36*kick-.60*prep;bend+=1.07*prep+.14*kick}
+ a+=.39*pump;bend+=.69*pump;let shin=a-bend, hipX=front*29*(1+legWidth)+(walk?side*s*wave*3:move?wave*s*3:0),spread=front*(walk?.032+.052*(1-stride):move?.069:.14),ta=atan2(side*sin(a)+sin(spread),max(.07,cos(a))),sa=atan2(side*sin(shin)+sin(spread)*.69,max(-.48,cos(shin)))
+ let tl=92*hypot(side*sin(a)+sin(spread),cos(a)),sl=122*hypot(side*sin(shin)+.69*sin(spread),max(.37*(1-depth),cos(shin)))
+ if(walk){tl+=face*face*stride*5*cos(ph*2*PI);sl+=face*face*stride*5*cos(ph*2*PI)}
+ let [dx,dy]=down(ta,tl),[sx,sy]=down(sa,sl)
+ let kneeX=hipX+dx,kneeY=dy,fx=kneeX+sx,fy=kneeY+sy
+ let toe=(move?curve(run?[.07,.03,.24,.85,1.25,1.08,.53,.04]:[-.26,0,0,0,.06,.46,.33,-.12],ph):0)+(lift?kick*.94+prep*.88:0)
+ if(walk)toe=pitchFoot
+ let footDrop=depth>.4?max(39*cos(toe)+57*sin(toe),42*cos(toe)-24*sin(toe)):42
+ low=max(low,fy+footDrop-(walk?face*face*stride*10*cos(ph*2*PI):0))
+ const shade=(s*side>0?'brightness(0.73)':'none')
+ const leg=()=>{
+ c.save();if(!inGame)c.filter=shade
+ c.fillStyle='#a26646';c.beginPath();c.arc(kneeX,kneeY,16,0,7);c.fill()
+ turn(fx,fy,toe*side,()=>{if(depth>.4){c.scale(sign*(.69+.31*depth),1);pic(shoes[1],742,544)}else{c.scale(-front,1);i===4?pic(heel,118,1173):pic(shoes[0],125,544)}})
+ turn(kneeX,kneeY,-sa,()=>{c.scale((depth>.4?sign:-front)*(1+.55*legWidth),max(.27,sl/122));c.rotate(-.096);depth>.4?pic(shins[1],754,422):i===4?pic(calf,128,1051):pic(shins[0],135,422)})
+ turn(hipX,0,-ta,()=>{
+ c.scale((front>0?-1:1)*(1+.105*depth)*(1+legWidth),max(.42,tl/92));c.rotate(-.083)
+ c.fillStyle=shortColor;c.beginPath();c.ellipse(0,8,33,30,0,0,7);c.fill()
+ if(face<-.5)pic(rear,141,959);else if(s>0){c.scale(-1,1);pic(other,211,330)}else pic(thigh,143,330)
+ })
+ c.restore()
+ }
+ let swing=move?cos(2*PI*(ph+.07)):0
+ let hum=-swing*(run?.81:.52)-.12+s*(kick-prep)*.72,elbow=(run?1.26:walk?.55:.16)+.16*swing
+ if(walk){
+   swing=cos(2*PI*(ph-.022))*stride
+   hum=-.115-(.33+.027*sin(index*5))*swing
+   elbow=.24-.107*swing+.04*sin(2*PI*ph)
+ }
+ let ra=front*(walk?.105+.024*swing:.13+.12*abs(wave)+.36*(kick+prep))+side*sin(hum),rb=cos(hum),ua=atan2(ra,rb),fa=atan2(front*.045+side*sin(hum+elbow),cos(hum+elbow))
+ let ul=91*hypot(ra,rb),fl=82*hypot(front*.045+side*sin(hum+elbow),cos(hum+elbow))
+ if(walk){
+  let toward=-swing*face
+  ul*=1+.042*toward;fl*=1+.065*toward
+  fa+=front*(.014+.095*swing)
+ }
+ const arm=()=>{
+ c.save();if(!inGame)c.filter=shade
+ let shoulderX=face*s*56*(1+chest)+side*(s*wave*9-6),shoulderY=-190-7*cheer+5*pump+(walk?2*swing:0)
+ if(mode===4){
+ let lift=ease((z-.1-(s>0?.12:0))/.72)*ease((3.1-z-(s<0?.1:0))/.81)
+ let amount=s<0?2.36+.09*sin(4*z):2.12+.11*sin(3*z)
+ let ax=face<0?-s:s
+ let rot=ax*(.085+lift*amount)
+ if(depth>.95)rot=side*(s<0?2.12:1.75)*lift
+ else rot+=side*.18*lift
+ turn(shoulderX,shoulderY,-rot,()=>{c.scale((ax>0?-1:1)*(1+armWidth),1-depth*lift*(s<0?.09:.28));c.rotate(-.095);pic(whole,118,141)})
+ c.restore();return
+ }
+ let [ex,ey]=down(ua,ul)
+ c.fillStyle='#aa6b49';c.beginPath();c.arc(shoulderX+ex,shoulderY+ey,12,0,7);c.fill()
+ turn(shoulderX,shoulderY,-ua,()=>{c.scale((front>0?-1:1)*(1+armWidth),max(.48,ul/91));c.rotate(-.12);pic(sleeve,118,141)})
+ turn(shoulderX+ex,shoulderY+ey,-fa,()=>{c.scale((front>0?-1:1)*(1+armWidth),max(.36,fl/82));c.rotate(-.102);pic(cheer>.12?fist:lower,107,232)})
+ c.restore()
+ }
+ parts.push({leg,arm,s,a})
+ }
+ let y=ground-low-32*bounce-(run?9*max(0,-cos((p-.12)*4*PI)):0)
+ if(mode===0){
+ let [x0,y0,w,h]=ranges[i],img=poses[i]
+ let sc=570/(h-6)
+ c.save();c.translate(0,ground);c.scale(sc*ratio[i],sc*(1+breath*.003));pic(img,x0+w/2,y0+h-4);c.restore();return
+ }
+ c.save();c.translate(walk?-face*shift*stride*5:0,y)
+ if(side>0)parts.reverse()
+ if(depth<.2&&parts[0].a>parts[1].a)parts.reverse()
+ parts[0].leg()
+ c.save();c.scale((1-.34*depth)*(1+legWidth),1);c.fillStyle=shortColor;c.beginPath();c.ellipse(0,-4,61,28,0,0,7);c.fill();pic(seat,176,330);c.restore()
+ parts[1].leg()
+ const upper=fn=>turn(0,0,lean,fn)
+ if(!walk||depth>.1||face<0)upper(parts[0].arm)
+ upper(()=>{let [x,y]=torsoInfo[i];c.scale(1+breath*.004,1+breath*.004);pic(torsos[i],x,y)})
+ if(walk&&depth<=.1&&face>0)upper(parts[0].arm)
+ upper(parts[1].arm)
+ c.restore()
+}
+let d=im.getContext('2d',{willReadFrequently:true});d.clearRect(0,0,1254,1254)
+ranges.forEach(([X,Y,W,H],j)=>{let [x,y,w,h,k=0]=p.boxes[j];ratio[j]=w*H/(h*W);d.save();if(id==='A170'&&(j===1||j===2)){d.translate(2*X+W,0);d.scale(-1,1)}d.drawImage(imgs[k],x,y,w,h,X,Y,W,H);d.restore()})
+ if(id==="A2")d.clearRect(146,512,58,83); 
+ const px=d.getImageData(146,340,1,1).data
+ const shortColor='rgb('+px[0]+','+px[1]+','+px[2]+')'
+ setup();pickBuild()
+ const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter
+ const mat=new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.17,depthWrite:true,toneMapped:false})
+ const spr=new T.Sprite(mat);spr.center.set(.5,.038);spr.scale.setScalar(2.89);spr.visible=false;spr.raycast=()=>{}
+ let last='',since=-1
+ const world=new T.Vector3(),dirNL=new T.Vector3()
+ let lensNL=null
+ spr.onBeforeRender=(_,scene,cam)=>{lensNL=cam}
+ return {spr,update(j,group,cam,small=false){
+ const eye=cam||lensNL
+ group.getWorldPosition(world);group.getWorldDirection(dirNL)
+ let yaw=eye?Math.atan2(eye.position.x-world.x,eye.position.z-world.z):0
+ const heading=(Math.atan2(dirNL.x,dirNL.z)-yaw)*4/Math.PI
+ if(previousAngle===null||abs(((heading-previousAngle)%8+12)%8-4)>.57)previousAngle=(Math.round(heading)%8+8)%8
+ angle=previousAngle
+ mode=j.joy>.2?4:j.kick>.01?3:j.vel>2.85?2:j.vel>.2?1:0
+ gait=j.travelNL||0;stride=j.lengthNL||.12
+ if(mode!==4)since=-1;else if(since<0)since=j.clock
+ t=mode===4?j.clock-since:mode===3?1.02-j.kick:mode===0?j.clock:j.step/(Math.PI*2*(mode===2?1.48:.92))
+ const res=small?256:512
+ if(cv.width!==res){cv.width=cv.height=res;last=''}
+ const frame=angle+'-'+mode+'-'+Math.floor((mode===1?gait:t)*(mode===1?60:mode?28:4))
+ if(frame===last)return;last=frame
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,512,512)
+ c.setTransform(.81,0,0,.81,256,492);if(res===256)c.setTransform(.405,0,0,.405,128,246);ground=0;pose();tex.needsUpdate=true
+ }}
+}
+
 async function mount24({figura:j,contenedor:g,anterior,t,gk,puesto}){
  const profile=await pick24(t,j.s?.j,puesto,!!gk)
  if(!profile)return false
@@ -418,6 +783,18 @@ async function mount24({figura:j,contenedor:g,anterior,t,gk,puesto}){
  avatar.root.scale.multiplyScalar(1.42)
  if(anterior)avatar.root.scale.multiply(anterior.scale)
  const last=new T.Vector3(),motion={step:0,vel:0,clock:0,ready:0,side:0,gaze:0,kick:0,joy:0,running:0}
+ adjustNL(avatar,profile[0],profile[2])
+ let photo=null,distance=0
+ const canShow=()=>!j.sentado&&!j.v24Dive&&!j.v24Out&&j.mode!=='kick'&&!(j.kick>0)&&(!j.matchNL||!gk&&j.photoNL?.())
+ function preparePhoto(){
+  if(photo===null&&canShow()){
+   photo=false
+   queueNL(profile[0]).then(pic=>{
+    if(!pic)return
+    photo=pic;pic.spr.scale.setScalar(2.80*(anterior?.scale.y||1));g.add(pic.spr)
+   })
+  }
+ }
  let first=true,wasKick=false
  const update=dt=>{
   dt=Math.max(0,Math.min(.1,Number(dt)||0))
@@ -437,7 +814,16 @@ async function mount24({figura:j,contenedor:g,anterior,t,gk,puesto}){
   motion.kick=hit&&!wasKick?.42:Math.max(0,motion.kick-dt);wasKick=hit
   motion.joy+=((j.mode==='cel'||j.cel>0||Math.abs(j.bI?.rotation.z||0)>1.6?1:0)-motion.joy)*Math.min(1,dt*9)
   motion.gaze=.075*Math.sin(motion.clock*1.7)
-  avatar.pose(motion)
+  preparePhoto()
+  motion.lengthNL=Math.max(.18,Math.min(1,Math.sqrt(motion.vel/2.04)))
+  distance+=(moving?Math.max(2,sp):sp)*dt/(1.53*motion.lengthNL)
+  motion.travelNL=distance
+  if(j.podio)motion.joy=j.festejoNL?1:0
+  const usePhoto=photo&&canShow()
+  if(photo)photo.spr.visible=!!usePhoto
+  avatar.root.visible=!usePhoto
+  if(usePhoto)photo.update(motion,g,null,!!j.matchNL)
+  else avatar.pose(motion)
  }
  update(0)
  if(anterior)g.remove(anterior)
@@ -460,11 +846,11 @@ function replay(p){
   }catch{button.textContent='Activa almacenamiento'}
  }
 }
-return {mount24,registered,pick24,loadProfile,player,groups,replay}
+return {adjustNL,queueNL,mount24,registered,pick24,loadProfile,player,groups,replay}
 })()
 
 async function vestir({figura,contenedor,anterior,t,esc,pla,col,gk,numero,puesto}){
- try{if(!figura.podio&&await V24.mount24({figura,contenedor,anterior,t,gk,puesto}))return}
+ try{if(await V24.mount24({figura,contenedor,anterior,t,gk,puesto}))return}
  catch(error){console.warn('Ficha 3D no disponible. Se usará el uniforme del equipo.',error)}
 
  try{

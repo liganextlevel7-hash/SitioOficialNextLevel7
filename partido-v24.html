@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Next Level 7 · Cinco equipos · V24</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Next Level 7 · Nueve equipos · Movimiento</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#10281e;color:white;font-family:system-ui}#vista,canvas{position:fixed;inset:0;touch-action:none}header,footer,#gol,#msg{position:fixed;left:50%;transform:translateX(-50%);z-index:3;text-align:center;border-radius:16px;background:#061f1ef5;box-shadow:0 5px 18px #081b1c33;border:1px solid #fff2}header{top:12px;padding:9px 22px;min-width:min(470px,97vw);pointer-events:none}header small{font-weight:700;color:#c5f57c;font-size:10px;letter-spacing:1.7px}header div{display:grid;align-items:center;grid-template-columns:1fr 90px 1fr;font-weight:800;font-size:16px}#mS{font-size:23px;color:#e0ff91}footer{bottom:max(12px,env(safe-area-inset-bottom));padding:7px;width:max-content;max-width:97vw}button,select{font:600 13px system-ui;color:white;background:#173934;border:1px solid #fff2;padding:9px 12px;border-radius:11px;cursor:pointer;margin:2px}button.active,button:hover,button[aria-pressed=true]{background:#c2f77b;color:#09251f}#gol{display:none;top:24%;font-size:23px;font-weight:900;background:#143329e8;padding:10px 20px;pointer-events:none}#gol small{font-size:14px}#msg{top:45%;padding:15px;min-width:230px}#msg:empty{display:none}#info{display:block;font-size:11px;color:#c3d7d2;margin:4px 0}#mT{color:#fff}
 @media(max-width:760px){button,select{font-size:11px;padding:7px 8px}header{top:6px;padding:5px}header div{font-size:12px;grid-template-columns:1fr 65px 1fr}header small{font-size:9px}#info{font-size:10px}footer{bottom:7px;padding:4px}#mS{font-size:19px}}
@@ -21,10 +21,10 @@
 <style>#benches{position:fixed;left:50%;transform:translateX(-50%);top:76px;z-index:7;display:flex;gap:5px;white-space:nowrap}#benches button{background:#082527ed;color:white;border:1px solid #9ab59d;border-radius:16px;padding:6px 11px;font:bold 12px Arial;cursor:pointer}#benches button.active{background:#c9ff82;color:#092419}#benches [hidden]{display:none}@media(max-width:550px),(max-height:500px){#benches{top:62px}#benches button{font-size:10px;padding:5px 7px}}.examining #benches{display:none}</style><footer><button id="intro">Entrada</button><button id="play">Simular partido</button><button id="pause">Pausar</button><button id="rate">×1</button>
 <select id="field" aria-label="Cancha"><option>Campo 1</option><option>Campo 2</option></select>
 <select id="follow" aria-label="Cámara"><option value="-1">Cámara automática</option><option value="-3">Cámara baja</option><option value="-4">Perfil visitante</option><option value="-2">Toda la cancha</option></select>
-<button id="inspect">Plantilla 3D</button><button id="changes">Cambios y pases</button><button id="tags" aria-pressed="false">Nombres</button><img id="portrait" hidden width="30" height="30" style="vertical-align:middle;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer" alt="Foto de registro"><span id="info">Velocidad ×1 → ×0.5 → ×2 · Arrastra para girar · Rueda para acercar · Marcador ficticio sin efecto en la liga</span></footer>
+<button id="motionNL" hidden>Jugadores · 3D</button><button id="inspect">Plantilla 3D</button><button id="changes">Cambios y pases</button><button id="tags" aria-pressed="false">Nombres</button><img id="portrait" hidden width="30" height="30" style="vertical-align:middle;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer" alt="Foto de registro"><span id="info">Velocidad ×1 → ×0.5 → ×2 · Arrastra para girar · Rueda para acercar · Marcador ficticio sin efecto en la liga</span></footer>
 <section id="panel" hidden style="position:fixed;top:19%;left:3%;padding:14px;background:#071f1df7;color:white;z-index:10;border-radius:14px;max-height:73%;overflow:auto;max-width:92vw"><b>Cambios</b> <button id="close">Cerrar</button><br>
 <select id="team"><option value="0">Cuervos</option><option value="1">Soldados del Amor</option></select><br>
-<label>Sale <select id="out"></select></label><br><label>Entra <select id="in"></select></label><br><button id="change">Hacer cambio</button><div id="swap"></div><hr><b>Salida del portero</b><br><select id="kind"><option value="auto">Automática</option><option value="short">Corto · con la mano</option><option value="long">Largo · de volea</option></select><br><label>Para <select id="dest"></select></label><br><small>Se aplica en la próxima atajada.</small></section><script src="nl3d/three.min.js"></script><script src="simulador/futbolistas-next-level.js?v=plantillas24"></script><script>// Variación de tono a tres escalas para conservar textura en la vista aérea.
+<label>Sale <select id="out"></select></label><br><label>Entra <select id="in"></select></label><br><button id="change">Hacer cambio</button><div id="swap"></div><hr><b>Salida del portero</b><br><select id="kind"><option value="auto">Automática</option><option value="short">Corto · con la mano</option><option value="long">Largo · de volea</option></select><br><label>Para <select id="dest"></select></label><br><small>Se aplica en la próxima atajada.</small></section><script src="nl3d/three.min.js"></script><script src="simulador/futbolistas-next-level.js?v=mov28"></script><script>// Variación de tono a tres escalas para conservar textura en la vista aérea.
 function pastoNL(ctx,w,h,franjas=true){
  if(franjas){const x=ctx,c=x.canvas,K=c.width/w;
   let sd=7;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -1071,11 +1071,27 @@ function simStep(dt){
     if(S.fin){if(j.lose&&S.finT>2.2){tx=p.x;tz=(j.bz>=0?1:-1)*26.2}else[tx,tz]=[p.x,p.z]}
     const dx=tx-p.x,dz=tz-p.z,dist=Math.hypot(dx,dz),v=dist>.4?Math.min(dist*2.5,j.lose?3.2:(pm?9:rg?6.5:(j.i?(j.pr?9:7):3))):0;
     const ease=1-Math.exp(-dt*(v?6:10))
-    j.vx+=((v?dx/dist*v:0)-j.vx)*ease;j.vz+=((v?dz/dist*v:0)-j.vz)*ease
+    let ux=v?dx/dist:0,uz=v?dz/dist:0
+    if(j.i&&v&&dist>1.4&&!pm&&!S.fin&&!S.kickoff&&!rg){
+      let lane=0
+      for(const other of all){
+       if(other===j)continue
+       const rx=other.g.position.x-p.x,rz=other.g.position.z-p.z,along=rx*ux+rz*uz,cross=rz*ux-rx*uz
+       if(along>0&&along<Math.min(dist,5.6)&&Math.abs(cross)<2.7){
+        lane-=(cross>=0?1:-1)*(1-along/5.6)*(1-Math.abs(cross)/2.7)*1.23
+       }
+      }
+      let arc=(j.pr?.09:.32)*Math.sin(.96*S.tt+1.77*j.id)*smooth((dist-2)/6)
+      const bend=Math.max(-.82,Math.min(.82,lane+arc))*smooth((dist-1.4)/2.5)
+      const forward=ux*cos(bend)-uz*sin(bend)
+      uz=ux*sin(bend)+uz*cos(bend);ux=forward
+    }
+    j.vx+=(ux*v-j.vx)*ease;j.vz+=(uz*v-j.vz)*ease
+
     p.x+=j.vx*dt;p.z+=j.vz*dt
     all.forEach(o=>{if(o!==j){const a=p.x-o.g.position.x,b=p.z-o.g.position.z,l=Math.hypot(a,b);if(l<2&&l>.01){p.x+=a/l*(2-l)*dt*4;p.z+=b/l*(2-l)*dt*4}}});
     p.x=Math.max(-36,Math.min(36,p.x));const zl=j.lose?27:23;p.z=Math.max(-zl,Math.min(zl,p.z));
-    const ang=(j.i||pm)?(v>.5?Math.atan2(dx,dz):Math.atan2(bp.x-p.x,bp.z-p.z)):j.dir*Math.PI/2;let da=ang-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*8);
+    const ang=(j.i||pm)?(v>.5?Math.atan2(j.vx,j.vz):Math.atan2(bp.x-p.x,bp.z-p.z)):j.dir*Math.PI/2;let da=ang-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*8);
     j.speed=Math.hypot(j.vx,j.vz);j.fase+=dt*(2+v*1.1);const f=j.fase*1.6,mv=v>.5?Math.min(1,v/6):0,sw=Math.sin(f)*(mv?.55+mv*.3:.06);
     g.position.y=0;
   });
@@ -1104,11 +1120,11 @@ async function loadSquad(i,reg){
  const ordered=[keeper,...field.slice(0,6),...rows.filter(d=>d!==keeper&&!field.slice(0,6).includes(d))]
  catalog[names[i]]=await Promise.all(ordered.map(async d=>{
   const j=reg?.get(d[0])
-  return {...await api24.loadProfile(d),keeper:d[2],name:j?.Nombre||d[0],no:j?.Numero||d[3]}
+  return {code:d[0],...await api24.loadProfile(d),keeper:d[2],name:j?.Nombre||d[0],no:j?.Numero||d[3]}
  }))
 }
 const names=Object.keys(catalog)
-let sel=[5,6],teams,pair,lineup,squad,nums,turnClub=0
+let sel=[0,1],teams,pair,lineup,squad,nums,turnClub=0
 function selectClub(i){
  if(i!==undefined){
  if(sel.includes(i))sel.reverse()
@@ -1132,7 +1148,7 @@ function prepareMatch(){
 }
 $('go').textContent='Cambiar equipos'
 $('go').onclick=()=>location.assign('partido-v24.html')
-function model(d){const a=player(d.slot===6,d.mat,d.slot);a.data=d;return a}
+function model(d){const a=player(d.slot===6,d.mat,d.slot);a.data=d;api24.adjustNL(a,d.code,d.keeper);return a}
 const esc=s=>s,cheerG=[0,0],simSp=1,form=[[-33,0],[-22,-8],[-22,8],[-12,-11],[-12,11],[-4,0],[-8,5]]
 let SIM=null,players=[],time=0,playing=false,freeze=false,pace=1,field=0,labels=false,focusId=-1,orbit=0,zoom=1,banner=0
 const V=THREE.Vector3,look=new V(),eye=new V(),goal=new V(),point=new V()
@@ -1208,8 +1224,11 @@ $('change').onclick=()=>{
  locked=true
  $('info').textContent='Simulación 7 × 7 · Cambios de prueba'
  $('portrait').hidden=true
+ if(j.avatar.nl){j.g.remove(j.avatar.nl.spr);j.avatar.root.visible=true}
  j.g.remove(j.avatar.root);r.g.remove(r.avatar.root)
  for(const key of ['name','no','avatar','picture'])[j[key],r[key]]=[r[key],j[key]]
+ if(j.avatar.nl)j.g.add(j.avatar.nl.spr)
+ else {const a=j.avatar;api24.queueNL(a.data.code).then(pic=>{a.nl=pic;if(pic&&j.avatar===a)j.g.add(pic.spr)})}
  j.g.add(j.avatar.root);r.g.add(r.avatar.root);j.avatar.pose(j);r.avatar.pose(r)
  refreshPlayer(j);caption(r,titleOf(r));refresh()
  $('swap').textContent='Entra '+j.name+' · Sale '+r.name
@@ -1224,7 +1243,7 @@ function start(game){
  $('mT').textContent=game?($('fixed').checked?'RECREACIÓN':'SIMULACIÓN'):'ENTRADA';$('mS').textContent=game?'0 - 0':'VS'
  partido3D.position.z=field;balon.visible=true;balon.position.set(0,.17,0)
  for(const j of players){
-  Object.assign(j,{running:0,squat:0,outlet:null,dv:null,cel:0,pr:false,kick:0,lose:false,speed:0,vx:0,vz:0,vel:0,side:0,ready:0,joy:0,dive:0,gaze:0,step:j.id*1.32,clock:j.id*.14})
+  Object.assign(j,{travelNL:(.143+j.id*.381966)%1,lengthNL:1,prevNL:null,running:0,squat:0,outlet:null,dv:null,cel:0,pr:false,kick:0,lose:false,speed:0,vx:0,vz:0,vel:0,side:0,ready:0,joy:0,dive:0,gaze:0,step:j.id*1.32,clock:j.id*.14})
   j.g.rotation.set(0,j.dir*pi/2,0);j.g.position.set(j.bx,0,j.bz)
  }
  const eq=teams.map((Nombre,e)=>({e,t:{Nombre},dir:e?-1:1,pj:players.filter(j=>j.e===e)}))
@@ -1283,7 +1302,7 @@ function walk(){
  }
  if(t>entryEnd-.65)$('mT').textContent='SAQUE · '+teams[0] 
 }
-function animate(dt){
+function animate(dt,displayFrame=true){
  time+=dt
  if(playing){if(!SIM.fin||SIM.finT<4)simStep(dt)}
  else if(time>entryEnd){start(true);view(0,true)}
@@ -1293,6 +1312,15 @@ function animate(dt){
   j.clock+=dt
   const p=j.g.position,k=1-Math.exp(-dt*11)
   j.vel+=((j.dv||j.cel>0?0:j.speed)-j.vel)*k
+  const sid=j.id
+  const factor=1+.043*sin(sid*4.71+.6)
+  const stepDistance=j.prevNL?Math.min(.35,Math.hypot(p.x-j.prevNL.x,p.z-j.prevNL.z)):0
+  if(!j.prevNL)j.prevNL=new V()
+  j.prevNL.copy(p)
+  const targetStride=Math.max(.11,Math.min(1,Math.sqrt(Math.max(0,j.speed)/2.04)))
+  j.lengthNL+=(targetStride-j.lengthNL)*(1-Math.exp(-dt*14))
+  if(!playing&&time<.15)j.lengthNL=targetStride
+  j.travelNL+=stepDistance/(1.527*factor*j.lengthNL)
   const blend=j.running=smooth((j.vel-2.12)/1.75)
   j.step+=dt*((1-blend)*Math.min(6.45,3.06*j.vel)+blend*Math.min(13.7,6.9+j.vel*.78))*(1+.022*sin(j.id*7))
   j.kick=Math.max(0,j.kick-dt)
@@ -1301,7 +1329,7 @@ function animate(dt){
   j.side+=((!j.i&&playing?Math.sign(j.vz)*j.dir*Math.min(1,j.vel*.4):0)-j.side)*k
   const a=Math.atan2(balon.position.x-p.x,balon.position.z-p.z)-j.g.rotation.y
   j.gaze+=((playing&&!j.kick&&!j.dv?Math.max(-.48,Math.min(.48,Math.atan2(sin(a),cos(a)))):.08*sin(j.clock*2))-j.gaze)*k
-  j.avatar.pose(j)
+  if(useRigNL(j)&&(displayFrame||j.keeper))j.avatar.pose(j)
   j.shadow.position.set(p.x,.045,p.z);j.shadow.material.opacity=.86/(1+p.y)
   j.tag.position.y=3.14-p.y
  }
@@ -1364,18 +1392,41 @@ function view(dt,snap){
  point.z+=field
  goal.set(point.x+Math.sin(ang)*dist*zoom,point.y+lift*zoom,point.z+Math.cos(ang)*dist*zoom)
  let k=snap?1:1-Math.exp(-dt*(focusId>=0?6:4))
- look.lerp(point,k);eye.lerp(goal,k);camera.position.copy(eye);camera.lookAt(look)
+ look.lerp(point,k);eye.lerp(goal,k);camera.position.copy(eye);camera.lookAt(look);refreshNL()
  for(const j of players){
   let d=camera.position.distanceTo(goal.set(j.g.position.x,1,j.g.position.z+field))
   j.tag.visible=labels&&(focusId<0||focusId===j.id)&&d<85
   let w=Math.max(2.45,Math.min(7,d*.16));j.tag.scale.set(w,w*.21,1)
  }
 }
+let fullMotionNL=true
+function useRigNL(j){return !j.avatar.nl||playing&&(fullMotionNL||j.keeper)||j.dv||j.outlet}
+async function imagesNL(){
+ await Promise.all(players.map(async j=>{
+  let a=j.avatar;a.nl=await api24.queueNL(a.data.code)
+  if(a.nl)j.g.add(a.nl.spr)
+ }))
+}
+function refreshNL(){
+ $('motionNL').hidden=!playing
+ for(let j of players){
+  const a=j.avatar
+  if(!a.nl)continue
+  const real=!!useRigNL(j);a.root.visible=real;a.nl.spr.visible=!real
+  if(!real)a.nl.update(j,j.g,camera,playing&&focusId!==j.id)
+ }
+}
+$('motionNL').onclick=()=>{
+ fullMotionNL=!fullMotionNL
+ $('motionNL').textContent=fullMotionNL?'Jugadores · 3D':'Jugadores · 2.5D'
+ for(let j of players)if(useRigNL(j))j.avatar.pose(j)
+ refreshNL()
+}
 let last=0
 function tick(ms){
- const dt=Math.min(.075,(ms-last)/1000);last=ms
+ const dt=last?Math.min(.15,(ms-last)/1000):0;last=ms
  if(mannequin){studioDraw(dt);requestAnimationFrame(tick);return}
- if(!freeze){const n=Math.ceil(dt*pace*45);for(let i=0;i<n;i++)animate(dt*pace/n)}
+ if(!freeze){const n=Math.ceil(dt*pace*45);for(let i=0;i<n;i++)animate(dt*pace/n,i===n-1)}
  view(dt,false);renderNL27(renderer,scene,camera);requestAnimationFrame(tick)
 }
 let mannequin=null,reviewIndex=0,reviewList=[],turn=0,detail=false,elapsed=0
@@ -1504,7 +1555,7 @@ $('launch').onclick=async()=>{
  try{
   const reg=await api24.registered()
   await Promise.all(sel.map(i=>loadSquad(i,reg)))
-  prepareMatch();build([]);setup();start(false);view(0,true);$('msg').textContent='';$('menu').hidden=true;requestAnimationFrame(tick)
+  prepareMatch();build([]);setup();await imagesNL();start(false);view(0,true);$('msg').textContent='';$('menu').hidden=true;requestAnimationFrame(tick)
  }catch(e){$('launch').disabled=false;selectClub();document.querySelectorAll('#clubs button').forEach(b=>b.disabled=false);$('notice24').textContent=e.message}
 }
 if(new URLSearchParams(location.search).has('repetir')){

@@ -74,7 +74,7 @@ button.go.alt{background:#284b15;color:#fff}button.go.big{display:block;width:10
 <body>
 <a id="inicioLink" href="index.html" aria-label="Regresar a la página de inicio">← Inicio</a>
 <div id="msg">Cargando equipos…</div>
-<div id="hud" class="panel"><div class="eq bb"><img id="hL" alt=""><b id="nL"></b></div><div class="mid"><b id="sc" class="bb">0 - 0</b><span id="campoActivoNL">Campo 1</span><small id="tm">2:00</small></div><div class="eq bb"><b id="nV"></b><img id="hV" alt=""></div></div>
+<div id="hud" class="panel"><div class="eq bb"><img id="hL" alt=""><b id="nL"></b></div><div class="mid"><b id="sc" class="bb">0 - 0</b><span id="campoActivoNL">Campo 1</span><button id="tipoNL" title="Cambiar jugadores" style="pointer-events:auto;background:#193b30;color:white;border:1px solid #75bd86;border-radius:12px;padding:4px 10px">3D</button><small id="tm">2:00</small></div><div class="eq bb"><b id="nV"></b><img id="hV" alt=""></div></div>
 <div id="gol"></div>
 <div id="pw"><i></i></div>
 <div id="touch"><div id="joy"><i></i></div><button class="tb" id="bS">TIRO</button><button class="tb" id="bP">PASE</button><button class="tb" id="bC">CAMBIO</button></div>
@@ -87,7 +87,7 @@ button.go.alt{background:#284b15;color:#fff}button.go.big{display:block;width:10
 <script src="simulador/paisaje-v27.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=plantillas24"></script>
+<script src="simulador/futbolistas-next-level.js?v=mov28"></script>
 <script>
 window.addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.innerHTML='Error: '+e.message+'<br><small style="font-size:14px;letter-spacing:0">Mándame este texto para arreglarlo</small>'});
 if(typeof THREE==='undefined')document.getElementById('msg').textContent='No cargó three.js (revisa tu conexión)';
@@ -268,9 +268,11 @@ const tro=new THREE.Group(),oro=new THREE.MeshStandardMaterial({color:lin(0xffd2
  tro.scale.setScalar(1.5);tro.visible=false;const l=new THREE.PointLight(0xffd24a,1.4,34);l.position.set(0,6,0);tro.add(l);scene.add(tro)})();
 /* ---------- estado ---------- */
 const FORM=[['GK',-34,0],['DEF',-18,0],['MED',-5,-11],['DEL',-5,11]];
+let fotoJuegoNL=false
+$('tipoNL').onclick=()=>{fotoJuegoNL=!fotoJuegoNL;$('tipoNL').textContent=fotoJuegoNL?'2.5D':'3D'}
 let P=[],ball={x:0,z:0,vx:0,vz:0,o:null,sc:0},score=[0,0],tl=DUR,st='menu',ctl=null,TM=[null,null],pause=0,chaser=[null,null],lockSw=0,charge=0,chOn=false,rot=[0,0];
 const inp={mx:0,mz:0};
-function build(){grp.children.slice().forEach(c=>grp.remove(c));P=[];[0,1].forEach(side=>FORM.forEach(([role,hx,hz],i)=>{const s=side?-1:1,m=mkMesh(TM[side],role=='GK',i+side*4);P.push({side,role,hx:hx*s,hz:hz*s,x:hx*s,z:hz*s,vx:0,vz:0,fx:s,fz:0,cd:0,hold:0,ph:Math.random()*6,...m});const q=P[P.length-1],t=TM[side],gk=role=='GK',lc=t.shirt.getHSL({}).l>.5;q.fig={g:q.g,bI:{rotation:{z:0}},bD:{rotation:{z:0}},up:{rotation:{x:0,z:0}},cab:{rotation:{x:0}},rodillas:[{rotation:{x:0}},{rotation:{x:0}}],pD:{rotation:{x:0}},mode:'',kick:0};
+function build(){grp.children.slice().forEach(c=>grp.remove(c));P=[];[0,1].forEach(side=>FORM.forEach(([role,hx,hz],i)=>{const s=side?-1:1,m=mkMesh(TM[side],role=='GK',i+side*4);P.push({side,role,hx:hx*s,hz:hz*s,x:hx*s,z:hz*s,vx:0,vz:0,fx:s,fz:0,cd:0,hold:0,ph:Math.random()*6,...m});const q=P[P.length-1],t=TM[side],gk=role=='GK',lc=t.shirt.getHSL({}).l>.5;q.fig={g:q.g,matchNL:true,photoNL:()=>fotoJuegoNL,bI:{rotation:{z:0}},bD:{rotation:{z:0}},up:{rotation:{x:0,z:0}},cab:{rotation:{x:0}},rodillas:[{rotation:{x:0}},{rotation:{x:0}}],pD:{rotation:{x:0}},mode:'',kick:0};
   if(window.FutbolistasNL)FutbolistasNL.vestir({puesto:i,figura:q.fig,contenedor:q.g,anterior:q.cu,t,esc:t.esc,pla:t.pla,col:t.shirt,gk:gk?(lc?'#1b1b1b':'#f4c20d'):null,numero:numTex(gk?1:2+(i*3+side)%9,t.shirt.r*.3+t.shirt.g*.59+t.shirt.b*.11<.55)}).catch(()=>{})}))}
 function kickoff(side){ball.x=ball.z=ball.vx=ball.vz=0;ball.o=null;ball.sc=0;P.forEach(p=>{p.x=p.hx;p.z=p.hz;p.vx=p.vz=0;p.cd=0;p.hold=0});const s=side?-1:1;const f=P.find(p=>p.side==side&&p.role=='DEL');if(f){f.x=-s*1.2;f.z=0}ctl=P.find(p=>p.side==0&&p.role=='DEL')}
 function kick(p,dx,dz,sp){const l=Math.hypot(dx,dz)||1;ball.vx=dx/l*sp;ball.vz=dz/l*sp;ball.o=null;p.cd=.45;p.hold=0;ball.sc=.3;chOn=false}
