@@ -789,7 +789,7 @@ async function mount24({figura:j,contenedor:g,anterior,t,gk,puesto}){
  function preparePhoto(){
   if(photo===null&&canShow()){
    photo=false
-   queueNL(profile[0]).then(pic=>{
+   j.photoReadyNL=queueNL(profile[0]).then(pic=>{
     if(!pic)return
     photo=pic;pic.spr.scale.setScalar(2.80*(anterior?.scale.y||1));g.add(pic.spr)
    })

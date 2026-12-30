@@ -82,7 +82,7 @@ function cargarThree(){
      if(!window.THREE)await cargarScript('nl3d/three.min.js');
      if(!THREE.GLTFLoader)await cargarScript('nl3d/GLTFLoader.js');
      if(!THREE.SkeletonUtils)await cargarScript('nl3d/SkeletonUtils.js');
-     if(!window.FutbolistasNL)await cargarScript('simulador/futbolistas-next-level.js?v=asf-celeste-1');
+     if(!window.FutbolistasNL)await cargarScript('simulador/futbolistas-next-level.js?v=mov28eq');
    })().catch(e=>{threePromise=null;throw e});
  }
  return threePromise;
@@ -174,6 +174,7 @@ async function jugador(t,i,gk){
  if(window.FutbolistasNL){
    await FutbolistasNL.vestir({figura:j,contenedor:raiz,anterior:g,t,esc,pla,col,gk,numero:null});
    if(j.actualizarModelo){
+     if(j.photoReadyNL){await j.photoReadyNL;j.actualizarModelo(0)}
      soltar({g});
      j.uniformeDisponible = j.uniformeDisponible || !!FutbolistasNL.uniformeLocal(t.Nombre);
    }
