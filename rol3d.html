@@ -8,7 +8,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=mov29"></script>
+<script src="simulador/futbolistas-next-level.js?v=mov29-grada27"></script>
+<script src="simulador/tribuna-v27.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071610;color:white;font:14px Roboto,Arial;display:grid;height:100dvh;grid-template-columns:340px 1fr;overflow:hidden}
@@ -884,9 +885,9 @@ async function jugarPartido(id){
   $('mS').textContent='0 – 0';$('mT').textContent='Cargando…';
   $('nL').textContent=tl.Nombre;$('nV').textContent=tv.Nombre;
   $('mL').src=tl.URL||'';$('mV').src=tv.URL||'';
-  aficion.visible=true;
+  
   cohetesRonda.stop();SIM={busy:true,p};
-  partido3D.position.z=aficion.position.z=zRol(p);
+  partido3D.position.z=zRol(p);
   sun.position.z=89+zRol(p);sun.target.position.z=zRol(p);sun.target.updateMatrixWorld();
   $('campoSim').textContent=nombreCampo(p);
   document.body.classList.remove('sel','ab','resultados-abiertos');const sesion=SIM;$('sP').textContent='Pausar';document.body.classList.add('sim');grupo.visible=false;
@@ -906,15 +907,15 @@ async function jugarPartido(id){
   for(let i=0;i<ex;i++)pl.push({e:rnd()<.5?0:1,r:['atajada','fuera','robo'][Math.floor(rnd()*3)]});
   for(let i=pl.length-1;i>0;i--){const k=Math.floor(rnd()*(i+1));[pl[i],pl[k]]=[pl[k],pl[i]]}
   Object.assign(SIM,{busy:false,run:true,subs,p,eq,pl,idx:0,sc:[0,0],rnd,seg:null,q:[],hold:null,atk:0,pausa:1.2,fin:false,m:0,centro:false,tl,tv});
-  balon.visible=true;balon.position.set(0,.17,0);porra.colores(eq[0].pj[1].col,eq[1].pj[1].col);cheerG[0]=cheerG[1]=0;
+  balon.visible=true;balon.position.set(0,.17,0);porra.reset();cheerG[0]=cheerG[1]=0;
   $('mL').src=tl.URL||'';$('mV').src=tv.URL||'';$('nL').textContent=tl.Nombre;$('nV').textContent=tv.Nombre;
   encuadre(+campoRol(p));
   aviso(jug?'¡Inicia el partido!':'Aún sin resultado<br><small>Demostración sin goles</small>',2200);
 }
-function salirPartido(repetir=false){if(!SIM)return;const anterior=SIM;SIM.run=false;SIM=null;while(sg.children.length)sg.remove(sg.children[0]);balon.visible=false;grupo.visible=true;porra.colores(null,null);cheerG[0]=cheerG[1]=0;
-  document.body.classList.remove('sim');$('gol').classList.remove('on');aficion.position.z=0;sun.position.z=89;sun.target.position.z=0;sun.target.updateMatrixWorld();
+function salirPartido(repetir=false){if(!SIM)return;const anterior=SIM;SIM.run=false;SIM=null;while(sg.children.length)sg.remove(sg.children[0]);balon.visible=false;grupo.visible=true;porra.reset();cheerG[0]=cheerG[1]=0;
+  document.body.classList.remove('sim');$('gol').classList.remove('on');porra.reset();sun.position.z=89;sun.target.position.z=0;sun.target.updateMatrixWorld();
   if(repetir===true)return;
-  aficion.visible=false;
+  
   encuadre(regreso.modo);$('lista').scrollTop=regreso.scroll;regreso=null;
 }
 function nuevaJugada(){
@@ -933,7 +934,7 @@ function nuevaJugada(){
   else if(q.r=='fuera'){seg({x:d*39,y:r()<.5?5:1,z:(r()<.5?-1:1)*(6+r()*3)},.8,.5,()=>{S.pausa=.7})}
   else{const it=O.pj[3+Math.floor(r()*3)];seg(it,.7,1,()=>{S.hold=it})}
 }
-function gol(e){const S=SIM;cheerG[e]=3.4;S.sc[e]++;S.hold=null;S.pausa=.8;S.centro=true;S.regreso=9;
+function gol(e){porra.goal(reloj.elapsedTime,e);const S=SIM;cheerG[e]=3.4;S.sc[e]++;S.hold=null;S.pausa=.8;S.centro=true;S.regreso=9;
   S.eq[e].pj.forEach((j,i)=>{if(i)j.cel=1.8});S.eq[1-e].pj.forEach(j=>j.cel=0);
   aviso('¡GOOOL!<br><small>'+esc(S.eq[e].t.Nombre)+'</small>',2400)}
 /* ---------- tanda de penales ---------- */
@@ -956,7 +957,7 @@ function penalti(q){const S=SIM,E=S.eq[q.e],O=S.eq[1-q.e],r=S.rnd,gk=O.pj[0],kk=
  if(q.k=='gol')seg({x:36.3,y,z},.6,.25,()=>penRes(q,true,kk),()=>{if(r()<.75)gk.dv={t:0,s:-sg}});
  else if(q.k=='ataja')seg(gk,.7,.3,()=>{S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9});penRes(q,false,kk)},()=>{gk.dv={t:0,s:sg}});
  else seg({x:38.8,y:r()<.5?5:1,z:sg*(5.6+r()*1.8)},.7,.5,()=>penRes(q,false,kk))}
-function penRes(q,ok,kk){const S=SIM;if(ok){S.pen.sc[q.e]++;cheerG[q.e]=2.4;kk.cel=1.5}
+function penRes(q,ok,kk){const S=SIM;if(ok){S.pen.sc[q.e]++;porra.goal(reloj.elapsedTime,q.e);cheerG[q.e]=2.4;kk.cel=1.5}
  S.pausa=1.2;aviso(ok?'¡GOL!':q.k=='ataja'?'¡Atajado!':'¡Afuera!',1300)}
 function final(){const S=SIM,[a,b]=S.sc;if(a==b&&S.p.Ganado_Por=='Penales'&&S.p.Penales&&!S.pen)return iniciarPenales();
   let w=a>b?0:b>a?1:-1,n='';
@@ -1034,37 +1035,15 @@ $('sR').onclick=()=>{if(!SIM||SIM.busy)return;const id=SIM.p.ID_Partido;salirPar
 $('sX').onclick=()=>{simSp=simSp==1?2:simSp==2?4:1;$('sX').textContent='×'+simSp};
 
 /* ---------- porra: aficionados a los lados de la cancha ---------- */
-const aficion=new THREE.Group();scene.add(aficion);
-const cheerG=[0,0],porra=(()=>{
- const pos=[];let sd=991;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let x=-31;x<=31;x+=2)pos.push({x:x+(rn()-.5)*.5,y:0,z:-28.4+(rn()-.5)*.3});
- for(let x=-30;x<=30;x+=2)pos.push({x:x+(rn()-.5)*.5,y:.55,z:-30.6+(rn()-.5)*.3});
- for(let x=-26;x<=26;x+=2.2)pos.push({x:x+(rn()-.5)*.5,y:0,z:27.7+(rn()-.5)*.3});
- const n=pos.length;pos.forEach(p=>{p.ph=rn()*6.28;p.r=rn();p.r2=rn()});
- const grada=new THREE.Mesh(new THREE.BoxGeometry(66,.55,1.8),new THREE.MeshStandardMaterial({color:0x6b6458,roughness:1}));grada.position.set(0,.275,-30.6);grada.receiveShadow=true;aficion.add(grada);
- const mk=(g,c)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),c);m.frustumCulled=false;m.castShadow=true;aficion.add(m);return m};
- const cuerpo=mk(new THREE.CylinderGeometry(.3,.32,1.2,10),n),cab=mk(new THREE.SphereGeometry(.21,10,8),n),
-   brazos=mk((()=>{const g=new THREE.CylinderGeometry(.07,.06,.8,6);g.translate(0,-.4,0);return g})(),n*2);
- const pal=[0xd62828,0x1d4ed8,0xf4c20d,0xf2f2f2,0x16a34a,0x7c3aed,0xf97316,0x2b2b2b],sk=pieles,cc=new THREE.Color(),dm=new THREE.Object3D();
- function colores(c0,c1){for(let i=0;i<n;i++){const p=pos[i],own=p.x<0?c0:c1;
-   if(c0&&p.r<.78)cc.copy(own);else cc.setHex(pal[Math.floor(p.r2*pal.length)%pal.length]);cuerpo.setColorAt(i,cc);
-   cc.setHex(sk[Math.floor(p.r*97)%sk.length]);cab.setColorAt(i,cc);brazos.setColorAt(i*2,cc);brazos.setColorAt(i*2+1,cc)}
-   cuerpo.instanceColor.needsUpdate=cab.instanceColor.needsUpdate=brazos.instanceColor.needsUpdate=true}
- function anim(t,dt){cheerG[0]=Math.max(0,cheerG[0]-dt);cheerG[1]=Math.max(0,cheerG[1]-dt);
-   for(let i=0;i<n;i++){const p=pos[i],ch=cheerG[p.x<0?0:1]>0,s=Math.sin(t*(ch?7:1.6)+p.ph),y=p.y+(ch?Math.abs(s)*.38:Math.abs(Math.sin(t*1.1+p.ph))*.03);
-     dm.rotation.set(0,0,0);dm.position.set(p.x,y+.6,p.z);dm.updateMatrix();cuerpo.setMatrixAt(i,dm.matrix);
-     dm.position.set(p.x,y+1.48,p.z);dm.updateMatrix();cab.setMatrixAt(i,dm.matrix);
-     for(let k=0;k<2;k++){const sg=k?1:-1;dm.position.set(p.x+sg*.34,y+1.18,p.z);dm.rotation.set(0,0,sg*(ch?2.7+s*.35:.18));dm.updateMatrix();brazos.setMatrixAt(i*2+k,dm.matrix)}}
-   cuerpo.instanceMatrix.needsUpdate=cab.instanceMatrix.needsUpdate=brazos.instanceMatrix.needsUpdate=true}
- colores(null,null);anim(0,0);
- return{colores,anim}})();
+const cheerG=[0,0],porra=tribunaNL(scene);
 
-aficion.visible=false;
+
 function animar(){
  requestAnimationFrame(animar);
  const dt=Math.min(.12,reloj.getDelta());if(SIM){
   if(SIM.run)simStep(Math.min(dt,.05));
-  porra.anim(reducido?0:reloj.elapsedTime,reducido?0:dt);
+  for(let e=0;e<2;e++)cheerG[e]=Math.max(0,cheerG[e]-dt);
+  porra.anim(reducido?0:reloj.elapsedTime,SIM?partido3D.position.z:0,!!SIM);
   for(const j of sg.children)j.userData.actualizarModelo?.(reducido?0:dt);
   enfocar(dt);animarNL();renderNL27(renderer,scene,camera);return;
  }

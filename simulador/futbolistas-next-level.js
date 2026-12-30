@@ -351,7 +351,7 @@ function player(G,mat,slot){
    return new T.Vector3(-3,G?-126:-77,3).applyMatrix4(limbs[1].fore.matrixWorld)
  }
  function instep(){root.updateWorldMatrix(true,true);return new T.Vector3(0,-8,26).applyMatrix4(limbs[0].boot.matrixWorld)}
- return {root,pose,slot,palm,grip,instep,head}
+ return {root,pose,slot,palm,grip,instep,head,hip,spine,limbs}
 }
 
 
