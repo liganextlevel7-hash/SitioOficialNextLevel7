@@ -589,19 +589,24 @@ function setup(){
  })
  poses=ranges.map(b=>piece(...b))
  torsos=torsoInfo.map(([x,y,_,s,path],i)=>piece(x-90,y-328,180,312,path,d=>{
+ // Reutiliza la tela del mismo uniforme, debajo del dorsal.
+ function fabric(outline,x0,y0,w,h){
+  d.save();d.clip(new Path2D(outline))
+  d.drawImage(im,150,894,51,34,x0,y0,w,h)
+  const g=d.createLinearGradient(x0,0,x0+w,0)
+  g.addColorStop(0,'rgba(0,0,0,.09)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.10)')
+  d.fillStyle=g;d.fillRect(x0,y0,w,h);d.restore()
+ }
  if(i===2||i===6){
- let flip=i===6;d.save();if(flip){d.translate(1549,628);d.scale(-1,1)}
- let shape='M729 152 Q731 126 746 111 Q780 128 791 160 L798 304 L799 312 H739 L744 254 L737 196Z'
- fill(d,shape,'#151419');d.clip(new Path2D(shape))
- let grad=d.createLinearGradient(730,0,800,0)
- grad.addColorStop(0,'#111116');grad.addColorStop(.45,'#27272b');grad.addColorStop(1,'#121216');fill(d,shape,grad)
- d.drawImage(im,744,148,25,42,744,138,37,172)
+ d.save();if(i===6){d.translate(1549,628);d.scale(-1,1)}
+ fabric('M727 151 Q735 119 745 115 Q784 129 792 164 L800 310 H736 L743 243Z',726,113,76,199)
  d.restore()
  }
- if(i===1)fill(d,'M421 159L430 149L434 306H415L426 195Z','#19181c')
- if(i===7)fill(d,'M1132 768L1140 784L1128 829L1151 940H1124L1120 811Z','#19181c')
- if(i===3)fill(d,'M1113 146L1122 159L1121 202L1140 311H1115L1108 170Z','#17161a')
- if(i===5)fill(d,'M422 774L433 776L428 939H400L421 819Z','#18171a')
+ if(i===1)fabric('M414 150L437 149L448 196L445 310H410L426 195Z',410,148,39,164)
+ if(i===7)fabric('M1110 771L1145 777L1128 829L1154 940H1111Z',1109,770,46,172)
+ if(i===3)fabric('M1090 158L1106 121L1128 148L1120 204L1147 313H1090L1089 244Z',1088,120,60,195)
+ if(i===5)fabric('M417 762L438 767L454 806L452 869L448 940H396L421 819Z',395,760,61,182)
+
  }))
  sleeve=piece(86,117,52,134,'M92 204L95 144Q112 104 129 128L126 203L119 232Q110 255 94 232L101 202Z',d=>{d.drawImage(im,89,170,38,34,90,170,38,34)})
  lower=piece(85,214,40,146,'M97 220Q109 207 121 224L110 301L114 319L114 356H86L89 230Z')
@@ -702,6 +707,15 @@ function pose(){
   ul*=1+.042*toward;fl*=1+.065*toward
   fa+=front*(.014+.095*swing)
  }
+ if(run&&depth<.1){
+   const forward=.5-.5*swing
+   ua=front*(.19+.035*swing)
+   ul=81-14*swing*swing
+   const cross=front*(7+34*forward)
+   const drop=62-91*forward
+   fa=atan2(-cross,drop)
+   fl=hypot(cross,drop)*.79
+ }
  const arm=()=>{
  c.save();if(!inGame)c.filter=shade
  let shoulderX=face*s*56*(1+chest)+side*(s*wave*9-6),shoulderY=-190-7*cheer+5*pump+(walk?2*swing:0)
@@ -715,10 +729,20 @@ function pose(){
  turn(shoulderX,shoulderY,-rot,()=>{c.scale((ax>0?-1:1)*(1+armWidth),1-depth*lift*(s<0?.09:.28));c.rotate(-.095);pic(whole,118,141)})
  c.restore();return
  }
+ if(walk){
+  const reach=side*sin(hum+elbow*.51)+front*(.1-.032*swing)
+  const downY=cos(hum+elbow*.51)
+  const direction=atan2(reach,downY)
+  turn(shoulderX,shoulderY,-direction,()=>{
+   c.scale((front>0?-1:1)*(1+armWidth),hypot(reach,downY)*(1-.036*swing*face))
+   c.rotate(-.095);pic(whole,118,141)
+  })
+  c.restore();return
+ }
  let [ex,ey]=down(ua,ul)
  c.fillStyle='#aa6b49';c.beginPath();c.arc(shoulderX+ex,shoulderY+ey,12,0,7);c.fill()
  turn(shoulderX,shoulderY,-ua,()=>{c.scale((front>0?-1:1)*(1+armWidth),max(.48,ul/91));c.rotate(-.12);pic(sleeve,118,141)})
- turn(shoulderX+ex,shoulderY+ey,-fa,()=>{c.scale((front>0?-1:1)*(1+armWidth),max(.36,fl/82));c.rotate(-.102);pic(cheer>.12?fist:lower,107,232)})
+ turn(shoulderX+ex,shoulderY+ey,-fa,()=>{c.scale((front>0?-1:1)*(1+armWidth),max(.36,fl/82));c.rotate(-.102);pic(run?fist:lower,107,232)})
  c.restore()
  }
  parts.push({leg,arm,s,a})
@@ -736,10 +760,11 @@ function pose(){
  c.save();c.scale((1-.34*depth)*(1+legWidth),1);c.fillStyle=shortColor;c.beginPath();c.ellipse(0,-4,61,28,0,0,7);c.fill();pic(seat,176,330);c.restore()
  parts[1].leg()
  const upper=fn=>turn(0,0,lean,fn)
- if(!walk||depth>.1||face<0)upper(parts[0].arm)
+ if(!move||depth>.1||face<0)upper(parts[0].arm)
+ if(run&&depth<.1&&face<0)upper(parts[1].arm)
  upper(()=>{let [x,y]=torsoInfo[i];c.scale(1+breath*.004,1+breath*.004);pic(torsos[i],x,y)})
- if(walk&&depth<=.1&&face>0)upper(parts[0].arm)
- upper(parts[1].arm)
+ if(move&&depth<=.1&&face>0)upper(parts[0].arm)
+ if(!(run&&depth<.1&&face<0))upper(parts[1].arm)
  c.restore()
 }
 let d=im.getContext('2d',{willReadFrequently:true});d.clearRect(0,0,1254,1254)

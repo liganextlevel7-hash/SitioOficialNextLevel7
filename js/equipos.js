@@ -82,7 +82,7 @@ function cargarThree(){
      if(!window.THREE)await cargarScript('nl3d/three.min.js');
      if(!THREE.GLTFLoader)await cargarScript('nl3d/GLTFLoader.js');
      if(!THREE.SkeletonUtils)await cargarScript('nl3d/SkeletonUtils.js');
-     if(!window.FutbolistasNL)await cargarScript('simulador/futbolistas-next-level.js?v=mov28eq');
+     if(!window.FutbolistasNL)await cargarScript('simulador/futbolistas-next-level.js?v=mov29');
    })().catch(e=>{threePromise=null;throw e});
  }
  return threePromise;

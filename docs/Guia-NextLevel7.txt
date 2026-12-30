@@ -5,10 +5,10 @@ Antes de hacer cambios, revisa la versión vigente en GitHub. Dime qué archivos
 
 Puntos de partida según la sección
 • Cédulas — cedula.html, js/cedula.js y armar-jornada.html
-• Jugadores y bajas — js/jugadores.js, jugadores.html, jugadores3d.html, js/goleadores.js y js/lideres.js
+• Jugadores y bajas — js/jugadores.js, jugadores.html, jugadores3d.html y simulador/futbolistas-next-level.js
 • Equipos — equipos.html y js/equipos.js
 • Marcadores y clasificación — partidos.js, tablaGeneral.html y js/tablaGeneral.js
-• Portada y chat — index.html y js/chatbot-next-level-7.js
+• Portada y chat — index.html (chat integrado)
 • Liguilla — liguilla.html y js/liguilla.js
 
 Confirma las dependencias reales en el código. Los jugadores con Baja deben quedar fuera de los listados y conservar sus goles en los totales históricos del equipo.
@@ -18,7 +18,6 @@ README.md
 Reglamento_Oficial_Next_Level_7.pdf
 admin.html
 armar-jornada.html
-atletico-san-francisco.webp
 audio/equipos/atletico_san_francisco.mp3
 audio/equipos/cuervos_fc.mp3
 audio/equipos/deportivo_azul.mp3
@@ -80,7 +79,6 @@ cedula.html
 comunicado.html
 copa_next_level7.html
 correcciones-jugadores.html
-css/partidos.css
 css/styles.css
 dashboard3d.html
 docs/Guia-NextLevel7.txt
@@ -92,7 +90,6 @@ escudos/nl7-liga.webp
 escudos/nl7-regional.webp
 escudos/nuevo logo.png
 familia-futbolera.html
-fondonuevo.png
 imagenes/Juegos-Next Level.png
 imagenes/Red-Social-Next-Leve-en-la-Cancha.png
 imagenes/arbitro.png
@@ -101,13 +98,10 @@ imagenes/entrenador-pierna-der.png
 imagenes/entrenador-pierna-izq.png
 imagenes/entrenador-torso.png
 imagenes/entrenador.png
-imagenes/envivo.png
 imagenes/equipos.png
 imagenes/fodojueves.png
-imagenes/fondo-partidos.png
 imagenes/fondodominical.png
 imagenes/fondonuevo.png
-imagenes/fondoradio.png
 imagenes/fondotarjetas.png
 imagenes/goleadores.png
 imagenes/liguilla.png
@@ -130,21 +124,16 @@ imagenes/nl7-profe-rostro.webp
 imagenes/nl7-radio.webp
 imagenes/nl7-saludo.webp
 imagenes/nl7-torso.webp
-imagenes/podio.png
 imagenes/primer_lugar.png
 imagenes/radio.png
 index.html
 js/cedula.js
-js/chatbot-next-level-7.js
 js/equipos.js
-js/goleadores.js
 js/jugadores.js
-js/lideres.js
 js/liguilla.js
 js/nl7-cuetes.js
 js/premiacion26.js
 js/reportes_imagenes.js
-js/script.js
 js/tablaGeneral.js
 juegos/juegos-control.js
 jugadores.html
@@ -261,10 +250,8 @@ jugadores/usg-warriors/warriors-A53.json
 jugadores/usg-warriors/warriors-A55.json
 jugadores/usg-warriors/warriors-A56.json
 jugadores3d.html
-laregionallstars.png
 liguilla.html
 liguilla3d.html
-logo-liga.png.png
 mensaje-navideno.html
 mi-espacio.html
 modelos3d/animaciones.glb
@@ -280,18 +267,15 @@ partidos.html
 partidos.js
 partidos3d.html
 penales3d.html
-pruebareporteequipos.html
 radio-oficial.html
 radio-zeno.html
 radio.html
-real-family-chautenco.webp
 registro-jugadores.html
 reglamento.html
 reporte_por_equipo.html
 reporteliga15jornadas.html
 rol3d.html
 simulador/futbolistas-next-level.js
-simulador/paisaje-nl7.js
 simulador/paisaje-v27.js
 tablaGeneral.html
 torneo-next-level.html
@@ -312,5 +296,4 @@ uniformes/sporting.webp
 uniformes/union.webp
 uniformes/usgwarriors.webp
 ver-registros.html
-visita-v27.html
 visita.html
