@@ -2,6 +2,8 @@
 
 [Inicio](https://liganextlevel7-hash.github.io/SitioOficialNextLevel7/) · [Partidos](https://liganextlevel7-hash.github.io/SitioOficialNextLevel7/partidos.html) · [Jugadores](https://liganextlevel7-hash.github.io/SitioOficialNextLevel7/jugadores.html)
 
+**[Alta y actualización de jugadores](docs/alta-jugadores.md)** · Consultar antes de añadir jugadores o modificar fotos, uniformes, dorsales y modelos. La guía incluye las pruebas en cancha y el respaldo previo.
+
 Las páginas HTML y el reglamento conservan sus direcciones públicas.
 
 | Carpeta | Contenido |
