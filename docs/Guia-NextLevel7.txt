@@ -5,6 +5,7 @@ Antes de hacer cambios, revisa la versión vigente en GitHub. Dime qué archivos
 
 Puntos de partida según la sección
 • Cédulas — cedula.html, js/cedula.js y armar-jornada.html
+• Altas y cambios de uniforme — docs/alta-jugadores.md
 • Jugadores y bajas — js/jugadores.js, jugadores.html, jugadores3d.html y simulador/futbolistas-next-level.js
 • Equipos — equipos.html y js/equipos.js
 • Marcadores y clasificación — partidos.js, tablaGeneral.html y js/tablaGeneral.js
@@ -88,16 +89,13 @@ escudos/laregionallstars.png
 escudos/logo-liga.png.png
 escudos/nl7-liga.webp
 escudos/nl7-regional.webp
-escudos/nuevo logo.png
 familia-futbolera.html
 imagenes/Juegos-Next Level.png
 imagenes/Red-Social-Next-Leve-en-la-Cancha.png
-imagenes/arbitro.png
 imagenes/entrenador-centro.png
 imagenes/entrenador-pierna-der.png
 imagenes/entrenador-pierna-izq.png
 imagenes/entrenador-torso.png
-imagenes/entrenador.png
 imagenes/equipos.png
 imagenes/fodojueves.png
 imagenes/fondodominical.png
@@ -105,7 +103,6 @@ imagenes/fondonuevo.png
 imagenes/fondotarjetas.png
 imagenes/goleadores.png
 imagenes/liguilla.png
-imagenes/mundial.png
 imagenes/nl7-atleta.webp
 imagenes/nl7-detalle.webp
 imagenes/nl7-envivo.webp
@@ -124,7 +121,6 @@ imagenes/nl7-profe-rostro.webp
 imagenes/nl7-radio.webp
 imagenes/nl7-saludo.webp
 imagenes/nl7-torso.webp
-imagenes/primer_lugar.png
 imagenes/radio.png
 index.html
 js/cedula.js
