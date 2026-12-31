@@ -6,11 +6,11 @@
 <title>Partidos 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="nl3d/three.min.js"></script>
-<script src="simulador/paisaje-v27.js?v=nl6a"></script>
+<script src="simulador/paisaje-v27.js?v=nl7flags27"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
 <script src="simulador/futbolistas-next-level.js?v=nl6a"></script>
-<script src="simulador/tribuna-v27.js?v=nl6a"></script>
+<script src="simulador/tribuna-v27.js?v=nl7flags27"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -488,7 +488,7 @@ async function jugarPartido(id){
   for(let i=0;i<ex;i++)pl.push({e:rnd()<.5?0:1,r:['atajada','fuera','robo'][Math.floor(rnd()*3)]});
   for(let i=pl.length-1;i>0;i--){const k=Math.floor(rnd()*(i+1));[pl[i],pl[k]]=[pl[k],pl[i]]}
   Object.assign(SIM,{busy:false,run:true,subs,p,eq,pl,idx:0,sc:[0,0],rnd,seg:null,q:[],hold:null,atk:0,pausa:1.2,fin:false,m:0,centro:false,tl,tv});
-  balon.visible=true;balon.position.set(0,.17,0);porra.reset();porra.kits(eq.map(team=>team.pj[1].col));cheerG[0]=cheerG[1]=0;
+  balon.visible=true;balon.position.set(0,.17,0);porra.reset();porra.kits(eq.map(team=>team.pj[1].col));porra.matchNL?.(partido3D.position.z,[tl,tv],eq.map(team=>team.pj[1].col));cheerG[0]=cheerG[1]=0;
   $('mL').src=tl.URL||'';$('mV').src=tv.URL||'';$('nL').textContent=tl.Nombre;$('nV').textContent=tv.Nombre;
   meta.th=camera.aspect<1?Math.PI/2:0;meta.d=(innerWidth<=760)?100:78;meta.ph=.79;objetivo.set(0,0,zRol(p));idle=0;
   aviso(jug?'¡Inicia el partido!':'Aún sin resultado<br><small>Demostración sin goles</small>',2200);
