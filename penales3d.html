@@ -6,11 +6,11 @@
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="nl3d/three.min.js"></script>
-<script src="simulador/paisaje-v27.js?v=nl6a"></script>
+<script src="simulador/paisaje-v27.js?v=nl7flags27"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
 <script src="simulador/futbolistas-next-level.js?v=nl6a"></script>
-<script src="simulador/tribuna-v27.js?v=nl6a"></script>
+<script src="simulador/tribuna-v27.js?v=nl7flags27"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--cian:#2fb8e0;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -414,7 +414,7 @@ const ease=u=>u*u*(3-2*u),mez=(a,b,u)=>a.clone().lerp(b,u);
 function ir(f,a,b,u){f.g.position.copy(mez(a,b,u));f.mode=u<1?'walk':'idle';const d=b.clone().sub(a);if(d.lengthSq()>.01)f.ry=Math.atan2(d.x,d.z)}
 function ronda(){
   let k=0;do{k=Math.floor(rnd()*tir.length)}while(tir.length>1&&k===R.last);R.last=k;
-  const sh=tir[k],kp=por[Math.floor(rnd()*por.length)];R.sh=sh;R.kp=kp;R.n++;
+  const sh=tir[k],kp=por[Math.floor(rnd()*por.length)];R.sh=sh;R.kp=kp;scene.userData.tribuna6?.matchNL?.(0,[sh.s.t,kp.s.t]);R.n++;
   const sg=sh.s.g/Math.max(sh.s.n,1),kc=kp.s.cm.size?kp.s.conc/kp.s.cm.size:2,p=Math.min(.9,Math.max(.3,.62+.1*(sg-1)+.04*(kc-2))),r=rnd();
   R.res=r<p?'gol':(r2=>r2<.7?'atajada':r2<.85?'poste':'fuera')(rnd());
   const lado=rnd()<.5?-1:1,centro=rnd()<.18;R.lado=centro?0:lado;

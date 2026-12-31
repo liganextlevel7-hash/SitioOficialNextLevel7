@@ -54,13 +54,13 @@ function paisajeNextLevel(scene,centros){
  terreno.rotation.x=-Math.PI/2;terreno.position.y=-.055;terreno.name='fondoNL';terreno.receiveShadow=true;scene.add(terreno)
  const entorno=scene
 // Juego infantil azul con techo rojo, al costado de la cancha.
-const azul=new THREE.MeshStandardMaterial({color:0x0877c9,roughness:.6}),amarillo=new THREE.MeshStandardMaterial({color:0xe8ba29,roughness:.6});
+const azul=new THREE.MeshStandardMaterial({color:0x0560bc,roughness:.6}),amarillo=new THREE.MeshStandardMaterial({color:0xffc21a,roughness:.6});
 const juegos=new THREE.Group();juegos.position.set(-26,0,40);entorno.add(juegos);
 function pieza(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);juegos.add(m);return m;}
 for(const x of [-.9,.9])for(const z of [-.9,.9])pieza(new THREE.CylinderGeometry(.06,.06,3.5,6),amarillo,x,1.75,z);
-pieza(new THREE.BoxGeometry(2,.12,2),azul,0,2.1,0);const roof=pieza(new THREE.ConeGeometry(1.7,.9,4),new THREE.MeshStandardMaterial({color:0xb42d25}),0,4,0);roof.rotation.y=Math.PI/4;
+pieza(new THREE.BoxGeometry(2,.12,2),azul,0,2.1,0);const roof=pieza(new THREE.ConeGeometry(1.7,.9,4),new THREE.MeshStandardMaterial({color:0xc71e25}),0,4,0);roof.rotation.y=Math.PI/4;
 
-const coral=new THREE.MeshStandardMaterial({color:0xd62b22,roughness:.43})
+
 const tubo13=(a,b,r,m)=>{
  const v=new THREE.Vector3(...a),w=new THREE.Vector3(...b),d=w.clone().sub(v),p=v.clone().lerp(w,.5)
  const o=pieza(new THREE.CylinderGeometry(r,r,d.length(),12),m,p.x,p.y,p.z)
@@ -70,37 +70,32 @@ const perfil=new THREE.CatmullRomCurve3([[0,2.14,.9],[0,2.09,1.36],[0,1.15,2.56]
 for(let i=1;i<perfil.length;i++){
  const a=perfil[i-1],b=perfil[i]
  for(let k of [-1,0,1]){
- const p=pieza(new THREE.BoxGeometry(k?.078:.88,k?.26:.085,a.distanceTo(b)+.029),k?coral:azul,-.47+k*.429,(a.y+b.y)/2+(k?.095:0),(a.z+b.z)/2)
+ const p=pieza(new THREE.BoxGeometry(k?.078:.88,k?.26:.085,a.distanceTo(b)+.029),azul,-.47+k*.429,(a.y+b.y)/2+(k?.095:0),(a.z+b.z)/2)
  p.rotation.x=Math.atan2(a.y-b.y,b.z-a.z)
  }}
 
 
 const ang15=Math.atan2(2.12,1.78),len15=Math.hypot(2.12,1.78)
-const chapa15=new THREE.MeshStandardMaterial({color:0xc02e24,metalness:.17,roughness:.44})
-const lamina=pieza(new THREE.BoxGeometry(len15,.051,.94),chapa15,1.84,1.068,0)
-lamina.rotation.z=-ang15
-for(let i=1;i<=9;i++){
- const u=i/10,xx=.95+1.78*u,yy=2.128-2.12*u
- const liston=pieza(new THREE.BoxGeometry(.095,.071,.803),coral,xx+.04,yy+.039,0)
- liston.rotation.z=-ang15
- for(let d of [-1,1])pieza(new THREE.BoxGeometry(.045,.045,.026),chapa15,xx+.033,yy+.027,d*.405)
+for(let i=1;i<=8;i++){
+ const u=i/9;pieza(new THREE.BoxGeometry(.24,.075,.91),azul,.95+1.78*u,2.128-2.12*u,0)
 }
 for(let d of [-1,1]){
  const z=d*.47
- tubo13([.94,2.13,z],[2.73,.012,z],.037,coral)
+ tubo13([.94,2.13,z],[2.73,.012,z],.037,azul)
  tubo13([.94,3.02,z],[2.73,.9,z],.037,amarillo)
  for(let t of [0,.5,1])tubo13([.94+1.79*t,2.13-2.12*t,z],[.94+1.79*t,3.02-2.12*t,z],.032,amarillo)
 }
 
-pieza(new THREE.BoxGeometry(1.86,1.29,.09),coral,0,2.84,-.92)
-pieza(new THREE.BoxGeometry(1.86,.17,.13),coral,0,2.04,-.92)
-
-for(let [x,z,axis,len] of [[-.92,0,0,1.86],[.92,-.71,0,.44],[.92,.71,0,.44],[.47,.92,1,.89]]){
- pieza(new THREE.BoxGeometry(axis?len:.09,.54,axis?.09:len),coral,x,2.43,z)
- tubo13([x-axis*len/2,3.18,z-(1-axis)*len/2],[x+axis*len/2,3.18,z+(1-axis)*len/2],.05,coral)
- for(let v=-len/2+.1;v<len/2;v+=.2)tubo13([x+axis*v,2.66,z+(1-axis)*v],[x+axis*v,3.18,z+(1-axis)*v],.034,amarillo)
+for(const [x,z,axis,len] of [[0,-.92,1,1.84],[-.92,0,0,1.84],[.92,-.71,0,.44],[.92,.71,0,.44],[.47,.92,1,.89]]){
+ for(const y of [2.18,3.18])tubo13([x-axis*len/2,y,z-(1-axis)*len/2],[x+axis*len/2,y,z+(1-axis)*len/2],.05,azul)
+ for(let v=-len/2+.08;v<len/2;v+=.19)tubo13([x+axis*v,2.18,z+(1-axis)*v],[x+axis*v,3.18,z+(1-axis)*v],.041,azul)
 }
-
+for(const x of [-.89,-.05]){
+ const pts=[[x,3.12,.89],[x,2.84,1.55],[x,1.45,3.06],[x,.58,3.97],[x,.27,4.35]]
+ for(let i=1;i<pts.length;i++)tubo13(pts[i-1],pts[i],.033,amarillo)
+ for(const [i,y] of [[1,1.98],[2,.7],[3,.26]])tubo13(pts[i],[x,y,pts[i][2]],.026,amarillo)
+}
+juegos.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})
 juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
  // Grupos de hojas con silueta irregular, compartidos entre las ramas.
  function follaje(bambu){
@@ -120,7 +115,7 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
 
   const textura=new THREE.CanvasTexture(c);textura.encoding=THREE.sRGBEncoding;
   const mat=new THREE.MeshLambertMaterial({map:textura,side:THREE.DoubleSide,alphaTest:.34});
-  const lote=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),mat,1000*centros.length);lote.count=0;scene.add(lote);
+  const lote=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),mat,1000*centros.length);lote.count=0;lote.castShadow=lote.receiveShadow=true;scene.add(lote);
   return (x,y,z,w,h,angulo)=>{
    obj.position.set(x,y,z);obj.rotation.set(-azar()*.8,angulo,0,'YXZ');obj.scale.set(w,h,1);obj.updateMatrix();
    lote.setMatrixAt(lote.count++,obj.matrix);
@@ -148,7 +143,7 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
   }
   let tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding
   let mat=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,alphaTest:.28})
-  let leaves=new THREE.InstancedMesh(new THREE.PlaneGeometry(),mat,3200);leaves.count=0;leaves.castShadow=innerWidth>760;scene.add(leaves);clusters.push(leaves)
+  let leaves=new THREE.InstancedMesh(new THREE.PlaneGeometry(),mat,5800);leaves.count=0;leaves.castShadow=innerWidth>760;scene.add(leaves);clusters.push(leaves)
  }
  for(const [x,z] of arboles){
   const h=8.8+azar()*4.3,w=4.3+azar()*2.3,V=THREE.Vector3
@@ -174,8 +169,32 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
    }
   }
  }
+ // Arbustos de la banda derecha y follaje exterior
+ {
+ let seedNL=118;const r=()=>((seedNL=seedNL*16807%2147483647)/2147483647)
+ function hojasNL(x,y,z,w,h,n){
+ for(let i=0;i<n;i++){
+ let a=i*2.4,rad=Math.sqrt(r()),l=clusters[Math.min(2,Math.floor(r()*2+1-rad))]
+ obj.position.set(x+Math.cos(a)*rad*w,y+h*(1-rad*.8+r()*.4),z+Math.sin(a)*rad*w)
+ obj.rotation.set(r()*2-1,a,r()-.5);obj.scale.set(w*(1.3+r()),h*(1.1+r()),1);obj.updateMatrix()
+ if(l.count<l.instanceMatrix.count)l.setMatrixAt(l.count++,obj.matrix)
+ }}
+ const P=THREE.Vector3
+ for(let j=0;j<10;j++){
+ let x=-34+j*3.45,z=-25.32,h=.58+r()*.46
+ let base=new P(x,0,z),tip=new P(x,h,z);branch(base,tip,.046)
+ for(let k=0;k<5;k++){
+ let a=k*2.4;branch(base.clone().lerp(tip,.49),new P(x+.29*Math.cos(a),h+.2*r(),z+.29*Math.sin(a)),.016)}
+ hojasNL(x,h-.17,z,.47,.49,32)
+ }
+ for(const [x,z] of [...arboles,[-47,30],[-46,40],[-47,49]]){
+ if(z>=30&&x<-40)branch(new P(x,0,z),new P(x,7,z),.41)
+ for(let k=0;k<5;k++){
+ const a=k*2.4;hojasNL(x+2.6*Math.cos(a),5.2+r()*1.6,z+2.6*Math.sin(a),2.4,2.9,24)}
+ }
+ }
  const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.56,1,1,9),bark,segments.length)
- segments.forEach((m,i)=>trunks.setMatrixAt(i,m));scene.add(trunks)
+ segments.forEach((m,i)=>trunks.setMatrixAt(i,m));trunks.castShadow=true;scene.add(trunks)
 
 
  const stems=[],V13=THREE.Vector3
@@ -191,8 +210,8 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
     prev=p
   }
  }
- const reeds=new THREE.InstancedMesh(new THREE.CylinderGeometry(.93,1,1,7),new THREE.MeshStandardMaterial({color:0xb1be56}),stems.length)
- stems.forEach((m,i)=>reeds.setMatrixAt(i,m));scene.add(reeds)
+ const reeds=new THREE.InstancedMesh(new THREE.CylinderGeometry(.93,1,1,7),new THREE.MeshStandardMaterial({color:0xb39b49}),stems.length)
+ stems.forEach((m,i)=>reeds.setMatrixAt(i,m));reeds.castShadow=true;scene.add(reeds)
 const fibras=lienzo(512)
 fibras.fillStyle='#929292';fibras.fillRect(0,0,512,512)
 for(let n=0;n<74000;n++){

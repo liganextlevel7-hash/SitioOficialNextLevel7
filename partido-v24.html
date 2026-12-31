@@ -25,7 +25,7 @@
 <section id="panel" hidden style="position:fixed;top:19%;left:3%;padding:14px;background:#071f1df7;color:white;z-index:10;border-radius:14px;max-height:73%;overflow:auto;max-width:92vw"><b>Cambios</b> <button id="close">Cerrar</button><br>
 <select id="team"><option value="0">Cuervos</option><option value="1">Soldados del Amor</option></select><br>
 <label>Sale <select id="out"></select></label><br><label>Entra <select id="in"></select></label><br><button id="change">Hacer cambio</button><div id="swap"></div><hr><b>Salida del portero</b><br><select id="kind"><option value="auto">Automática</option><option value="short">Corto · con la mano</option><option value="long">Largo · de volea</option></select><br><label>Para <select id="dest"></select></label><br><small>Se aplica en la próxima atajada.</small></section><script src="nl3d/three.min.js"></script><script src="simulador/futbolistas-next-level.js?v=nl6a"></script>
-<script src="simulador/tribuna-v27.js?v=nl6a"></script><script src="simulador/paisaje-v27.js?v=nl6a"></script><style>.examining header,.examining footer,.examining #gol,.examining #panel{display:none!important}#studio{position:fixed;inset:0;z-index:6;text-align:center;pointer-events:none}#studio aside{position:absolute;top:4%;width:100%;font-size:clamp(15px,3.5vw,26px);text-shadow:0 2px 4px #07160c}#studio small{display:block;font-size:13px;color:#c6f083}#studio nav{position:absolute;bottom:3%;width:100%;pointer-events:auto}#backMatch{background:#c2f77b;color:#122e25}</style>
+<script src="simulador/tribuna-v27.js?v=nl7flags27"></script><script src="simulador/paisaje-v27.js?v=nl7flags27"></script><style>.examining header,.examining footer,.examining #gol,.examining #panel{display:none!important}#studio{position:fixed;inset:0;z-index:6;text-align:center;pointer-events:none}#studio aside{position:absolute;top:4%;width:100%;font-size:clamp(15px,3.5vw,26px);text-shadow:0 2px 4px #07160c}#studio small{display:block;font-size:13px;color:#c6f083}#studio nav{position:absolute;bottom:3%;width:100%;pointer-events:auto}#backMatch{background:#c2f77b;color:#122e25}</style>
 <style>#choose{pointer-events:auto}#studio nav{flex-wrap:wrap;justify-content:center;max-width:98vw}#saves[hidden],#compare[hidden]{display:none!important}#compare{color:#09241a;background:#caff76}</style><div id="studio" hidden><aside><select id="choose"></select><strong id="who"></strong><small id="about"></small></aside><nav><button id="prevModel">‹ Anterior</button><button id="sideModel">Girar 90°</button><button id="saves">Atajadas</button><button id="compare" hidden>Ver V20</button><button id="near">Rostro</button><button id="nextModel">Siguiente ›</button><button id="backMatch">Volver al partido</button></nav></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -501,7 +501,7 @@ $('change').onclick=()=>{
 $('changes').onclick=()=>{$('panel').hidden=!$('panel').hidden}
 $('close').onclick=()=>{$('panel').hidden=true}
 
-function start(game){tribuna27.reset();
+function start(game){tribuna27.reset();tribuna27.matchNL?.(field,teams);
  if(game&&focusId===-1){focusId=-2;$('follow').value='-2';orbit=0;zoom=1}
  playing=game;time=0;freeze=false;$('pause').textContent='Pausar';banner=0;$('gol').style.display='none'
  $('intro').classList.toggle('active',!game);$('play').classList.toggle('active',game)
@@ -812,7 +812,7 @@ $('play').onclick=()=>{benchCam(-2);start(true);view(0,true)}
 $('pause').onclick=()=>{freeze=!freeze;$('pause').textContent=freeze?'Continuar':'Pausar'}
 $('rate').onclick=()=>{pace=pace===1?.5:pace===.5?2:1;$('rate').textContent='×'+pace}
 $('follow').onchange=()=>{focusId=+$('follow').value;orbit=0;zoom=1;view(0,true)}
-$('field').onchange=()=>{field=$('field').selectedIndex*Z2;partido3D.position.z=field;if(!playing)walk();view(0,true)}
+$('field').onchange=()=>{field=$('field').selectedIndex*Z2;tribuna27.matchNL?.(field,teams);partido3D.position.z=field;if(!playing)walk();view(0,true)}
 $('tags').onclick=()=>{labels=!labels;$('tags').setAttribute('aria-pressed',labels)}
 let drag=null
 const cv=renderer.domElement

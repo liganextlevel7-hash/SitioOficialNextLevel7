@@ -120,6 +120,10 @@ const faceMat=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
 faceMat.crowd6=true
 buildFans27([faceMat])
 const api={group:stadium,
+ matchNL(z,teams,colors=[]){
+ api.nlMatch=teams?{z,pair:teams.map((t,i)=>({nombre:t.Nombre||String(t),url:t.URL||t[i?'logo_visitante':'logo_local'],colorplayera:colors[i]?.isColor?'#'+colors[i].getHexString():t.Color_Playera}))}:null
+ api.syncNL?.()
+ },
  kits(colors){
   colors.forEach((color,side)=>{
    if(!color)return
@@ -133,7 +137,7 @@ const api={group:stadium,
   })
  },get field(){return field},
  anim(t,z,game){clock=t;field=z;playing=game;if(stadium.visible)for(const fn of fans27)fn(t,z)},
- goal(t,e,color){goal27=t;side27=e;api.smoke?.(e,color)},score(e){api.goal(clock,e)},react(e){goal27=clock;side27=e},reset(){goal27=-100}}
+ goal(t,e,color){goal27=t;side27=e;api.smoke?.(e,color)},score(e){api.goal(clock,e)},react(e){goal27=clock;side27=e},reset(){goal27=-100;api.matchNL()}}
  Object.defineProperty(scene.userData,"tribuna6",{value:api,configurable:true,writable:true})
  return api
 }
@@ -143,7 +147,7 @@ window.camarasRolNL=function(scene,local,camera,canvas,panel){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const managed=!!scene.userData.tribuna6
  const crowd=scene.userData.tribuna6||tribunaNL(local,true)
- const updateFX=efectosRol6(local,crowd,scene.getObjectByName("pasto27"))
+ const updateFX=efectosRol6(local,crowd,scene.getObjectByName("pasto27"),box)
  Object.defineProperty(scene.userData,"tribuna6",{value:crowd,configurable:true,writable:true})
  box.insertAdjacentHTML('afterbegin',`<label>Cámara<select id="vistaRol6">
  <option value="">Original</option><option value="orbit">Órbita</option>
@@ -197,7 +201,7 @@ window.camarasRolNL=function(scene,local,camera,canvas,panel){
  }
 }
 
-function efectosRol6(scene,porra,pasto){
+function efectosRol6(scene,porra,pasto,box){
 const Z2=-59,PW=74,PH=48.6,reducido=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const movil=innerWidth<=760,campos=[0,Z2];
 const lienzoFx=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);return new THREE.CanvasTexture(c)};
@@ -230,7 +234,136 @@ campos.forEach(cz=>[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz],n)=>{
  const m=new THREE.Mesh(palo,gris);m.position.set(x,2.5,z);scene.add(tela,m);
  const p=Float32Array.from(a.array),union=[];
  for(let i=0;i<a.count;i++){if(i%C<C-1)union.push(i,i+1);if(i+C<a.count)union.push(i,i+C)}
- banderas.push({g,a,p,antes:p.slice(),union,n,fase:n*1.7+cz})}));
+ banderas.push({cz,side:sx<0?0:1,tela,g,a,p,antes:p.slice(),union,n,fase:n*1.7+cz})}));
+;(()=>{
+const CSV_PARTIDOS = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?gid=1362473459&single=true&output=csv';
+const CSV_EQUIPOS  = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?gid=1894947293&single=true&output=csv';
+const normK=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const frontalSporting='uniformes/sporting.webp';
+const uniformesLocales={
+ pumas:{color:'#00cb70', frente:'uniformes/pumas.webp'},
+ realalcoholicos:{color:'#dddde0', frente:'uniformes/realalcoholicos.webp'},
+ usgwarriors:{color:'#25312e', frente:'uniformes/usgwarriors.webp'},
+ sanfrancisco:{color:'#a6cbe8', frente:'uniformes/atletico-san-francisco.webp'},
+ galacticos:{color:'#191a1e', frente:'uniformes/galacticos.webp'},
+ realfamily:{color:'#f1f1f3', frente:'uniformes/real-family-chautenco.webp'},
+ rivera:{color:'#bd1422', frente:'uniformes/rivera.webp'},
+ diablos:{color:'#ebe6df', frente:'uniformes/diablos.webp'},
+ union:{color:'#f0f1f6', frente:'uniformes/union.webp'},
+ deportivoazul:{color:'#f1f1f3', frente:'uniformes/deportivoazul.webp'},
+ soldadosdelamor:{color:'#165848', frente:'uniformes/soldadosdelamor.webp'},
+ sporting:{color:'#dfd3ba', frente:frontalSporting},
+ puebla:{color:'#f2f2f6', frente:'uniformes/puebla.webp'},
+ cuervos:{color:'#19191b', frente:'uniformes/cuervos.webp'}
+};
+function uniformeLocal(nombre){
+ const clave=normK(nombre).replace(/^fc|fc$/g,'');
+ const alias={realcoholicos:'realalcoholicos',warriors:'usgwarriors',atleticosanfrancisco:'sanfrancisco',deportivosanfrancisco:'sanfrancisco',sportin:'sporting',puebla450:'puebla',union8:'union',realfamilychautenco:'realfamily',realfamilycuautenco:'realfamily',realfamilycuautlancingo:'realfamily'};
+ return uniformesLocales[alias[clave]||clave];
+}
+const panel=box
+const states=campos.map((z,i)=>{
+ const label=document.createElement('label'),select=document.createElement('select')
+ label.append('Banderas '+(i+1),select);panel.append(label)
+ select.add(new Option('Automático','auto'))
+ select.add(new Option('Pumas vs Rivera','demo'))
+ select.add(new Option('Cuervos vs Sporting','demo2'))
+ const info=document.createElement('div');info.style.cssText='font:12px system-ui;color:#d3edbd;padding:0 6px 6px';panel.append(info)
+ return {z,select,info,items:[],id:null}
+})
+function csv(s){
+ let rows=[],row=[],v='',q=false
+ for(let i=0;i<=s.length;i++){
+ let c=s[i]??'\n'
+ if(c==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else q=!q}
+ else if(!q&&(c===','||c==='\n')){row.push(v.trim());v='';if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[]}}
+ else v+=c
+ }
+ const keys=rows.shift().map(k=>k.toLowerCase().replace(/[^a-z0-9]/g,''))
+ return rows.map(r=>Object.fromEntries(keys.map((k,i)=>[k,r[i]||''])))
+}
+function time(p){
+ const m=p.fecha?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/),h=p.hora?.match(/(\d{1,2}):(\d\d)/)
+ if(!m||!h)return NaN
+ let hr=+h[1];if(/[ap]\.?\s*m/i.test(p.hora))hr=hr%12+(/p/i.test(p.hora)?12:0)
+ return Date.UTC(+m[3],m[2]-1,+m[1],hr+6,+h[2])
+}
+function paint(state,e,side){
+ let col=e.colorplayera||''
+ if(!/^#[\da-f]{6}$/i.test(col))col=uniformeLocal(e.nombre)?.color||(side?'#eeeeef':'#234e35')
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=460
+ const ctx=canvas.getContext('2d'),tex=new THREE.CanvasTexture(canvas);tex.encoding=THREE.sRGBEncoding
+ const mats=banderas.filter(b=>b.cz===state.z&&b.side===side).map(b=>b.tela.material)
+ const prev=mats[0].map
+ for(const mat of mats){mat.color.set(0xffffff);mat.map=tex;mat.needsUpdate=true}
+ if(prev)prev.dispose()
+ function draw(img){
+ if(mats[0].map!==tex)return
+ ctx.fillStyle=col;ctx.fillRect(0,0,768,460)
+ for(const y of [26,426]){ctx.fillStyle='#ffffff99';ctx.fillRect(0,y,768,7)}
+ ctx.beginPath();ctx.arc(384,230,175,0,Math.PI*2);ctx.fillStyle='white';ctx.fill()
+ ctx.strokeStyle='#132935';ctx.lineWidth=7;ctx.stroke()
+ if(img){const f=274/Math.max(img.width,img.height);ctx.drawImage(img,384-img.width*f/2,230-img.height*f/2,img.width*f,img.height*f)}
+ else{ctx.fillStyle='#132935';ctx.font='900 102px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.nombre.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase(),384,234,265)}
+ tex.needsUpdate=true
+ }
+ draw()
+ const urls=[e.url,side?e.logovisitante:e.logolocal,e.logolocal].filter(Boolean)
+ function next(){if(!urls.length||mats[0].map!==tex)return
+ const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.onload=()=>draw(img);img.onerror=next
+ try{const u=new URL(urls.shift(),document.baseURI);if(u.protocol==='https:')img.src=u.href;else next()}catch{next()}}
+ next()
+}
+let teams=new Map(),status='Consultando calendario'
+function update(s,force=false){
+ const choice=s.select.value,now=Date.now()
+ let m=choice==='auto'?s.items.find(p=>p.t>now-3600000):s.items.find(p=>p.id===choice)
+ const demo=choice==='demo2'||(choice==='auto'&&!s.items.length&&s.z!==0)
+ const names=demo?['Cuervos','Sporting']:['Pumas','Rivera']
+ const pair=m?m.pair:names.map(n=>[...teams.values()].find(e=>e.nombre.toLowerCase().includes(n.toLowerCase()))||{nombre:n})
+ if(choice==='auto' && s.live){
+ const pair=s.live.map(e=>{let found=[...teams.values()].find(t=>normK(t.nombre)===normK(e.nombre));return {...found,...e,url:e.url||found?.url}})
+ s.info.textContent='En cancha · '+pair.map(e=>e.nombre).join(' vs ')
+ const key='live'+JSON.stringify(pair)
+ if(force||s.id!==key){s.id=key;pair.forEach((e,i)=>paint(s,e,i))}
+ return
+ }
+ if(choice==='auto'&&!m){
+ s.info.textContent=status
+ if(s.id!=='liga'||force){s.id='liga';[0,1].forEach(i=>paint(s,{nombre:'Next Level 7',url:'escudos/nl7-liga.webp',colorplayera:i?'#ffffff':'#adf45b'},i))}
+ return
+ }
+ const id=m?.id||names.join()
+ s.info.textContent=(m?m.fecha+' '+m.hora:'Muestra'+(choice==='auto'?' · '+status:''))+' · '+pair.map(e=>e.nombre).join(' vs ')
+ if(!force&&s.id===id)return
+ s.id=id;pair.forEach((e,i)=>paint(s,e,i))
+}
+function syncNL(){
+ for(const s of states){
+ s.live=porra.nlMatch?.z===s.z?porra.nlMatch.pair:null
+ update(s)
+ }}
+ porra.syncNL=syncNL
+ for(const s of states)s.select.onchange=()=>update(s)
+async function refresh(){
+ try{
+ const [eq,part]=await Promise.all([CSV_EQUIPOS,CSV_PARTIDOS].map(async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return csv(await r.text())}))
+ if(!eq[0]?.idequipo||!part.length)throw Error()
+ teams=new Map(eq.map(e=>[e.idequipo,e]));status='Sin próximo partido'
+ for(const s of states){
+ const val=s.select.value
+ s.items=part.map(p=>({...p,id:'p'+(p.idpartido||p.fecha+p.hora+p.cancha),t:time(p),pair:[teams.get(p.equipolocal),teams.get(p.equipovisita)]})).filter(p=>p.pair.every(e=>e?.nombre)&&Number(p.cancha?.match(/\d+/)?.[0])===states.indexOf(s)+1&&Number.isFinite(p.t)&&!/jugado|cancel|suspend|aplaz|finalizado/i.test(p.estado)).sort((a,b)=>a.t-b.t)
+ while(s.select.length>3)s.select.remove(3)
+ for(const p of s.items)s.select.add(new Option(p.fecha+' '+p.hora+' '+p.pair.map(e=>e.nombre).join(' vs '),p.id))
+ s.select.value=val;if(s.select.selectedIndex<0)s.select.value='auto'
+ }
+ }catch{status='Sin conexión al calendario'}
+ states.forEach(s=>update(s,true))
+}
+syncNL();refresh();setInterval(refresh,300000);setInterval(()=>states.forEach(s=>update(s)),30000)
+})()
+
+
 function tejer(b,t,h){const q=b.a.array,o=b.antes;
  for(let i=0;i<b.a.count;i++){if(i%C===0)continue;const k=i*3,r=Math.sin(t*3+b.fase+(i%C)*.7);
   const f=[9+r*3,-5,Math.sin(t*4.3+b.fase+(i%C)*.9+Math.floor(i/C)*.4)*6];
