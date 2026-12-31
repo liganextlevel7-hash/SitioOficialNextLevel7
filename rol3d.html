@@ -1173,7 +1173,7 @@ encuadre(0);animar();
   }catch(e){$('estado').textContent='No se pudo consultar el rol. Vuelve a cargar la página.'}
 })();
 </script><script>
-/* Efectos: césped PBR, humo, banderas de tela y profundidad de campo */
+/* Efectos: césped PBR, humo, banderas de tela */
 (function(){
 const movil=innerWidth<=760,campos=[0,Z2];
 const lienzoFx=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);return new THREE.CanvasTexture(c)};
@@ -1218,17 +1218,6 @@ function tejer(b,t,h){const q=b.a.array,o=b.antes;
   q[A]+=x*s*wa/w;q[A+1]+=y*s*wa/w;q[A+2]+=z*s*wa/w;q[B]-=x*s*wb/w;q[B+1]-=y*s*wb/w;q[B+2]-=z*s*wb/w}
  b.a.needsUpdate=true;b.g.computeVertexNormals()}
 
-// Profundidad de campo
-let dof=!movil&&renderer.capabilities.isWebGL2,rt=null;
-const tam=new THREE.Vector2(),orto=new THREE.OrthographicCamera(-1,1,1,-1,0,1),pantalla=new THREE.Scene();
-const mat=new THREE.ShaderMaterial({uniforms:{img:{value:null},prof:{value:null},foco:{value:30},px:{value:new THREE.Vector2()}},
- vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D img,prof;uniform float foco;uniform vec2 px;varying vec2 v;
- void main(){float z=texture2D(prof,v).x,d=375./(750.-z*749.5);
- float r=clamp((abs(d-foco)-foco*.22)/(foco*1.2),0.,1.)*7.;vec4 s=texture2D(img,v);
- for(int i=1;i<17;i++){float f=float(i),a=f*2.39996;s+=texture2D(img,v+vec2(cos(a),sin(a))*sqrt(f/16.)*r*px);}
- gl_FragColor=s/17.;}`,depthTest:false,depthWrite:false});
-pantalla.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
 const pintar=renderer.render.bind(renderer),reloj2=new THREE.Clock();let t=0;
 renderer.render=function(s,c){
  if(s!==scene||c!==camera||renderer.getRenderTarget())return pintar(s,c);
@@ -1236,18 +1225,7 @@ renderer.render=function(s,c){
  if(!reducido)for(const b of banderas)tejer(b,t,h);
  for(const p of humo){p.t+=h;const vivo=p.t>0&&p.t<5;p.s.visible=vivo;if(!vivo)continue;
   p.s.position.addScaledVector(p.v,h);p.s.scale.setScalar(2+p.t*1.6);p.s.material.opacity=.7*Math.min(1,p.t*3)*(1-p.t/5)}
- if(!dof)return pintar(s,c);
- renderer.getDrawingBufferSize(tam);
- if(!rt||rt.width!==tam.x||rt.height!==tam.y){if(rt){rt.depthTexture.dispose();rt.dispose()}
-  rt=new THREE.WebGLRenderTarget(tam.x,tam.y);rt.texture.encoding=renderer.outputEncoding;rt.depthTexture=new THREE.DepthTexture(tam.x,tam.y,THREE.UnsignedIntType)}
- renderer.setRenderTarget(rt);pintar(s,c);renderer.setRenderTarget(null);
- const u=mat.uniforms;u.img.value=rt.texture;u.prof.value=rt.depthTexture;u.foco.value=cam.r||30;u.px.value.set(renderer.getPixelRatio()/tam.x,renderer.getPixelRatio()/tam.y);
- pintar(pantalla,orto)};
-
-const boton=document.createElement('button');
-const rotulo=()=>{boton.textContent=dof?'Desenfoque: sí':'Desenfoque: no';boton.setAttribute('aria-pressed',String(dof))};
-boton.style.cssText='position:absolute;right:8px;top:56px;font-size:12px;z-index:3';
-boton.onclick=()=>{dof=!dof&&renderer.capabilities.isWebGL2;rotulo()};rotulo();$('vista').append(boton);
+ pintar(s,c)};
 })();
 </script>
 </body></html>
