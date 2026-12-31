@@ -180,8 +180,8 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
  if(l.count<l.instanceMatrix.count)l.setMatrixAt(l.count++,obj.matrix)
  }}
  const P=THREE.Vector3
- for(const campoZ of centros)for(let j=0;j<10;j++){
- let x=-34+j*3.45,z=campoZ-25.32,h=.72+r()*.4
+ for(let j=0;j<13;j++){
+ let x=-29.5+j*5,z=-29.5,h=.72+r()*.4
  let base=new P(x,0,z),tip=new P(x,h,z);branch(base,tip,.046)
  for(let k=0;k<5;k++){
  let a=k*2.4;branch(base.clone().lerp(tip,.49),new P(x+.29*Math.cos(a),h+.2*r(),z+.29*Math.sin(a)),.016)}
@@ -234,7 +234,7 @@ scene.traverse(o=>{
  const plazas=[]
  for(const z of centros){
   const lateral=centros.length===2?z+29.5:z+(z===-4?32:28)
-  for(let i=0;i<26;i++) plazas.push([-32+i*2.5,lateral])
+  for(let i=0;i<26;i+=(lateral===-29.5?2:1)) plazas.push([-32+i*2.5,lateral])
  }
  function piezas(color,componentes){
   const lote=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color,roughness:.72}),plazas.length*componentes.length)
