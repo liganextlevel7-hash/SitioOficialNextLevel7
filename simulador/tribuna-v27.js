@@ -74,7 +74,7 @@ function buildFans27(mats){
  if(sit)hip.position.y=.815/root.scale.y+19
  for(let l of limbs){
  if(sit){let bend=Math.acos(Math.min(.9,(hip.position.y-133)/66));l.leg.rotation.x=-bend;l.shin.rotation.x=bend;l.leg.rotation.z=l.s*.08}
- else l.leg.rotation.z=-l.s*.065
+ else {l.leg.rotation.x=0;l.shin.rotation.x=0;l.leg.rotation.z=-l.s*.065}
  }
  let base=hip.position.y
  fans27.push((t,field)=>{
@@ -108,8 +108,7 @@ function buildFans27(mats){
  let x=-32+2.5*n
  if(compact&&n%2===1&&n!==17)continue
  if(Math.abs(x)<3||Math.abs(x-17.5)<.8||side<0&&n%4===1)continue
- let sit=n%4!==2
- person(x,side*(sit?29.25:27.85),side>0?pi:0,sit)
+ person(x,side*27.85,side>0?pi:0,false)
  if((n%3!==1||x>0)&&!(side<0&&n%2===0))person(x+1.08,side*(27.4+.47*sin(n)),side>0?pi:0)
  }
  person(-12,side*26,side>0?pi:0,false,false,true)

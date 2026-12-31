@@ -35,7 +35,7 @@ footer button[hidden]{display:none}
  <a href="index.html">Inicio de la liga ↗</a>
  </div>
 </div>
-<script src="nl3d/three.min.js"></script><script src="simulador/futbolistas-next-level.js?v=nl6a"></script><script src="simulador/tribuna-v27.js?v=nl7flags27"></script><script>
+<script src="nl3d/three.min.js"></script><script src="simulador/futbolistas-next-level.js?v=nl6a"></script><script src="simulador/tribuna-v27.js?v=nl7verde28"></script><script>
 const $=id=>document.getElementById(id),vista=$('vista'),mapa=$('mapa'),keys=new Set()
 const zonas=[['Vista aérea',8,0],['Estacionamiento',20,74,15,81],['Cafetería',44,13,46,1],['Lona extra',35,21,47,21],['Juegos',-17,47,-25,41.5],['Campo 1',27,21,0,0],['Campo 2',28,-37,0,-59],['Acceso principal',44,97,44,64],null,['Interior de cafetería',45,8,50,-4],['Pasillo',44.37,-4.5,44.91,-10],['Portería 1',24,0,42,0],['Mujeres',48.39,-11.12,50.42,-14.5],['Hombres',48.55,-23.19,50.82,-20.4],['Escalera',53.4,-30,53.4,-16],['Bancos',12,25,16,29.5],['Barra',50.85,2.3,53.8,-1],['Lavabos',49.33,-22.13,47.1,-21.45],['Bambú',-29,14,-44,5],['Entrada a baños',44.49,-11.47,46.9,-16.3],['Reja del pasillo',45.43,-20.56,45.4,-24.5],['Costado',-24,49,-26,42],['Mingitorio',50.1,-21.87,50.84,-24.22],['Mural',44.6,5.8,54.37,5.8]]
 const limites=[[78.8, -75.3], [72.4, -53.0], [70.4, -29.9], [75.0, -36.0], [67.3, -2.9], [65.9, 21.4], [69.9, 42.8], [68.9, 70.5], [61.1, 95.5], [52.8, 101.5], [53.0, 94.8], [31.8, 105.7], [-0.5, 111.6], [-22.3, 112.1], [-32.6, 95.2], [-28.8, 78.4], [-31.3, 67.3], [-40.0, 64.3], [-57.9, 64.7], [-65.5, 38.8], [-62.6, 29.2], [-61.9, 0.1], [-54.8, -22.8], [-57.0, -47.7], [-56.0, -72.7], [-51.9, -106.9], [-41.8, -117.4], [6.8, -124.2], [63.0, -106.7]]
@@ -366,12 +366,12 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
  if(l.count<l.instanceMatrix.count)l.setMatrixAt(l.count++,obj.matrix)
  }}
  const P=THREE.Vector3
- for(let j=0;j<10;j++){
- let x=-34+j*3.45,z=-25.32,h=.58+r()*.46
+ for(const campoZ of [0,Z2])for(let j=0;j<10;j++){
+ let x=-34+j*3.45,z=campoZ-25.32,h=.72+r()*.4
  let base=new P(x,0,z),tip=new P(x,h,z);branch(base,tip,.046)
  for(let k=0;k<5;k++){
  let a=k*2.4;branch(base.clone().lerp(tip,.49),new P(x+.29*Math.cos(a),h+.2*r(),z+.29*Math.sin(a)),.016)}
- hojasNL(x,h-.17,z,.47,.49,32)
+ hojasNL(x,h-.24,z,.59,.58,40)
  }
  for(const [x,z] of [...arboles,[-47,30],[-46,40],[-47,49]]){
  if(z>=30&&x<-40)branch(new P(x,0,z),new P(x,7,z),.41)
