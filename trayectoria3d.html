@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Partidos 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="nl3d/three.min.js"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=mov29-grada27"></script>
-<script src="simulador/tribuna-v27.js"></script>
+<script src="simulador/futbolistas-next-level.js?v=nl6a"></script>
+<script src="simulador/tribuna-v27.js?v=nl6a"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -180,7 +180,7 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <button id="btnL">Equipos</button><button id="vistaGeneral" class="panel">↺ Vista general</button>
 <aside id="lado" class="panel"><div id="tabs"></div><div id="cont"></div></aside>
 <aside id="card" class="panel"></aside>
-<script src="simulador/paisaje-v27.js"></script>
+<script src="simulador/paisaje-v27.js?v=nl6a"></script>
 <script src="juegos/juegos-control.js?v=20261101-carta"></script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
@@ -927,7 +927,7 @@ async function jugarPartido(id){
   for(let i=0;i<ex;i++)pl.push({e:rnd()<.5?0:1,r:['atajada','fuera','robo'][Math.floor(rnd()*3)]});
   for(let i=pl.length-1;i>0;i--){const k=Math.floor(rnd()*(i+1));[pl[i],pl[k]]=[pl[k],pl[i]]}
   Object.assign(SIM,{busy:false,run:true,subs,p,eq,pl,idx:0,sc:[0,0],rnd,seg:null,q:[],hold:null,atk:0,pausa:1.2,fin:false,m:0,centro:false,tl,tv});
-  balon.visible=true;balon.position.set(0,.17,0);porra.reset();cheerG[0]=cheerG[1]=0;
+  balon.visible=true;balon.position.set(0,.17,0);porra.reset();porra.kits(eq.map(team=>team.pj[1].col));cheerG[0]=cheerG[1]=0;
   $('mL').src=tl.URL||'';$('mV').src=tv.URL||'';$('nL').textContent=tl.Nombre;$('nV').textContent=tv.Nombre;
   meta.th=camera.aspect<1?Math.PI/2:0;meta.d=pantallaMovil.matches?100:78;meta.ph=.79;objetivo.set(0,0,zRol(p));idle=0;
   aviso(jug?'¡Inicia el partido!':'Aún sin resultado<br><small>Demostración sin goles</small>',2200);
@@ -950,11 +950,11 @@ function nuevaJugada(){
   const sh=ch[ch.length-1],gk=O.pj[0];
   if(q.r=='gol'){const z=(r()<.5?-1:1)*(1.2+r()*2.6),y=.6+r()*2.4;
     seg({x:d*36.3,y,z},.75,.4,()=>gol(q.e),()=>{gk.dv={t:0,s:Math.sign(z)}})}
-  else if(q.r=='atajada'){seg(gk,.75,.3,()=>{S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9})},()=>{gk.dv={t:0,s:Math.sign(sh.g.position.z-gk.g.position.z)||1}})}
+  else if(q.r=='atajada'){seg(gk,.75,.3,()=>{porra.react(gk.e);S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9})},()=>{gk.dv={t:0,s:Math.sign(sh.g.position.z-gk.g.position.z)||1}})}
   else if(q.r=='fuera'){seg({x:d*39,y:r()<.5?5:1,z:(r()<.5?-1:1)*(6+r()*3)},.8,.5,()=>{S.pausa=.7})}
   else{const it=O.pj[3+Math.floor(r()*3)];seg(it,.7,1,()=>{S.hold=it})}
 }
-function gol(e){porra.goal(reloj.elapsedTime,e);const S=SIM;cheerG[e]=3.4;S.sc[e]++;S.hold=null;S.pausa=.8;S.centro=true;S.regreso=9;
+function gol(e){porra.goal(reloj.elapsedTime,e,SIM.eq[e]?.pj[1]?.col);const S=SIM;cheerG[e]=3.4;S.sc[e]++;S.hold=null;S.pausa=.8;S.centro=true;S.regreso=9;
   S.eq[e].pj.forEach((j,i)=>{if(i)j.cel=1.8});S.eq[1-e].pj.forEach(j=>j.cel=0);
   aviso('¡GOOOL!<br><small>'+esc(S.eq[e].t.Nombre)+'</small>',2400)}
 /* ---------- tanda de penales ---------- */
@@ -975,9 +975,10 @@ function penalti(q){const S=SIM,E=S.eq[q.e],O=S.eq[1-q.e],r=S.rnd,gk=O.pj[0],kk=
  seg(null,3,0);
  seg(null,.55,0,null,()=>{kk.pt=[spotX-.8,0]});
  if(q.k=='gol')seg({x:36.3,y,z},.6,.25,()=>penRes(q,true,kk),()=>{if(r()<.75)gk.dv={t:0,s:-sg}});
- else if(q.k=='ataja')seg(gk,.7,.3,()=>{S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9});penRes(q,false,kk)},()=>{gk.dv={t:0,s:sg}});
+ else if(q.k=='ataja')seg(gk,.7,.3,()=>{porra.react(gk.e);S.hold=gk;S.q.push({to:null,dur:gk.v24?1.55:.9});penRes(q,false,kk)},()=>{gk.dv={t:0,s:sg}});
  else seg({x:38.8,y:r()<.5?5:1,z:sg*(5.6+r()*1.8)},.7,.5,()=>penRes(q,false,kk))}
-function penRes(q,ok,kk){const S=SIM;if(ok){S.pen.sc[q.e]++;porra.goal(reloj.elapsedTime,q.e);cheerG[q.e]=2.4;kk.cel=1.5}
+function penRes(q,ok,kk){const S=SIM;if(ok){S.pen.sc[q.e]++;porra.goal(reloj.elapsedTime,q.e,SIM.eq[q.e]?.pj[1]?.col);cheerG[q.e]=2.4;kk.cel=1.5}
+ if(!ok&&q.k==='ataja')porra.react(1-q.e);
  S.pausa=1.2;aviso(ok?'¡GOL!':q.k=='ataja'?'¡Atajado!':'¡Afuera!',1300)}
 function final(){const S=SIM,[a,b]=S.sc;if(a==b&&S.p.Ganado_Por=='Penales'&&S.p.Penales&&!S.pen)return iniciarPenales();
   let w=a>b?0:b>a?1:-1,n='';

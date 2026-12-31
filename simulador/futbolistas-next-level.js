@@ -65,6 +65,91 @@ const SHEET24='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6X
 function csv24(t){const r=[];let f='',row=[],q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.length>1||row[0])r.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);r.push(row)}const h=r.shift().map(x=>x.trim());return r.map(a=>Object.fromEntries(h.map((k,i)=>[k,(a[i]||'').trim()])))}
 const T=THREE,pi=Math.PI,cos=Math.cos,sin=Math.sin
 const fitted=[[43.02721088435374,44.59183673469388,32.85714285714286,60.03389830508475,124.38775510204083,128.29931972789117,87.61904761904762,68.61016949152543,70.16949152542374,104.82993197278913,49.67687074829932,32.07482993197279,16.037414965986397,28.554421768707485],[56.34228187919463,51.71140939597315,43.22147651006711,67.48735244519393,124.26174496644295,133.5234899328859,86.44295302013423,69.03878583473862,71.36593591905564,134.2953020134228,52.48322147651007,32.80201342281879,16.97986577181208,28.55704697986577],[47.83362218370884,45.4419410745234,35.87521663778163,61.86206896551724,126.75909878682843,139.51473136915078,90.08665511265164,69.79310344827586,71.37931034482759,104.4367417677643,49.82668977469671,33.483535528596185,15.944540727902947,25.11265164644714],[45.14382402707276,47.478849407783414,35.025380710659896,60.8135593220339,122.97800338409475,129.20473773265653,85.6175972927242,67.05084745762713,67.83050847457628,106.63282571912013,45.922165820642974,31.522842639593907,17.901861252115058,26.85279187817259],[48.586030664395224,45.45144804088586,34.48040885860306,63.2597623089983,127.73424190800681,135.57069846678024,92.4701873935264,70.28862478777589,77.31748726655347,108.9267461669506,49.36967632027257,32.12947189097104,17.24020442930153,29.386712095400338],[54.26056338028169,48.59154929577465,35.63380281690141,59.61471103327495,120.66901408450704,124.71830985915493,83.41549295774648,64.44833625218914,65.2539404553415,130.38732394366198,48.59154929577465,29.154929577464788,15.79225352112676,26.725352112676056],[41.53321976149915,47.80238500851789,36.04770017035775,57.792869269949065,142.6235093696763,163.78194207836455,94.82112436115843,76.5365025466893,74.97453310696095,115.19591141396933,52.112436115843266,36.43952299829642,19.199318568994887,33.69676320272572],[51.27705627705628,51.77489177489178,45.303030303030305,60.32032032032032,138.8961038961039,162.7922077922078,94.0909090909091,70.45045045045045,69.06906906906907,160.3030303030303,56.753246753246756,37.586580086580085,26.385281385281385,42.316017316017316],[43.39622641509434,46.552315608919386,48.130360205831906,64.25894378194208,130.9777015437393,151.49228130360208,88.37049742710121,76.79727427597955,76.01362862010221,138.07890222984562,52.07547169811321,35.506003430531734,19.33104631217839,30.37735849056604],[46.859083191850594,49.202037351443124,36.706281833616295,57.98977853492334,124.95755517826825,144.48217317487266,82.78438030560271,68.96081771720613,68.17717206132879,110.11884550084889,49.202037351443124,32.020373514431235,17.96264855687606,27.724957555178268],[51.28644939965695,49.70840480274443,41.81818181818182,63.8013698630137,134.13379073756434,153.0703259005146,89.15951972555747,74.04109589041096,74.04109589041096,109.67409948542024,50.10291595197256,33.927958833619215,18.147512864493997,32.744425385934825],[44.82051282051282,51.89743589743589,40.888888888888886,61.90800681431005,121.09401709401709,138.39316239316238,85.7094017094017,70.52810902896081,72.87904599659284,131.31623931623932,52.29059829059829,32.23931623931624,18.478632478632477,29.09401709401709],[45.91943957968476,47.53064798598949,33.8353765323993,63.31010452961673,125.67425569176882,130.507880910683,87.8108581436077,65.71428571428572,68.91986062717771,103.92294220665498,47.933450087565674,32.22416812609457,15.709281961471103,27.390542907180386],null,[54.68531468531469,60.31468531468532,41.81818181818182,63.2,108.56643356643357,115,78.00699300699301,59.2,64.8,102.13286713286713,45.83916083916084,29.353146853146853,16.88811188811189,27.342657342657343],[46.078098471986415,48.421052631578945,38.26825127334465,61.38513513513514,122.61460101867571,127.30050933786077,86.68930390492359,63.716216216216225,64.49324324324324,126.5195246179966,48.811544991511035,31.62988115449915,16.791171477079796,28.505942275042443],[48.37931034482759,45.206896551724135,42.03448275862069,63.44827586206896,126.10344827586206,134.0344827586207,87.24137931034483,73.75862068965517,74.55172413793103,107.06896551724138,50.36206896551724,33.706896551724135,18.241379310344826,28.948275862068964],[43.470790378006875,46.63230240549828,35.56701030927835,59.96569468267582,117.76632302405498,125.6701030927835,83.78006872852234,67.06689536878217,67.85591766723843,106.70103092783505,50.58419243986254,31.219931271477662,16.993127147766323,24.896907216494846],[51.73010380622837,47.75086505190311,31.833910034602074,66.7357512953368,123.35640138408304,123.35640138408304,81.97231833910034,65.14680483592402,67.53022452504318,117.78546712802768,47.75086505190311,30.24221453287197,15.519031141868512,27.45674740484429],[50.083752093802346,52.39530988274707,39.2964824120603,67.1476510067114,117.88944723618091,122.51256281407035,81.6750418760469,63.288590604026844,64.83221476510067,97.0854271356784,47.77219430485762,30.435510887772196,16.566164154103852,24.2713567839196],[52.3448275862069,48.37931034482759,31.72413793103448,63.91080617495712,124.51724137931033,126.10344827586206,84.06896551724138,63.91080617495712,65.48885077186965,103.10344827586206,48.775862068965516,31.32758620689655,16.25862068965517,26.17241379310345],[44.744027303754265,48.66894197952219,36.10921501706485,63.60876897133221,135.80204778156997,146.00682593856655,93.41296928327645,77.57166947723441,76.79595278246205,114.60750853242321,54.16382252559727,35.71672354948806,18.447098976109217,33.36177474402731],[49.72972972972973,46.62162162162163,35.74324324324325,60.44368600682594,127.43243243243245,140.6418918918919,94.7972972972973,68.29351535836177,81.6382252559727,101.01351351351352,41.57094594594595,32.63513513513514,29.915540540540544,26.41891891891892]]
+// La ficha del portal tiene una textura por persona. No reutilizar coordenadas del atlas del demo.
+const materials6=new WeakMap()
+let weave6
+function surface6(base,kind){
+ let set=materials6.get(base)
+ if(!set){set={};materials6.set(base,set)}
+ if(set[kind])return set[kind]
+ const face=kind==='face'
+ const options={map:base.map,color:base.color,vertexColors:true,side:base.side}
+ const m=face?new T.MeshLambertMaterial(options):new T.MeshStandardMaterial({...options,roughness:.87})
+ if(kind==='shirt'){
+  if(!weave6){
+   const pixels=new Uint8Array(128*128*4)
+   for(let i=0;i<128*128;i++){
+    const x=i%128,y=i>>7
+    const v=128+28*sin((4*x+5*y)*pi/64)+14*cos((3*x-2*y)*pi/64)
+    pixels.set([v,v,v,255],i*4)
+   }
+   weave6=new T.DataTexture(pixels,128,128,T.RGBAFormat)
+   weave6.wrapS=weave6.wrapT=T.RepeatWrapping;weave6.magFilter=T.LinearFilter;weave6.needsUpdate=true
+  }
+  m.bumpMap=weave6;m.bumpScale=.003
+ }
+ set[kind]=m
+ return m
+}
+function finish6(avatar){
+ const {head,spine,root,slot}=avatar
+ root.traverse(m=>{
+  if(!m.isMesh||!m.material.map||m.userData.finished6)return
+  m.userData.finished6=true
+  const face=m.parent===head,shirt=m.parent===spine,g=m.geometry,v=g.attributes.position,uv=g.attributes.uv
+  const base=m.material,profile=base.profile6
+  const colors=new Float32Array(3*v.count)
+  if(face)g.computeBoundingBox()
+  for(let i=0;i<v.count;i++){
+   const x=v.getX(i),ax=Math.abs(x),y=m.parent.o[1]-v.getY(i),z=v.getZ(i)
+   let light=1
+   if(face){
+    const h=(g.boundingBox.max.y-v.getY(i))/(g.boundingBox.max.y-g.boundingBox.min.y)
+    if(profile==='A2'&&base.front6){
+     const theta=(i%45/44-.5)*pi
+     uv.setXY(i,i<v.count/2 ? .25+.179*sin(theta):.75+.17*sin(theta),.988-.972*h)
+    }
+    if(i<v.count/2){
+     const x0=ax/(slot===6?29:21)
+     const bump=(cx,cy,w,b)=>Math.exp(-(((x0-cx)/w)**2+((h-cy)/b)**2))
+     const relief=1.35*bump(0,.59,.19,.125)-.85*bump(.39,.47,.24,.078)+.68*bump(.43,.57,.33,.11)+.62*bump(0,.89,.46,.08)
+     v.setZ(i,z+relief*(base.customHead ? .28 : 1))
+    }
+    const taper=T.MathUtils.smoothstep(h,.25,.85)
+    v.setX(i,x*(base.customHead ? .99 : .974-.073*taper))
+    light=1.09+.055*taper-.075*Math.min(1,ax/23)**2
+   }else if(shirt){
+    const f=Math.exp(-(((y-209)/42)**2))
+    const ripple=f*(1.6*sin(.22*y+.003*x*x)+.78*sin(y*.35+x*.13))
+    v.setZ(i,z+(z/34)*ripple);v.setX(i,x*(1+.052*Math.exp(-(((y-130)/33)**2))-.03*f))
+    light=.92-.19*(ax/60)**2-.12*Math.exp(-(((y-90)/15)**2))+.085*ripple
+   }else light=.98-.12*Math.exp(-(((y-310)/13)**2))
+   colors.fill(light,i*3,i*3+3)
+  }
+  g.setAttribute('color',new T.BufferAttribute(colors,3))
+  if(shirt)g.computeVertexNormals()
+  m.material=surface6(base,face?'face':shirt?'shirt':'body')
+  if(face&&base.front6)m.material.map=base.front6
+ })
+ return avatar
+}
+function raise6(arm,fore,s,rise,t){
+ const pulse=.5+.5*cos(6.2*t+s*.13),bend=1-pulse,swing=sin(pi*rise)
+ const tilt=Math.atan2(Math.abs(fore.position.x),-fore.position.y)
+ arm.rotation.set(.1*(1-rise)-rise*(3.16-.21*bend),0,s*(.016*(1-rise)-tilt*rise+.09*swing),'XYZ')
+ fore.rotation.set(-.18*(1-rise)-rise*(.12+.34*bend)-.67*swing,0,s*rise*(tilt-.105),'XYZ')
+}
+async function front6(){
+ const response=await fetch(routesNL.A2,{signal:AbortSignal.timeout(6500)})
+ if(!response.ok)throw Error('Vista frontal A2')
+ const im=new Image();im.src=(await response.json())[0];await im.decode()
+ const c=document.createElement('canvas');c.width=512;c.height=256
+ const ctx=c.getContext('2d');ctx.fillStyle='#67473a';ctx.fillRect(0,0,512,256)
+ ctx.drawImage(im,238,16,156,168,0,0,256,256)
+ ctx.fillStyle='#37312e';ctx.fillRect(256,0,256,175)
+ const map=new T.CanvasTexture(c);map.encoding=T.sRGBEncoding;map.anisotropy=4
+ return map
+}
 function player(G,mat,slot){
  const measures=mat.custom?null:fitted[slot]
  const texSlot=0,id=slot>=14?(slot-14)%6:slot===12?2:slot===13?10:slot
@@ -181,7 +266,7 @@ function player(G,mat,slot){
      v.push(u-ox,oy-y,z+side*d*b+nose-oz)
      const col=part<3?part:3+(part>=8?2:0)+((part-3)%5>=2?1:0)
      let sampleY=y
-     if(Hf)uv.push(((side<0?256:0)+.5+i/N*255)/512,1-(.5+191*j/(rows.length-1))/192);else if(mat.custom)uv.push((col*192+(side<0?96:0)+1+i/N*94)/1344,1-((mat.facial&&part===1&&y<84?80+(y-76)*.26:y)-9+.5)/460);else if(face&&side>0&&measures&&!G&&slot!==7){
+     if(Hf)uv.push(((side<0?256:0)+.5+i/N*255)/512,1-(.5+191*j/(rows.length-1))/192);else if(mat.custom)uv.push((col*192+(side<0?96:0)+1+i/N*94)/1344,1-((mat.facial&&part===1&&y<84?80+(y-76)*.26:y)-9+.5)/460);else if(face&&side>0&&measures&&!G){
       uv.push((texSlot%2*1792+8.5+i/N*239)/1792,1-(Math.floor(texSlot/2)*480+140.5+(y-10)/(id<6?66:82)*153)/480)
      }else uv.push((texSlot%2*1792+col*256+(side<0?128:0)+4.5+(i/N)*119)/1792,1-(Math.floor(texSlot/2)*480+10.5+(sampleY-(G?16:9))*(G?459/587:1))/480)
      if(i&&j){let m=start+j*(N+1)+i,n=m-N-1;idx.push(...(side>0?[n-1,m-1,m,n-1,m,n]:[n-1,m,m-1,n-1,n,m]))}
@@ -194,6 +279,16 @@ function player(G,mat,slot){
   for(let row=0;row<rows.length;row++)for(let edge of [0,N]){
     let h=row*(N+1)+edge,vec=new T.Vector3().fromBufferAttribute(norm,h).add(new T.Vector3().fromBufferAttribute(norm,h+half)).normalize()
     for(let i of [h,h+half])norm.setXYZ(i,vec.x,vec.y,vec.z)
+  }
+  if(face&&mat.profile6==='A17'&&!Hf){
+   const coords=geo.attributes.uv
+   for(let k=0;k<half;k++){
+    const x=coords.getX(k)*1792-128,y=(1-coords.getY(k))*480-217
+    const fade=(1-T.MathUtils.smoothstep(Math.abs(x),56,96))*(1-T.MathUtils.smoothstep(Math.abs(y),47,74))
+    const eye=Math.exp(-(((x+36)/21)**2+(y/12)**2))
+    const shift=fade*(-(.042+.022*Math.exp(-y*y/330))*x+eye*(-.27*y-.051*(x+36)))
+    coords.setXY(k,coords.getX(k)+fade*(.025*y+1.1)/1792,coords.getY(k)-shift/480)
+   }
   }
   const mesh=new T.Mesh(geo,Hf?Hf.mat:mat);mesh.castShadow=true;p.add(mesh)
  }
@@ -230,7 +325,7 @@ function player(G,mat,slot){
    return v.multiplyScalar(.5)}
  function pose(j){
   hip.rotation.set(0,0,0,'ZXY');hip.userData.action=j.dv;hip.userData.L=j.dv?-j.dv.s*j.dir:0
-  for(const {fore} of limbs)fore.rotation.set(0,0,0)
+  for(const {fore} of limbs)fore.rotation.set(0,0,0,"XYZ")
 
   const phase=j.step,f=sin(phase),go=Math.min(1,j.vel/1.9),run=(j.running||0)*(1-(j.dive||0)),a=go*(.38+.44*run)
   const t=j.clock,q=j.kick,prep=pulse(q,.47,.096),hit=pulse(q,.225,.127),weight=Math.min(1,prep+hit*1.36)
@@ -259,6 +354,10 @@ function player(G,mat,slot){
    fore.rotation.x=-.18-go*(.29+.7*run)-.22*s*f*a-.35*ready-.25*prep-.38*joy
    arm.rotation.x+=drive*(pump+.04-arm.rotation.x)
    fore.rotation.x+=drive*(-1.42+.31*pump-fore.rotation.x)
+  }
+  if(joy>.025&&!j.dv&&!j.outlet&&!j.seat){
+   for(const {arm,fore,s} of limbs)raise6(arm,fore,s,smooth(joy),t)
+   spine.rotation.z+=.045*joy*sin(t*5)
   }
   if(j.dv){
    const d=j.dv,t=d.t,L=-d.s*j.dir,h=d.h
@@ -337,6 +436,8 @@ function player(G,mat,slot){
     arm.rotation.set(-.25,0,-.12*s);fore.rotation.set(-1,0,0)
    }
   }
+  spine.scale.z=1+.018*sin(t*3)
+  if(!j.dv&&!j.outlet&&!j.seat&&!weight)head.rotation.y+=.065*sin(t*1.75)
   root.updateMatrixWorld(true)
   let low=Infinity
   const pt=new T.Vector3(),local=root.matrixWorld.clone().invert()
@@ -351,7 +452,8 @@ function player(G,mat,slot){
    return new T.Vector3(-3,G?-126:-77,3).applyMatrix4(limbs[1].fore.matrixWorld)
  }
  function instep(){root.updateWorldMatrix(true,true);return new T.Vector3(0,-8,26).applyMatrix4(limbs[0].boot.matrixWorld)}
- return {root,pose,slot,palm,grip,instep,head,hip,spine,limbs}
+ const avatar={root,pose,slot,palm,grip,instep,head,hip,spine,limbs}
+ return mat.crowd6?avatar:finish6(avatar)
 }
 
 
@@ -378,7 +480,10 @@ async function loadProfile(d){
  if(!textures.has(id))textures.set(id,(async()=>{
   const m=(await pack(group))[id]
   const mat=await material(m.src)
+  mat.profile6=id
+  if(id==='A2'&&!m.head)mat.front6=await front6().catch(()=>null)
   if(m.head){mat.custom=true;mat.facial={eye:m.head.eye,rows:m.head.rows,mat:await material(m.head.src,true)}}
+  if(mat.facial)mat.facial.mat.customHead=true
   return {mat,slot:m.slot}
  })().catch(e=>{textures.delete(id);throw e}))
  return textures.get(id)
@@ -810,7 +915,7 @@ async function mount24({figura:j,contenedor:g,anterior,t,gk,puesto}){
  const last=new T.Vector3(),motion={step:0,vel:0,clock:0,ready:0,side:0,gaze:0,kick:0,joy:0,running:0}
  adjustNL(avatar,profile[0],profile[2])
  let photo=null,distance=0
- const canShow=()=>!j.sentado&&!j.v24Dive&&!j.v24Out&&j.mode!=='kick'&&!(j.kick>0)&&(!j.matchNL||!gk&&j.photoNL?.())
+ const canShow=()=>!j.sentado&&!j.v24Dive&&!j.v24Out&&j.mode!=='kick'&&!(j.kick>0)&&(!gk&&j.photoNL?.())
  function preparePhoto(){
   if(photo===null&&canShow()){
    photo=false
@@ -844,7 +949,7 @@ async function mount24({figura:j,contenedor:g,anterior,t,gk,puesto}){
   distance+=(moving?Math.max(2,sp):sp)*dt/(1.53*motion.lengthNL)
   motion.travelNL=distance
   if(j.podio)motion.joy=j.festejoNL?1:0
-  const usePhoto=photo&&canShow()
+  const usePhoto=photo&&canShow()&&motion.joy<.02
   if(photo)photo.spr.visible=!!usePhoto
   avatar.root.visible=!usePhoto
   if(usePhoto)photo.update(motion,g,null,!!j.matchNL)
@@ -871,7 +976,7 @@ function replay(p){
   }catch{button.textContent='Activa almacenamiento'}
  }
 }
-return {adjustNL,queueNL,mount24,registered,pick24,loadProfile,player,groups,replay}
+return {finish6,raise6,adjustNL,queueNL,mount24,registered,pick24,loadProfile,player,groups,replay}
 })()
 
 async function vestir({figura,contenedor,anterior,t,esc,pla,col,gk,numero,puesto}){

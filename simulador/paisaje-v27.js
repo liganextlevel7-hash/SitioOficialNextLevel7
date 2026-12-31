@@ -697,7 +697,7 @@ function config27(){
  shower27.visible=wet27;rain27.setDrawRange(0,[1600,3900,7000][quality27])
  blades27.setDrawRange(0,[0,72000,204000][quality27])
  field27.material.roughness=wet27?.54:.95
- $('abrir27').textContent='☀ '+luz27.value+' ▾'
+ $('abrir27').textContent='Cámara · '+luz27.value+' ▾'
  $('blurRow27').hidden=quality27!==2
 }
 function toggle27(open){$('panel27').hidden=!open;$('abrir27').setAttribute('aria-expanded',String(open))}
@@ -740,11 +740,15 @@ function draw27(dt,inside,yaw,pitch){
   renderer.render(scene,camera)
  }
 }
+ const view6=window.camarasRolNL?.(scene,local,camera,vista,panel)
  return function(){
   const dt=Math.min(.06,reloj27.getDelta())
+  const render=()=>{
   sky11.position.copy(camera.position)
   local.worldToLocal(cerca27.copy(camera.position))
   camera.getWorldDirection(sentido)
   draw27(dt,false,Math.atan2(sentido.x,sentido.z),Math.asin(Math.max(-1,Math.min(1,sentido.y))))
+  }
+  return view6?view6(dt,render):render()
  }
 }

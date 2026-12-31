@@ -6,10 +6,11 @@
 <title>Penales 3D · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <script src="nl3d/three.min.js"></script>
-<script src="simulador/paisaje-v27.js"></script>
+<script src="simulador/paisaje-v27.js?v=nl6a"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=mov29"></script>
+<script src="simulador/futbolistas-next-level.js?v=nl6a"></script>
+<script src="simulador/tribuna-v27.js?v=nl6a"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--cian:#2fb8e0;--ink:#04100a;--panel:rgba(4,16,10,.86);--line:rgba(94,181,13,.38)}
 *{box-sizing:border-box}
@@ -446,8 +447,8 @@ function paso(dt){
 }
 function resultado(){
   const f=R.sh,k=R.kp;f.ry=0;f.s.tir++;k.s.tir++;
-  if(R.res=='gol'){R.gol++;f.s.ok++;f.mode='cel';k.cab.rotation.x=.45;aviso('¡GOOOL!<br><small>'+esc(corto(f.s))+'</small>',2200)}
-  else if(R.res=='atajada'){R.atj++;k.s.ok++;k.mode='cel';f.cab.rotation.x=.45;aviso('¡ATAJÓ!<br><small>'+esc(corto(k.s))+'</small>',2200)}
+  if(R.res=='gol'){scene.userData.tribuna6?.score(0);R.gol++;f.s.ok++;f.mode='cel';k.cab.rotation.x=.45;aviso('¡GOOOL!<br><small>'+esc(corto(f.s))+'</small>',2200)}
+  else if(R.res=='atajada'){scene.userData.tribuna6?.react(1);R.atj++;k.s.ok++;k.mode='cel';f.cab.rotation.x=.45;aviso('¡ATAJÓ!<br><small>'+esc(corto(k.s))+'</small>',2200)}
   else{k.mode='cel';f.cab.rotation.x=.45;aviso(R.res=='poste'?'¡AL POSTE!':'¡AFUERA!',2200)}
   $('sG').textContent=R.gol;$('sP').textContent=R.atj;
   panel();

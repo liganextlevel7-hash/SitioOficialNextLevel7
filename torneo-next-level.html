@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Liguilla y Copa · Liga Next Level 7</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="nl3d/three.min.js"></script>
 <style>
 :root{--lime:#5eb50d;--gold:#ddc530;--ink:#04100a;--panel:rgba(4,16,10,.88);--line:rgba(94,181,13,.4)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -84,10 +84,11 @@ button.go.alt{background:#284b15;color:#fff}button.go.big{display:block;width:10
 <div id="m2" style="display:none"><h2 id="m2t" style="font-size:34px;color:var(--gold)"></h2><p>Elige con qué equipo juegas</p><div id="grid"></div><button class="go" id="ini" disabled>Iniciar</button> <button class="go alt" id="atras">Atrás</button></div></div></div>
 <div id="br"><div class="box panel" style="text-align:left;margin:auto"><h2 id="brt" style="font-size:36px;color:var(--gold)"></h2><p id="brs" style="font-size:15px;color:#f3f5ee"></p><div class="sedeNL" role="group" aria-label="Elegir cancha"><span>Cancha</span><button type="button" data-campo-nl="1" aria-pressed="true">Campo 1</button><button type="button" data-campo-nl="2" aria-pressed="false">Campo 2</button></div><div class="acts" id="acts"></div><div id="brl"></div></div></div>
 <div id="fin"><div class="box panel"><h2 id="fr" style="font-size:52px;color:var(--gold)"></h2><h1 id="fs" style="margin:6px 0 16px"></h1><button class="go big" id="fsuper" style="display:none">Jugar Campeón de Campeones</button><button class="go" id="fcont">Continuar</button></div></div>
-<script src="simulador/paisaje-v27.js"></script>
+<script src="simulador/paisaje-v27.js?v=nl6a"></script>
 <script src="nl3d/GLTFLoader.js"></script>
 <script src="nl3d/SkeletonUtils.js"></script>
-<script src="simulador/futbolistas-next-level.js?v=mov29"></script>
+<script src="simulador/futbolistas-next-level.js?v=nl6a"></script>
+<script src="simulador/tribuna-v27.js?v=nl6a"></script>
 <script>
 window.addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.innerHTML='Error: '+e.message+'<br><small style="font-size:14px;letter-spacing:0">Mándame este texto para arreglarlo</small>'});
 if(typeof THREE==='undefined')document.getElementById('msg').textContent='No cargó three.js (revisa tu conexión)';
@@ -323,7 +324,7 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let extra=false,resolver=null,res=null;
 const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
 function pens(){let a=0,b=0;for(let i=0;i<5;i++){if(Math.random()<.75)a++;if(Math.random()<.75)b++}while(a==b){if(Math.random()<.75)a++;if(Math.random()<.75)b++}return {pa:a,pb:b}}
-function gol(side){st='gol';score[side]++;$('sc').textContent=score[0]+' - '+score[1];$('gol').innerHTML='¡GOOOL!<small>'+esc(TM[side].Nombre)+'</small>';$('gol').className='on';setTimeout(()=>{$('gol').className='';if(st!='gol')return;if(extra)return cierre();kickoff(1-side);st='play'},2200)}
+function gol(side){scene.userData.tribuna6?.score(side);st='gol';score[side]++;$('sc').textContent=score[0]+' - '+score[1];$('gol').innerHTML='¡GOOOL!<small>'+esc(TM[side].Nombre)+'</small>';$('gol').className='on';setTimeout(()=>{$('gol').className='';if(st!='gol')return;if(extra)return cierre();kickoff(1-side);st='play'},2200)}
 function finTiempo(){if(score[0]==score[1]&&!extra){extra=true;tl=45;st='gol';$('gol').innerHTML='TIEMPO EXTRA<small>Gol de oro · 45 s</small>';$('gol').className='on';setTimeout(()=>{$('gol').className='';kickoff(Math.random()<.5?0:1);st='play'},2200);return}cierre()}
 function cierre(){st='fin';let pa=null,pb=null,w;if(score[0]!=score[1])w=score[0]>score[1]?0:1;else{({pa,pb}=pens());w=pa>pb?0:1}
  res={ga:score[0],gb:score[1],pa,pb,w};directSuper=false;const qualified=w===0&&OPT.final&&['Liguilla','Copa'].includes(OPT.titulo);$('fsuper').style.display=qualified?'block':'none';$('fcont').textContent=qualified?'Ver resultados':'Continuar';$('fr').textContent=w==0?'¡Ganaste!':'Perdiste';$('fs').innerHTML=esc(TM[0].Nombre)+' '+score[0]+' - '+score[1]+' '+esc(TM[1].Nombre)+(pa!=null?'<br><small style="font-size:.5em;color:#cfe3b9">Penales '+pa+' - '+pb+'</small>':'');celebrar(w,!!OPT.final,()=>{$('fin').style.display='grid'})}
