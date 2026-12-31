@@ -180,12 +180,12 @@ juegos.rotation.y=Math.PI/2;juegos.scale.set(-1.45,1.45,1.45);
  if(l.count<l.instanceMatrix.count)l.setMatrixAt(l.count++,obj.matrix)
  }}
  const P=THREE.Vector3
- for(let j=0;j<10;j++){
- let x=-34+j*3.45,z=-25.32,h=.58+r()*.46
+ for(const campoZ of centros)for(let j=0;j<10;j++){
+ let x=-34+j*3.45,z=campoZ-25.32,h=.72+r()*.4
  let base=new P(x,0,z),tip=new P(x,h,z);branch(base,tip,.046)
  for(let k=0;k<5;k++){
  let a=k*2.4;branch(base.clone().lerp(tip,.49),new P(x+.29*Math.cos(a),h+.2*r(),z+.29*Math.sin(a)),.016)}
- hojasNL(x,h-.17,z,.47,.49,32)
+ hojasNL(x,h-.24,z,.59,.58,40)
  }
  for(const [x,z] of [...arboles,[-47,30],[-46,40],[-47,49]]){
  if(z>=30&&x<-40)branch(new P(x,0,z),new P(x,7,z),.41)
