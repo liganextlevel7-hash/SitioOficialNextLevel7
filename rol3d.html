@@ -101,366 +101,13 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 <div id="gol"></div>
 <div id="nota"><strong id="campoSim"></strong> · Recreación ilustrativa: los goles caen indistintamente y no reflejan cómo fue el partido; lo importante es el marcador. Lo mismo aplica en los penales.</div>
 <style>body.sim #simbar{max-width:98vw;flex-wrap:wrap;justify-content:center}#match24[hidden]{display:none}</style><div id="simbar"><button id="verFotosNL" aria-pressed="false">Jugadores · 3D</button><button id="match24" hidden>V24 · Plantillas</button><button id="sV">← Volver</button><button id="sR">↻ Repetir</button><button id="sP">Pausar</button><button id="sX">×1</button></div>
-<aside><header><h1>Rol 3D</h1><button type="button" id="plantelesNL" style="border:1px solid #8bcc44;border-radius:18px;background:#b2ff54;color:#112315;padding:6px 9px;cursor:pointer;font:bold 12px Arial">Planteles 3D</button><a target="_top" href="partidos.html">← Partidos</a></header>
+<aside><header><h1>Rol 3D</h1><a target="_top" href="partidos.html">← Partidos</a></header>
 <select id="competencia" aria-label="Competencia" disabled><option value="0">Liga</option><option value="1">Liguilla</option><option value="2">Torneo de Copa</option><option value="3">Campeón de Campeones</option></select><select id="fecha"  aria-label="Fecha del rol"></select><button type="button" id="vozRol" aria-pressed="false" style="color:#e1f7af;background:#102423;border:1px solid #658766;padding:6px 12px;border-radius:16px;cursor:pointer">Activar voz</button><div id="porHora">Por horario · todos los juegos de esa hora</div><div id="horarios"></div><div id="lista"></div></aside>
 <main id="vista"><div class="bar" id="estado" role="status">Cargando el rol…</div>
 <footer><button id="ambos">Ambos campos</button><button id="uno">Campo 1</button><button id="dos">Campo 2</button><button id="cafeteria">Cafetería</button><button id="otra" disabled>↻ Entrada</button></footer></main>
 <script src="simulador/paisaje-v27.js?v=nl7centro29"></script>
 <script src="juegos/juegos-control.js?v=20261202-cupo13"></script>
 <script src="js/nl7-cuetes.js?v=1"></script>
-<script>
-(()=>{
-'use strict'
-const api=window.FutbolistasNL,T=window.THREE
-if(!api?.V24||!T)return
-const v=api.V24
-const paths={"A20": "jugadores/cuervos/A20.json", "A17": "jugadores/cuervos/A17.json", "A18": "jugadores/cuervos/A18.json", "A16": "jugadores/cuervos/A16.json", "A21": "jugadores/cuervos/A21.json", "A15": "jugadores/cuervos/A15.json", "A106": "jugadores/cuervos/A106.json", "A118": "jugadores/cuervos/A118.json", "A119": "jugadores/cuervos/A119.json", "A120": "jugadores/cuervos/A120.json", "A136": "jugadores/cuervos/A136.json", "A137": "jugadores/cuervos/A137.json", "A138": "jugadores/cuervos/A138.json", "A139": "jugadores/cuervos/A139.json", "A140": "jugadores/cuervos/A140.json", "A1": "jugadores/soldados-del-amor/A1.json", "A2": "jugadores/soldados-del-amor/beto-7-v1.json", "A4": "jugadores/soldados-del-amor/A4.json", "B2": "jugadores/soldados-del-amor/B2.json", "B3": "jugadores/soldados-del-amor/B3.json", "A7": "jugadores/soldados-del-amor/A7.json", "A146": "jugadores/soldados-del-amor/A146.json", "A147": "jugadores/soldados-del-amor/A147.json", "A159": "jugadores/soldados-del-amor/A159.json", "A160": "jugadores/soldados-del-amor/A160.json", "A229": "jugadores/soldados-del-amor/A229.json", "A230": "jugadores/soldados-del-amor/A230.json", "A231": "jugadores/soldados-del-amor/A231.json", "A28": "jugadores/pumas/A28.json", "A26": "jugadores/pumas/A26.json", "A112": "jugadores/pumas/A112.json", "A24": "jugadores/pumas/A24.json", "A25": "jugadores/pumas/A25.json", "A22": "jugadores/pumas/A22.json", "A23": "jugadores/pumas/A23.json", "A27": "jugadores/pumas/A27.json", "A113": "jugadores/pumas/A113.json", "A114": "jugadores/pumas/A114.json", "A115": "jugadores/pumas/A115.json", "A116": "jugadores/pumas/A116.json", "A117": "jugadores/pumas/A117.json", "A128": "jugadores/pumas/A128.json", "A107": "jugadores/rivera-fc/rivera-A107.json", "A111": "jugadores/rivera-fc/rivera-A111.json", "A129": "jugadores/rivera-fc/rivera-A129.json", "A29": "jugadores/rivera-fc/rivera-A29.json", "A34": "jugadores/rivera-fc/rivera-A34.json", "A30": "jugadores/rivera-fc/rivera-A30.json", "A109": "jugadores/rivera-fc/rivera-A109.json", "A35": "jugadores/rivera-fc/rivera-A35.json", "A130": "jugadores/rivera-fc/rivera-A130.json", "A131": "jugadores/rivera-fc/rivera-A131.json", "A186": "jugadores/rivera-fc/rivera-A186.json", "A187": "jugadores/rivera-fc/rivera-A187.json", "A225": "jugadores/rivera-fc/rivera-A225.json", "A170": "jugadores/real-family/family-A170.json", "A163": "jugadores/real-family/family-A163.json", "A169": "jugadores/real-family/family-A169.json", "A185": "jugadores/real-family/family-A185.json", "A43": "jugadores/real-family/family-A43.json", "A173": "jugadores/real-family/family-A173.json", "A184": "jugadores/real-family/family-A184.json", "A44": "jugadores/real-family/family-A44.json", "A45": "jugadores/real-family/family-A45.json", "A46": "jugadores/real-family/family-A46.json", "A47": "jugadores/real-family/family-A47.json", "A48": "jugadores/real-family/family-A48.json", "A49": "jugadores/real-family/family-A49.json", "A209": "jugadores/real-family/family-A209.json", "A210": "jugadores/real-family/family-A210.json", "A90": "jugadores/diablos/A90.json", "A87": "jugadores/diablos/A87.json", "A132": "jugadores/diablos/A132.json", "A89": "jugadores/diablos/A89.json", "A181": "jugadores/diablos/A181.json", "A88": "jugadores/diablos/A88.json", "A91": "jugadores/diablos/A91.json", "A178": "jugadores/diablos/A178.json", "A179": "jugadores/diablos/A179.json", "A180": "jugadores/diablos/A180.json", "A182": "jugadores/diablos/A182.json", "A183": "jugadores/diablos/A183.json", "A57": "jugadores/puebla-450/puebla450-A57.json", "A58": "jugadores/puebla-450/puebla450-A58.json", "A59": "jugadores/puebla-450/puebla450-A59.json", "A60": "jugadores/puebla-450/puebla450-A60.json", "A61": "jugadores/puebla-450/puebla450-A61.json", "A62": "jugadores/puebla-450/puebla450-A62.json", "A206": "jugadores/puebla-450/puebla450-A206.json", "A207": "jugadores/puebla-450/puebla450-A207.json", "A211": "jugadores/puebla-450/puebla450-A211.json", "A212": "jugadores/puebla-450/puebla450-A212.json", "A213": "jugadores/puebla-450/puebla450-A213.json", "A53": "jugadores/usg-warriors/warriors-A53.json", "A55": "jugadores/usg-warriors/warriors-A55.json", "A135": "jugadores/usg-warriors/warriors-A135.json", "A52": "jugadores/usg-warriors/warriors-A52.json", "A56": "jugadores/usg-warriors/warriors-A56.json", "A134": "jugadores/usg-warriors/warriors-A134.json", "A133": "jugadores/usg-warriors/warriors-A133.json", "A148": "jugadores/sporting/sporting-A148.json", "A99": "jugadores/sporting/sporting-A99.json", "A104": "jugadores/sporting/sporting-A104.json", "A100": "jugadores/sporting/sporting-A100.json", "A101": "jugadores/sporting/sporting-A101.json", "A102": "jugadores/sporting/sporting-A102.json", "A105": "jugadores/sporting/sporting-A105.json", "A103": "jugadores/sporting/sporting-A103.json", "A149": "jugadores/sporting/sporting-A149.json", "A164": "jugadores/sporting/sporting-A164.json"},overrides={"A1": [[55, 12, 250, 595], [385, 13, 227, 595], [722, 13, 113, 595], [985, 14, 190, 594], [45, 642, 259, 595], [364, 640, 201, 599], [720, 642, 118, 596], [967, 642, 213, 596]], "A2": [[123, 19, 389, 925, 0], [91, 13, 281, 867, 2], [181, 12, 172, 1001, 1], [521, 11, 292, 864, 2], [570, 12, 393, 1002, 1], [957, 11, 298, 864, 2], [1183, 12, 173, 1001, 1], [1402, 14, 280, 866, 2]], "A4": [[78, 12, 205, 586], [396, 12, 171, 591], [720, 13, 107, 589], [1012, 13, 157, 589], [72, 639, 204, 589], [383, 639, 165, 590], [722, 639, 113, 593], [980, 639, 189, 591]], "B2": [[92, 12, 191, 591], [408, 14, 174, 591], [732, 13, 102, 589], [1010, 11, 162, 592], [75, 640, 194, 593], [387, 642, 181, 593], [733, 642, 99, 591], [995, 641, 170, 596]], "B3": [[74, 9, 207, 584], [389, 8, 197, 588], [733, 9, 105, 585], [1017, 8, 164, 584], [67, 633, 215, 592], [387, 633, 180, 595], [725, 635, 108, 591], [987, 634, 187, 595]], "A7": [[82, 14, 194, 588], [397, 14, 179, 591], [721, 14, 99, 589], [1004, 13, 163, 590], [73, 638, 192, 595], [381, 638, 176, 598], [719, 639, 107, 596], [974, 639, 177, 597]]}
-const host=document.createElement('dialog')
-host.id='nl-planteles'
-host.style.cssText='border:1px solid #355449;border-radius:20px;padding:0;color:#fff;background:#081c15;width:min(780px,96vw);max-width:96vw;margin:auto;overflow:hidden'
-document.body.append(host)
-const root=host.appendChild(document.createElement('div')).attachShadow({mode:'open'})
-root.innerHTML=`<style>
-*{box-sizing:border-box}article{display:flex;flex-direction:column;height:min(93dvh,740px);font:14px Arial,sans-serif;background:radial-gradient(ellipse at center,#245943,#081c15 72%)}nav,footer{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px}header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;font-size:16px;letter-spacing:1px}b{color:#b2ff54}button,select{font:600 13px Arial;background:#112f24;color:white;border:1px solid #537260;border-radius:20px;padding:9px;cursor:pointer;max-width:100%}button:hover,button[aria-pressed=true]{background:#bcff5b;color:#071a0f}section{flex:1;min-height:0;position:relative}canvas{display:block;touch-action:none;cursor:grab}output{text-align:center;display:block;color:#d0eadc;padding:3px 8px;font-size:12px}select{min-width:125px;max-width:46%}#close{font-size:18px;padding:4px 12px}footer{padding-top:6px}button[hidden]{display:none}@media(max-width:540px){button{padding:7px;font-size:12px}footer{gap:3px}}@media(max-height:460px){header{padding-top:3px}nav,footer{padding:3px}button,select{padding:5px}}
-</style><article><header><strong>NEXT LEVEL <b>7</b> / PLANTELES 3D</strong><button id="close" aria-label="Cerrar">×</button></header>
-<nav><select id="team" aria-label="Equipo"></select><select id="person" aria-label="Jugador"></select><select id="build" aria-label="Complexión"><option value="auto">Según ficha</option><option value="0">Delgado</option><option value="1">Normal</option><option value="2">Atlético</option><option value="3">Fornido</option><option value="4">Corpulento</option></select></nav>
-<section></section><output aria-live="polite"></output><footer><button id="full">Cuerpo</button><button id="face">Retrato</button><button id="back">Espalda</button><button id="zoom">Cara 3D</button><button id="model">Modelo 3D</button><button id="walk">Caminar</button><button id="joy">Festejar</button></footer></article>`
-const get=q=>root.querySelector(q),team=get('#team'),person=get('#person'),out=get('output'),stage=get('section')
-const names={2:'Cuervos',3:'Pumas',4:'Soldados del Amor',5:'Rivera FC',7:'Real Family',8:'USG Warriors',9:'Puebla 450',13:'Diablos',16:'Sporting'}
-for(const key of Object.keys(v.groups))team.add(new Option(names[key]||key,key))
-const photo=document.createElement('canvas')
-photo.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab'
-stage.append(photo)
-let sheet=null,spin=0,request=null
-const still=()=>['face','full','back'].includes(action)
-function showSheet(){
- if(!sheet||!host.open||!still())return
- const index=((Math.round(spin)%8)+8)%8
- const [x,y,w,h,k=0]=sheet.boxes[index],im=sheet.images[k]
- const W=stage.clientWidth,H=stage.clientHeight
- if(!W||!H)return
- const scale=Math.min(2,devicePixelRatio||1)
- photo.width=Math.round(W*scale);photo.height=Math.round(H*scale)
- const ctx=photo.getContext('2d')
- ctx.scale(scale,scale);ctx.imageSmoothingQuality='high'
- const portrait=action==='face'
- const factor=portrait?Math.min(H*.93/(h*.31),W*.98/w,2.9):Math.min(H*.96/h,W*.92/w)
- const sh=portrait?Math.min(h,H*.95/factor):h
- ctx.drawImage(im,x,y,w,sh,(W-w*factor)/2,H*.045,w*factor,sh*factor)
- out.textContent=['Frente','Tres cuartos','Perfil','Tres cuartos','Espalda','Tres cuartos','Perfil','Tres cuartos'][index]+' · '+(index+1)+'/8 · Arrastra para girar'
-}
-function rotate(n){spin+=n;showSheet()}
-for(const [sign,symbol,label] of [[-1,'‹','Ángulo anterior'],[1,'›','Ángulo siguiente']]){
- const b=document.createElement('button')
- b.className='turn';b.textContent=symbol;b.setAttribute('aria-label',label)
- b.style.cssText='position:absolute;top:48%;font:26px/1 Arial;padding:5px 12px;'+(sign<0?'left':'right')+':4%;background:#001910bb'
- b.onclick=()=>rotate(sign);stage.append(b)
-}
-photo.onpointerdown=e=>{drag=e.clientX;photo.setPointerCapture(e.pointerId)}
-photo.onpointermove=e=>{if(drag!==null){rotate((e.clientX-drag)/Math.max(35,stage.clientWidth*.10));drag=e.clientX}}
-photo.onlostpointercapture=photo.onpointercancel=photo.onpointerup=()=>{drag=null;spin=Math.round(spin)}
-async function getImages(id,signal){
- const res=await fetch(paths[id],{signal})
- if(!res.ok)throw Error(id)
- const data=await res.json(),boxes=overrides[id]||data.boxes
- if((id!=='A2'&&data.id!==id)||boxes?.length!==8)throw Error('Ficha incompleta')
- const images=await Promise.all((id==='A2'?data:[data.image]).map(async src=>{
- if(!/^data:image\/webp;base64,/.test(src))throw Error('Formato')
- const im=new Image();im.src=src;await im.decode();return im
- }))
- return {boxes,images}
-}
-
-let asset
-const builds={"A20": 3, "A17": 1, "A18": 0, "A16": 4, "A21": 2, "A15": 2, "A106": 0, "A118": 1, "A119": 3, "A120": 4, "A136": 2, "A137": 1, "A138": 0, "A139": 3, "A140": 3, "A1": 3, "A2": 2, "A4": 4, "B2": 1, "B3": 3, "A7": 0, "A146": 2, "A147": 1, "A159": 4, "A160": 0, "A229": 2, "A230": 3, "A231": 1}
-const {sin,cos,abs,PI,max,min}=Math,S=T.MathUtils.smoothstep
-const tex=(w,h,draw)=>{let c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));let a=new T.CanvasTexture(c);a.encoding=T.sRGBEncoding;return a}
-async function baseBody(){
- const res=await fetch('modelos3d/nl7-hm01.bin',{signal:AbortSignal.timeout(25000)})
- if(!res.ok)throw Error('HM01')
- const bytes=await res.arrayBuffer()
- const raw=new Uint8Array(bytes)[0]===31?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes
- let off=0,arr=[],data=new DataView(raw)
- for(let i=0;i<5;i++){
-  const count=data.getUint32(off,true),n=data.getUint32(off+4,true);off+=8
-  if(count>20000||n>100000)throw Error('HM')
-  let p=new Float32Array(count*3),uv=new Float32Array(count*2)
-  for(let j=0;j<count;j++){
-   for(let k=0;k<3;k++)p[j*3+k]=data.getInt16(off+2*k,true)*.0001
-   uv[j*2]=data.getInt16(off+6,true)*.0001;uv[j*2+1]=data.getInt16(off+8,true)*.0001;off+=10
-  }
-  let a=new T.BufferGeometry();a.setAttribute('position',new T.BufferAttribute(p,3));a.setAttribute('uv',new T.BufferAttribute(uv,2));a.setIndex(new T.BufferAttribute(new Uint16Array(raw,off,n),1));off+=2*n
-  arr.push(a)
- }
- return arr
-}
-function choice(id){
- let n
- try{n=localStorage.getItem('nl7:fit:'+id)}catch{}
- return n!=null&&/^[0-4]$/.test(n)?+n:builds[id]??2
-}
-async function human(profile,source){
- const id=profile[0],num=profile[3]||'',selector={selectedIndex:choice(id)}
- const geos=await(asset??=baseBody().catch(e=>{asset=null;throw e}))
- let root=new T.Group();root.name='NL7-Humanoit-'+id
- const i=['A20','A17','A18','A16','A21','A15','A106','A28','A26','A112','A24','A25','A22','A23'].indexOf(id)
- const records=[source],images=source.images
- function drawPart(d,i,j,x,y,w,h,dx,dy,dw,dh){
- const [X,Y,W,H,index=0]=source.boxes[j],k=H/700
- d.drawImage(images[index],X+W/2+(x-70)*k,Y+y*k,w*k,h*k,dx,dy,dw,dh)}
-const widths=[34,39,35,36,36,36,36,36,35,38,35,35,37,35],bottoms=[103,109,105,106,100,105,104,101,116,111,104,112,109,104],centers=[67,68,69,69,70,67,69,70,70,69,72,70,71,71]
-function portalHead(i){
-let w=widths[i]||36,bt=bottoms[i]||105,cx=centers[i]||70
-let atlas=tex(1024,256,d=>{for(let n=0;n<4;n++){
-d.fillStyle='#985a40';d.fillRect(n*256,0,256,256)
-let W=n%2?48:w,C=n===1?72:n===3?68:n===0?cx:70
-drawPart(d,i,n*2,C-W,4,2*W,bt-4,n*256,0,256,256)}})
-atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter;let v=[],uv=[],ind=[],seg=48
-for(let j=0;j<=36;j++){
-let t=j/36,rad=Math.sqrt(Math.max(.0001,1-((t-.5)*2)**2)),rx=Math.pow(rad,.68)*(1-.13*S(t,.63,.98)),rz=rad**.86
-for(let k=0;k<=seg;k++){
-let b=k/seg*PI*2,X=sin(b)*rx,Z=cos(b)*rz
-let nose=.022*Math.exp(-((t-.655)**2/.005+X*X/.023))*max(0,cos(b))
-v.push(X*.084*w/36,1.709-.226*t,.035+.104*Z+nose+.055*S(t,.74,1))
-uv.push(k/seg,t)
-let n=v.length/3-1;if(k&&j)ind.push(n-seg-2,n-1,n,n-seg-2,n,n-seg-1)
-}}
-let shape2=new T.BufferGeometry();shape2.setAttribute('position',new T.Float32BufferAttribute(v,3));shape2.setAttribute('uv',new T.Float32BufferAttribute(uv,2));shape2.setIndex(ind)
-let mm=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{pic:{value:atlas}},vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D pic;varying vec2 st;
-vec3 readFace(float n,float a,float r){float u=clamp(.5+.48*sin(a)*r,.01,.99);return texture2D(pic,vec2((mod(n,4.)+u)*.25,clamp(1.-st.y,.01,.99))).rgb;}
-void main(){float t=st.y;float a=st.x*4.;float f=fract(a);float r=pow(max(.001,4.*t*(1.-t)),.34)*(1.-.13*smoothstep(.63,.98,t));vec3 col=mix(readFace(floor(a),f*1.5708,r),readFace(floor(a)+1.,(f-1.)*1.5708,r),smoothstep(.53,.70,f));
-gl_FragColor=vec4(col,1.);
-
-}`})
-return new T.Mesh(shape2,mm)}
-
- const face=portalHead(i);root.add(face)
- const sample=document.createElement('canvas');sample.width=140;sample.height=420
- const ctx=sample.getContext('2d',{willReadFrequently:true});drawPart(ctx,i,0,0,0,140,420,0,0,140,420)
- function colorAt(x,y,fallback){let p=ctx.getImageData(x,y,1,1).data;return p[3]<180?fallback:(p[0]<<16)+(p[1]<<8)+p[2]}
- let skin=colorAt(57,68,0xad704f),shirt=colorAt(29,163,0x142542),pant=0x112038
- const shirtCSS='#'+shirt.toString(16).padStart(6,'0'),pantCSS='#'+pant.toString(16).padStart(6,'0')
- const cloth=tex(768,768,d=>{d.scale(.375,.375)
- for(let j=0;j<2;j++){
- let x=512+1024*j
- d.fillStyle=shirtCSS;d.fillRect(x-512,0,1024,2048)
- d.fillStyle=pantCSS;d.fillRect(x-512,716,1024,1332)
- d.fillStyle='#'+skin.toString(16).padStart(6,'0');d.fillRect(x-512,1128,1024,355)
- drawPart(d,i,j*4,4,109,132,189,x-241,68,482,672)
- d.fillStyle=shirtCSS;d.fillRect(x-512,1450,1024,21)
- }})
- let motion={value:new T.Vector4()},intensity={value:0}
- const animateMaterial=(mat,kind)=>{
- mat.customProgramCacheKey=()=>('hm01-'+kind)
- mat.onBeforeCompile=shader=>{
- shader.uniforms.nlMotion=motion;shader.uniforms.nlRun=intensity
- shader.vertexShader='uniform vec4 nlMotion; uniform float nlRun;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
- vec3 transformed=position;
- float x=position.x,y=position.y,z=position.z;
- float k=sign(x),f=nlMotion.x,w=sin(f)*k*nlMotion.y,run=nlRun;
- float hit=nlMotion.z,joy=nlMotion.w;
- if(y<.96 && ${kind!==0?'true':'false'}){
- float bend=max(0.,cos(f-.25)*k)*mix(.48,.94,run)*nlMotion.y;
- float b=bend*smoothstep(0.,.13,.51-y);
- vec2 p=transformed.yz-vec2(.445,.02);
- transformed.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p+vec2(.445,.02);
- b=(-w*mix(.32,.47,run)-(k<0.?hit:0.))*smoothstep(0.,.192,.966-y);
- p=transformed.yz-vec2(.83,.02);
- transformed.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p+vec2(.83,.02);
- transformed.x*=1.-.32*smoothstep(0.,.74,.87-y)*nlMotion.y;
- }else if(y>.88&&abs(x)>.164){
- float X=abs(x)-.18,Y=y-1.36,F=smoothstep(.165,.294,abs(x));
- float b=(-.46+joy*(1.98+.14*sin(f))+.5*hit)*F;
- transformed.xy=vec2(k*(.18+X*cos(b)-Y*sin(b)),1.36+X*sin(b)+Y*cos(b));
- b=-mix(.29,.89,run)*smoothstep(.13,.28,X)*nlMotion.y;
- vec2 p=transformed.yz-vec2(1.12,.02);
- transformed.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p+vec2(1.12,.02);
- b=(w*mix(.31,.48,run)-k*hit*.27)*F;
- p=transformed.yz-vec2(1.36,.02);
- transformed.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p+vec2(1.36,.02);
- }`)
- }
- return mat}
- const meshes=geos.map((a,k)=>{
- let geo=a.clone(),mat=new T.MeshBasicMaterial({side:T.DoubleSide,color:[skin,0xffffff,0x172538,pant,pant][k],map:k===1?cloth:null})
- if(k===0){
- const p=geo.attributes.position,c=[]
- for(let j=0;j<p.count;j++){let x=abs(p.getX(j)),y=p.getY(j),color=new T.Color(x-.68*(y-1.25)<.365&&y>1.16?shirt:profile[2]&&x>.46?0xf4f4ef:skin);c.push(Math.pow(color.r,2.2),Math.pow(color.g,2.2),Math.pow(color.b,2.2))}
- geo.setAttribute('color',new T.Float32BufferAttribute(c,3));mat.color.set(0xffffff);mat.vertexColors=true
- }
- if(k>1)mat.color.convertSRGBToLinear();let m=new T.Mesh(geo,animateMaterial(mat,k));root.add(m);return m})
- const [head,kit,boots,...shorts]=meshes
-let parts=[head,kit,boots,...shorts].map(m=>[m.geometry,m.geometry.attributes.position.array.slice(),m])
-const original=parts.map(p=>p[1].slice())
-function fit(){
-let [w,h,waist,thick]=[[.90,.83,.86,.84],[.96,.94,.94,.94],[1,1,.94,1],[1.075,1.13,1,1.1],[1.11,1.1,1.24,1.18]][selector.selectedIndex]
-for(let [a,P,m] of parts){
-P.set(original[parts.findIndex(e=>e[0]===a)])
-for(let i=0;i<P.length;i+=3){
-let x=P[i],y=P[i+1],z=P[i+2],k=Math.sign(x)
-if(m===kit&&y<.91){
-let f=S(y,.06,.21)*(1-S(y,.67,.89)),center=.183-.107*y
-P[i]+=k*(abs(x)-center)*.29*f;P[i+2]+=(z-.017)*.3*f;let cover=S(y,.54,.62)*(1-S(y,.78,.95));P[i]=P[i]*(1-.4*cover)+k*center*.4*cover;P[i+2]=.018+(P[i+2]-.018)*(1-.42*cover)}
-if(m===head&&abs(x)>.22){
-let u=abs(x),cy=1.49-.77*u,delta=y-cy,f=S(u,.21,.29)*(1-S(u,.449,.515))
-P[i]+=k*delta*.16*f;P[i+1]+=delta*.24*f;P[i+2]+=(z-(u-.22)*.76)*.33*f}
-if(m===kit&&y>1.2&&abs(x)>.163){P[i]*=1.05;P[i+2]*=1.17}
-if(m===kit&&y>.84&&y<1.3){let f=S(y,.84,.98)*(1-S(y,1.1,1.3));P[i]*=1+.115*f;P[i+2]*=1+.09*f}
-let chest=S(y,.94,1.25)
-if(m===head&&abs(x)>.18){let d=S(abs(x),.18,.25);P[i]+=k*(w-1)*.19*d;P[i+2]+=(h-1)*(P[i+2]-(abs(x)-.22)*.76)*d;P[i+1]+=(h-1)*(y-1.49+.77*abs(x))*.68*d}
-if(m===kit&&y>.86){let F=waist+(w-waist)*chest;P[i]*=F;P[i+2]*=F}
-if(shorts.includes(m)){let F=thick+(waist-thick)*S(y,.8,.96);P[i]*=F;P[i+2]*=F}
-if(m===kit&&y<=.86){let d=S(y,.07,.23);P[i]+=(P[i]-k*(.183-.107*y))*(thick-1)*d;P[i+2]+=(P[i+2]-.018)*(thick-1)*d}
-}}}
-fit()
-
- for(let [a,P] of parts){a.attributes.position.array.set(P);a.attributes.position.needsUpdate=true;a.computeVertexNormals();a.computeBoundingSphere()}
- let g=root
- const neck=new T.Mesh(new T.CylinderGeometry(.053,.06,.124,32),new T.MeshBasicMaterial({color:skin}));neck.material.color.convertSRGBToLinear().multiplyScalar(.72);neck.position.set(0,1.498,.026);root.add(neck)
-let shell=new T.Group();g.add(shell)
-for(let [radius,thick,col] of [[.073,.012,0x0a2446],[.083,.003,0xffffff]]){
-let ring=new T.Mesh(new T.TorusGeometry(radius,thick,10,72),new T.MeshStandardMaterial({color:col}))
-ring.rotation.x=PI/2+.36;ring.position.set(0,1.447,.024);ring.scale.y=1.13;shell.add(ring)}
-let bib=new T.Mesh(new T.CylinderGeometry(.055,.108,.046,64,1,true),new T.MeshStandardMaterial({color:0x0ac7b1,side:T.DoubleSide}))
-bib.position.set(0,1.428,.021);bib.scale.z=.87;bib.rotation.x=.14;shell.add(bib)
-
- shell.children[2].material.color.set(shirt);shell.children.forEach(m=>{m.material=new T.MeshBasicMaterial({color:m.material.color.clone().convertSRGBToLinear(),side:T.DoubleSide})})
- function pose(j){motion.value.set(j.step||0,min(1,(j.vel||0)/1.9),j.kick||0,j.joy||0);intensity.value=j.running||0}
- return {root,pose,hm01:true,head:face}
-}
-function disposeBody(a){a?.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){o.material.map?.dispose();o.material.uniforms?.pic?.value?.dispose();o.material.dispose()}})}
-const oldVestir=api.vestir
-api.vestir=async function(args){
- const prior=await oldVestir(args),j=args.figura
- if(!j?.v24||!paths[j.id24]||args.puesto>6)return prior
- const profile=Object.values(v.groups).flat().find(x=>x[0]===j.id24)
- if(!profile)return prior
- try{
- const source=await getImages(j.id24,AbortSignal.timeout(18000))
- const body=await human(profile,source),oldUpdate=j.actualizarModelo
- body.root.scale.setScalar(1.42)
- if(args.anterior)body.root.scale.multiply(args.anterior.scale)
- args.contenedor.add(body.root)
- const last=new T.Vector3()
- let first=true,step=j.fase||0,vel=0
- j.hm01=body
- const update=dt=>{
- let pos=j.g.position,sp=first||dt<=0?0:min(9,last.distanceTo(pos)/dt)
- first=false;last.copy(pos)
- const legacy=j.sentado||j.dv||j.v24Dive||j.v24Out||j.photoNL?.()
- body.root.visible=!legacy
- if(legacy){oldUpdate(dt);return}
- j.v24.root.visible=false
- for(const child of args.contenedor.children)if(child.isSprite&&child!==j.sp)child.visible=false
- vel+=((j.mode==='walk'?max(2,sp):sp)-vel)*min(1,dt*9)
- step+=dt*min(12,vel*3.22)
- body.pose({step,vel,running:S(vel,2.3,6),joy:j.cel>0||j.mode==='cel'?1:0,kick:j.kick>0?sin(PI*clamp01(j.kick/.32)):0})
- }
- j.actualizarModelo=j.g.userData.actualizarModelo=update
- update(0)
- }catch(e){console.warn('Se mantiene el jugador original',j.id24,e)}
- return prior
-}
-function clamp01(x){return max(0,min(1,x))}
-window.disposeNLBody=disposeBody
-
-let renderer,scene,cam,av,gen=0,angle=0,drag=null,action='face',frame,elapsed=0
-function draw(){
- if(still())return showSheet()
- if(!host.open||!av)return
- const close=action==='zoom',box=new T.Box3().setFromObject(av.root),center=box.getCenter(new T.Vector3())
- if(close){const mesh=av.head;if(mesh)new T.Box3().setFromObject(mesh).getCenter(center)}
- const dist=(close?.97:3.75)*Math.max(1,(close?.75:.52)/cam.aspect)
- cam.position.set(center.x+Math.sin(angle)*dist,center.y,center.z+Math.cos(angle)*dist)
- cam.lookAt(center);renderer.render(scene,cam)
-}
-function size(){
- if(!renderer||!host.open)return
- const w=stage.clientWidth,h=stage.clientHeight
- if(!w||!h)return
- cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setSize(w,h);draw()
-}
-function animate(){
- cancelAnimationFrame(frame)
- if(!host.open||!av)return
- const t=performance.now()*.001,walk=action==='walk',joy=action==='joy'
- av.pose({step:t*5,clock:t,vel:walk?2:0,ready:0,side:0,gaze:0,kick:0,joy:joy?1:0,running:0,dir:1,dive:0,lengthNL:1,travelNL:t})
- draw()
- if(walk||joy)frame=requestAnimationFrame(animate)
-}
-function choose(id){
- action=id;angle=0;spin=id==='back'?4:0
- cancelAnimationFrame(frame)
- photo.hidden=!still();photo.style.display=still()?'block':'none'
- root.querySelectorAll('.turn').forEach(b=>b.hidden=!still())
- renderer.domElement.style.display=still()?'none':'block'
- out.textContent=still()?(sheet?'':'Cargando ficha…'):(av?'Humanoit · '+person.value+' · Arrastra para girar':'Cargando modelo 3D…')
- root.querySelectorAll('footer button').forEach(b=>b.setAttribute('aria-pressed',String(b.id===id)))
- if(still())showSheet();else animate()
-}
-function release(){
- request?.abort();sheet=null;photo.width=1;cancelAnimationFrame(frame)
- if(av){scene.remove(av.root);disposeBody(av);av=null}
- if(renderer)renderer.clear()
-}
-async function load(){
- const n=++gen,profile=v.groups[team.value].find(p=>p[0]===person.value)
- const fitMenu=get('#build')
- fitMenu.options[0].textContent=builds[profile[0]]==null?'Base · sin asignar':'Ficha · '+fitMenu.options[builds[profile[0]]+1].textContent
- fitMenu.value='auto'
- try{fitMenu.value=localStorage.getItem('nl7:fit:'+profile[0])??'auto'}catch{}
- fitMenu.title='El ajuste manual se guarda en este navegador'
- fitMenu.onchange=()=>{try{const key='nl7:fit:'+profile[0];if(fitMenu.value==='auto')localStorage.removeItem(key);else localStorage.setItem(key,fitMenu.value);load()}catch{out.textContent='No se pudo guardar el ajuste local'}}
- release();request=new AbortController();choose('model')
- const timeout=setTimeout(()=>{if(n===gen)request.abort()},18000)
- const source=getImages(profile[0],request.signal);source.then(result=>{
-   if(n!==gen)return
-   sheet=result;showSheet()
- }).catch(()=>{if(n===gen&&still())out.textContent='Ficha no disponible. Puedes abrir el modelo 3D.'}).finally(()=>clearTimeout(timeout))
- try{
-  const model=await human(profile,await source)
-  if(n!==gen){disposeBody(model);return}
-  av=model;scene.add(av.root)
-  if(!still())choose(action)
-
- }catch(e){if(n===gen&&!still())out.textContent='No se pudo abrir el modelo 3D.'}
-}
-function list(target){
- person.replaceChildren()
- for(const [id,,gk,num] of v.groups[team.value])person.add(new Option((num?'#'+num+' · ':'')+id+(gk?' · Portero':''),id))
- if(target&&[...person.options].some(o=>o.value===target))person.value=target
- load()
-}
-function open(){
- host.showModal()
- try{
- if(!renderer){
- scene=new T.Scene();cam=new T.PerspectiveCamera(33,1,.01,30)
- renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputEncoding=T.sRGBEncoding
- const cv=renderer.domElement;stage.append(cv)
- scene.add(new T.HemisphereLight(0xffffff,0xddeeff,1.15))
- const key=new T.DirectionalLight(0xfff4de,.65);key.position.set(2,4,5);scene.add(key)
- cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)}
- cv.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.012;drag=e.clientX;draw()}}
- cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>drag=null
- new ResizeObserver(size).observe(stage)
- }
- size()
- const focus=new URLSearchParams(location.search).get('jugador')
- const tid=Object.keys(v.groups).find(k=>v.groups[k].some(p=>p[0]===focus))
- if(!person.value&&tid)team.value=tid
- list(person.value||focus)
- }catch(e){out.textContent='Activa WebGL para ver los modelos 3D.';console.warn(e)}
-}
-team.onchange=()=>list();person.onchange=load
-get('#close').onclick=()=>host.close()
-host.onclose=()=>{gen++;release()}
-root.querySelectorAll('footer button').forEach(b=>b.onclick=()=>choose(b.id))
-document.getElementById('plantelesNL').onclick=open
-if(new URLSearchParams(location.search).get('planteles')==='1')open()
-})()
-
-</script>
 <script>
 const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vRs55yHIAY-lWfU6XccheWIPHUjF4aRue0jy68FbZ9fNtPJfeO1glwsWI46cWv-6cxXy2slGty-DgMd/pub?single=true&output=csv&gid=';
 const GID_EQ='1894947293',GID_PA='1362473459';
@@ -980,7 +627,7 @@ async function jugador(t,i,gk,puesto){
  if(!pla||gk){const badge=new THREE.Mesh(new THREE.PlaneGeometry(.115,.135),new THREE.MeshStandardMaterial({map:esc,transparent:true,roughness:.8}));badge.position.set(-.16,.62,.2);up.add(badge);}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:esc,transparent:true,depthTest:false}));sp.scale.set(1.15,1.15,1);sp.position.y=3.3;sp.renderOrder=2;g.add(sp);
  const j={g,t,matchNL:puesto!=null,photoNL:()=>fotosEnJuegoNL,fase:Math.random()*9,pI:piernaI,pD:piernaD,bI:brazoI,bD:brazoD,cab:cabeza,rodillas,codos,up,cy:1.15,col:color,sp};
- const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;g.userData.j=j;await FutbolistasNL.vestir({puesto,figura:j,contenedor:g,anterior:cuerpo,t:t,esc:esc,pla,col:color,gk:gk,numero:numTex(num,lum<.55)});return j;
+ const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,4.4,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.1;hit.userData.j=j;g.add(hit);j.hit=hit;await FutbolistasNL.vestir({puesto,figura:j,contenedor:g,anterior:cuerpo,t:t,esc:esc,pla,col:color,gk:gk,numero:numTex(num,lum<.55)});return j;
 }
 
 const vista=$('vista'),grupo=new THREE.Group();scene.add(grupo);
@@ -1230,46 +877,6 @@ const balon=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),new THREE.MeshSta
 const FORM=[[-33,0],[-24,-8],[-24,8],[-14,-12],[-14,0],[-14,12],[-6,0]],GKC=[0xe8a317,0x2fb8e0];
 const mkRnd=s=>()=>(s=s*16807%2147483647)/2147483647;
 function aviso(h,ms){const b=$('gol');b.innerHTML=h;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(aviso.t);if(ms)aviso.t=setTimeout(()=>b.classList.remove('on'),ms)}
-function entradaRecreacionNL(S,dt){
- const t=S.entrada=Math.min(12,S.entrada+dt)
- const sign=partido3D.position.z===0?1:-1
- const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
- $('mT').textContent=t<5?'Entrada':'A sus posiciones'
- for(const team of S.eq)for(const j of team.pj){
-  const lado=j.e?1:-1,k=j.i,delay=5+k*.36
-  const x0=lado*1.45,z0=sign*(-12-k*1.82)
-  const z1=z0+sign*delay*2.05
-  const duration=Math.min(11.8-delay,1.25+Math.hypot(j.bx-x0,j.bz-z1)/6.9)
-  const u=Math.min(1,Math.max(0,(t-delay)/duration))
-  const f=ease(u),turn=ease((t-delay)/.55),stop=ease((u-.83)/.17)
-  const x=x0+(j.bx-x0)*f,z=t<delay?z0+sign*t*2.05:z1+(j.bz-z1)*f+sign*duration*2.05*u*(1-u)*(1-u)
-  const start=sign===1?0:Math.PI
-  const mixAngle=(a,b,h)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*h
-  const heading=Math.atan2(j.bx-x0,j.bz-z1)
-  j.g.position.set(x,0,z)
-  j.g.rotation.y=mixAngle(mixAngle(start,heading,turn),j.dir*Math.PI/2,stop)
-  j.mode=u<1?'walk':'idle'
-  const stride=u<1?Math.sin(7.3*t+k*.7+j.e)*.43*(1-stop):0
-  j.pI.rotation.x=j.bD.rotation.x=stride;j.pD.rotation.x=j.bI.rotation.x=-stride
-  j.rodillas[0].rotation.x=Math.max(0,stride);j.rodillas[1].rotation.x=Math.max(0,-stride)
- }
- if(t>=12){
-  S.entrada=null;balon.visible=true;$('mT').textContent="Min 0'"
-  aviso('¡Inicia el partido!',1400)
- }
-}
-function camaraEntradaNL(t){
- const sign=partido3D.position.z===0?1:-1
- const z=partido3D.position.z+sign*(-12+Math.min(5,t)*2.05)
- const a=Math.min(1,Math.max(0,(t-4.2)/6.4)),u=a*a*(3-2*a)
- const d=Math.max(4.85,2.36/(camera.aspect*Math.tan(camera.fov*Math.PI/360)))
- const pos=new THREE.Vector3(.42*Math.sin(.8*t),2.18+.23*t,z+sign*d)
- const target=new THREE.Vector3(0,1.38,z-sign*1.3)
- const normal=new THREE.Vector3(cam.x,modo===3?1.9:1.6*limitar((18-cam.r)/9,0,1),cam.z)
- camera.position.lerp(pos,1-u)
- camera.lookAt(target.lerp(normal,u))
-}
-
 async function jugarPartido(id){
   const p=P.find(x=>x.ID_Partido==id),tl=p&&T[p.Equipo_Local],tv=p&&T[p.Equipo_Visita];
   if(!tl||!tv||SIM)return;
@@ -1286,7 +893,7 @@ async function jugarPartido(id){
   document.body.classList.remove('sel','ab','resultados-abiertos');const sesion=SIM;$('sP').textContent='Pausar';document.body.classList.add('sim');grupo.visible=false;
   FutbolistasNL.V24.replay(p);const mk=async(t,e)=>{const dir=e?-1:1,pj=[];
     for(let k=0;k<7;k++){const j=await jugador(t,k+e,k?0:GKC[e],k);if(SIM!==sesion)return null;j.matchNL=true;j.sp.visible=false;j.e=e;j.i=k;j.dir=dir;j.bx=FORM[k][0]*dir;j.bz=FORM[k][1]*dir+(e?2.5:-2.5);
-      j.g.position.set(j.bx,0,j.bz);j.g.visible=false;j.g.rotation.y=dir*Math.PI/2;j.cel=0;sg.add(j.g);pj.push(j)}
+      j.g.position.set(j.bx,0,j.bz);j.g.rotation.y=dir*Math.PI/2;j.cel=0;sg.add(j.g);pj.push(j)}
     return{e,dir,t,pj}};
   const local=await mk(tl,0);if(SIM!==sesion)return;
   const eq=[local,await mk(tv,1)];
@@ -1303,11 +910,9 @@ async function jugarPartido(id){
   balon.visible=true;balon.position.set(0,.17,0);porra.reset();porra.kits(eq.map(team=>team.pj[1].col));porra.matchNL?.(partido3D.position.z,[tl,tv],eq.map(team=>team.pj[1].col));cheerG[0]=cheerG[1]=0;
   $('mL').src=tl.URL||'';$('mV').src=tv.URL||'';$('nL').textContent=tl.Nombre;$('nV').textContent=tv.Nombre;
   encuadre(+campoRol(p));
-  for(const E of eq)for(const j of E.pj)j.g.visible=true
-  SIM.entrada=0;balon.visible=false
-  entradaRecreacionNL(SIM,0)
+  aviso(jug?'¡Inicia el partido!':'Aún sin resultado<br><small>Demostración sin goles</small>',2200);
 }
-function salirPartido(repetir=false){if(!SIM)return;const anterior=SIM;SIM.run=false;SIM=null;while(sg.children.length){const item=sg.children[0];window.disposeNLBody?.(item.userData.j?.hm01);sg.remove(item)}balon.visible=false;grupo.visible=true;porra.reset();cheerG[0]=cheerG[1]=0;
+function salirPartido(repetir=false){if(!SIM)return;const anterior=SIM;SIM.run=false;SIM=null;while(sg.children.length)sg.remove(sg.children[0]);balon.visible=false;grupo.visible=true;porra.reset();cheerG[0]=cheerG[1]=0;
   document.body.classList.remove('sim');$('gol').classList.remove('on');porra.reset();sun.position.z=89;sun.target.position.z=0;sun.target.updateMatrixWorld();
   if(repetir===true)return;
   
@@ -1436,16 +1041,12 @@ const cheerG=[0,0],porra=tribunaNL(scene);
 
 function animar(){
  requestAnimationFrame(animar);
- if(document.getElementById("nl-planteles")?.open){reloj.getDelta();return}
  const dt=Math.min(.12,reloj.getDelta());if(SIM){
-  if(SIM.run){
-   if(SIM.entrada!=null)entradaRecreacionNL(SIM,dt*simSp)
-   else simStep(Math.min(dt,.05))
-  }
+  if(SIM.run)simStep(Math.min(dt,.05));
   for(let e=0;e<2;e++)cheerG[e]=Math.max(0,cheerG[e]-dt);
   porra.anim(reducido?0:reloj.elapsedTime,SIM?partido3D.position.z:0,!!SIM);
-  for(const j of sg.children)j.userData.actualizarModelo?.(reducido||!SIM.run?0:dt);
-  enfocar(dt);if(SIM.entrada!=null)camaraEntradaNL(SIM.entrada);animarNL();renderNL27(renderer,scene,camera);return;
+  for(const j of sg.children)j.userData.actualizarModelo?.(reducido?0:dt);
+  enfocar(dt);animarNL();renderNL27(renderer,scene,camera);return;
  }
  porra.anim(reducido?0:reloj.elapsedTime,modo===2?Z2:0,false);
  tiempo+=dt;
@@ -1574,5 +1175,4 @@ encuadre(0);animar();
   }catch(e){$('estado').textContent='No se pudo consultar el rol. Vuelve a cargar la página.'}
 })();
 </script>
-
 </body></html>
