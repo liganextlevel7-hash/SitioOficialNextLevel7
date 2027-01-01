@@ -114,69 +114,68 @@ body[data-torneo="1"] .game,body[data-torneo="1"] #card{background:#17140c}
 const api=window.FutbolistasNL,T=window.THREE
 if(!api?.V24||!T)return
 const v=api.V24
-const ids=['A20','A17','A18','A16','A21','A15','A106','A28','A26','A112','A24','A25','A22','A23']
-const cache=new Map()
-async function material(i){
- const id=ids[i],res=await fetch('jugadores/'+(i<7?'cuervos':'pumas')+'/'+id+'.json',{signal:AbortSignal.timeout(16000)})
- if(!res.ok)throw Error(id)
- const file=await res.json()
- if(file.id!==id||file.boxes?.length!==8||!file.image.startsWith('data:image/webp;base64,'))throw Error(id)
- const im=new Image();im.src=file.image;await im.decode()
- const cv=document.createElement('canvas');cv.width=1024;cv.height=256
- const d=cv.getContext('2d'),w=[34,39,35,36,36,36,36,36,35,38,35,35,37,35][i],bt=[103,109,105,106,100,105,104,101,116,111,104,106,109,104][i],cx=[67,68,69,69,70,67,69,70,70,69,72,70,71,71][i]
- for(let n=0;n<4;n++){
-  const [x,y,W,H]=file.boxes[n*2],k=H/700,r=n%2?48:w,u=n===1?72:n===3?68:n===0?cx:70
-  d.fillStyle='#955a41';d.fillRect(n*256,0,256,256)
-  d.drawImage(im,x+W/2+(u-r-70)*k,y+4*k,2*r*k,(bt-4)*k,n*256,0,256,256)
- }
- const atlas=new T.CanvasTexture(cv);atlas.minFilter=T.LinearFilter;atlas.generateMipmaps=false
- return new T.ShaderMaterial({side:T.DoubleSide,uniforms:{pic:{value:atlas}},vertexShader:`
- attribute vec3 nlFace;
- varying vec3 p;
- void main(){p=nlFace;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform sampler2D pic;varying vec3 p;
- vec3 sampleView(float n,float u){return texture2D(pic,vec2((n+clamp(.5+.475*u,.012,.988))*.25,clamp(p.y,.015,.985))).rgb;}
- void main(){
- vec3 a=p.z>=0.?sampleView(0.,p.x):sampleView(2.,-p.x);
- vec3 b=p.x>=0.?sampleView(3.,-p.z):sampleView(1.,p.z);
- gl_FragColor=vec4(mix(a,b,smoothstep(-.19,.19,abs(p.x)-abs(p.z))),1.);
- }`})
-}
-async function personalize(av,id){
- const i=ids.indexOf(id),mesh=av?.head?.children.find(o=>o.isMesh)
- if(i<0||!mesh)return
- if(!cache.has(id))cache.set(id,material(i).catch(e=>{cache.delete(id);throw e}))
- const m=await cache.get(id),geo=mesh.geometry
- geo.computeBoundingBox()
- const box=geo.boundingBox,sz=box.getSize(new T.Vector3()),a=geo.attributes.position,uv=[]
- for(let j=0;j<a.count;j++)uv.push(2*(a.getX(j)-box.min.x)/sz.x-1,(a.getY(j)-box.min.y)/sz.y,2*(a.getZ(j)-box.min.z)/sz.z-1)
- geo.setAttribute('nlFace',new T.Float32BufferAttribute(uv,3))
- mesh.scale.x*=Math.max(.9,Math.min(1.26,sz.y*.765/Math.max(sz.x,.01)))
- mesh.material=m
-}
-const vestir=api.vestir
-api.vestir=async function(args){
- const result=await vestir(args),j=args.figura
- if(j.v24&&ids.includes(j.id24))personalize(j.v24,j.id24).catch(e=>console.warn('Se conserva la cara original',j.id24,e.message))
- return result
-}
+const paths={"A20": "jugadores/cuervos/A20.json", "A17": "jugadores/cuervos/A17.json", "A18": "jugadores/cuervos/A18.json", "A16": "jugadores/cuervos/A16.json", "A21": "jugadores/cuervos/A21.json", "A15": "jugadores/cuervos/A15.json", "A106": "jugadores/cuervos/A106.json", "A118": "jugadores/cuervos/A118.json", "A119": "jugadores/cuervos/A119.json", "A120": "jugadores/cuervos/A120.json", "A136": "jugadores/cuervos/A136.json", "A137": "jugadores/cuervos/A137.json", "A138": "jugadores/cuervos/A138.json", "A139": "jugadores/cuervos/A139.json", "A140": "jugadores/cuervos/A140.json", "A1": "jugadores/soldados-del-amor/A1.json", "A2": "jugadores/soldados-del-amor/beto-7-v1.json", "A4": "jugadores/soldados-del-amor/A4.json", "B2": "jugadores/soldados-del-amor/B2.json", "B3": "jugadores/soldados-del-amor/B3.json", "A7": "jugadores/soldados-del-amor/A7.json", "A146": "jugadores/soldados-del-amor/A146.json", "A147": "jugadores/soldados-del-amor/A147.json", "A159": "jugadores/soldados-del-amor/A159.json", "A160": "jugadores/soldados-del-amor/A160.json", "A229": "jugadores/soldados-del-amor/A229.json", "A230": "jugadores/soldados-del-amor/A230.json", "A231": "jugadores/soldados-del-amor/A231.json", "A28": "jugadores/pumas/A28.json", "A26": "jugadores/pumas/A26.json", "A112": "jugadores/pumas/A112.json", "A24": "jugadores/pumas/A24.json", "A25": "jugadores/pumas/A25.json", "A22": "jugadores/pumas/A22.json", "A23": "jugadores/pumas/A23.json", "A27": "jugadores/pumas/A27.json", "A113": "jugadores/pumas/A113.json", "A114": "jugadores/pumas/A114.json", "A115": "jugadores/pumas/A115.json", "A116": "jugadores/pumas/A116.json", "A117": "jugadores/pumas/A117.json", "A128": "jugadores/pumas/A128.json", "A107": "jugadores/rivera-fc/rivera-A107.json", "A111": "jugadores/rivera-fc/rivera-A111.json", "A129": "jugadores/rivera-fc/rivera-A129.json", "A29": "jugadores/rivera-fc/rivera-A29.json", "A34": "jugadores/rivera-fc/rivera-A34.json", "A30": "jugadores/rivera-fc/rivera-A30.json", "A109": "jugadores/rivera-fc/rivera-A109.json", "A35": "jugadores/rivera-fc/rivera-A35.json", "A130": "jugadores/rivera-fc/rivera-A130.json", "A131": "jugadores/rivera-fc/rivera-A131.json", "A186": "jugadores/rivera-fc/rivera-A186.json", "A187": "jugadores/rivera-fc/rivera-A187.json", "A225": "jugadores/rivera-fc/rivera-A225.json", "A170": "jugadores/real-family/family-A170.json", "A163": "jugadores/real-family/family-A163.json", "A169": "jugadores/real-family/family-A169.json", "A185": "jugadores/real-family/family-A185.json", "A43": "jugadores/real-family/family-A43.json", "A173": "jugadores/real-family/family-A173.json", "A184": "jugadores/real-family/family-A184.json", "A44": "jugadores/real-family/family-A44.json", "A45": "jugadores/real-family/family-A45.json", "A46": "jugadores/real-family/family-A46.json", "A47": "jugadores/real-family/family-A47.json", "A48": "jugadores/real-family/family-A48.json", "A49": "jugadores/real-family/family-A49.json", "A209": "jugadores/real-family/family-A209.json", "A210": "jugadores/real-family/family-A210.json", "A90": "jugadores/diablos/A90.json", "A87": "jugadores/diablos/A87.json", "A132": "jugadores/diablos/A132.json", "A89": "jugadores/diablos/A89.json", "A181": "jugadores/diablos/A181.json", "A88": "jugadores/diablos/A88.json", "A91": "jugadores/diablos/A91.json", "A178": "jugadores/diablos/A178.json", "A179": "jugadores/diablos/A179.json", "A180": "jugadores/diablos/A180.json", "A182": "jugadores/diablos/A182.json", "A183": "jugadores/diablos/A183.json", "A57": "jugadores/puebla-450/puebla450-A57.json", "A58": "jugadores/puebla-450/puebla450-A58.json", "A59": "jugadores/puebla-450/puebla450-A59.json", "A60": "jugadores/puebla-450/puebla450-A60.json", "A61": "jugadores/puebla-450/puebla450-A61.json", "A62": "jugadores/puebla-450/puebla450-A62.json", "A206": "jugadores/puebla-450/puebla450-A206.json", "A207": "jugadores/puebla-450/puebla450-A207.json", "A211": "jugadores/puebla-450/puebla450-A211.json", "A212": "jugadores/puebla-450/puebla450-A212.json", "A213": "jugadores/puebla-450/puebla450-A213.json", "A53": "jugadores/usg-warriors/warriors-A53.json", "A55": "jugadores/usg-warriors/warriors-A55.json", "A135": "jugadores/usg-warriors/warriors-A135.json", "A52": "jugadores/usg-warriors/warriors-A52.json", "A56": "jugadores/usg-warriors/warriors-A56.json", "A134": "jugadores/usg-warriors/warriors-A134.json", "A133": "jugadores/usg-warriors/warriors-A133.json", "A148": "jugadores/sporting/sporting-A148.json", "A99": "jugadores/sporting/sporting-A99.json", "A104": "jugadores/sporting/sporting-A104.json", "A100": "jugadores/sporting/sporting-A100.json", "A101": "jugadores/sporting/sporting-A101.json", "A102": "jugadores/sporting/sporting-A102.json", "A105": "jugadores/sporting/sporting-A105.json", "A103": "jugadores/sporting/sporting-A103.json", "A149": "jugadores/sporting/sporting-A149.json", "A164": "jugadores/sporting/sporting-A164.json"},overrides={"A1": [[55, 12, 250, 595], [385, 13, 227, 595], [722, 13, 113, 595], [985, 14, 190, 594], [45, 642, 259, 595], [364, 640, 201, 599], [720, 642, 118, 596], [967, 642, 213, 596]], "A2": [[123, 19, 389, 925, 0], [91, 13, 281, 867, 2], [181, 12, 172, 1001, 1], [521, 11, 292, 864, 2], [570, 12, 393, 1002, 1], [957, 11, 298, 864, 2], [1183, 12, 173, 1001, 1], [1402, 14, 280, 866, 2]], "A4": [[78, 12, 205, 586], [396, 12, 171, 591], [720, 13, 107, 589], [1012, 13, 157, 589], [72, 639, 204, 589], [383, 639, 165, 590], [722, 639, 113, 593], [980, 639, 189, 591]], "B2": [[92, 12, 191, 591], [408, 14, 174, 591], [732, 13, 102, 589], [1010, 11, 162, 592], [75, 640, 194, 593], [387, 642, 181, 593], [733, 642, 99, 591], [995, 641, 170, 596]], "B3": [[74, 9, 207, 584], [389, 8, 197, 588], [733, 9, 105, 585], [1017, 8, 164, 584], [67, 633, 215, 592], [387, 633, 180, 595], [725, 635, 108, 591], [987, 634, 187, 595]], "A7": [[82, 14, 194, 588], [397, 14, 179, 591], [721, 14, 99, 589], [1004, 13, 163, 590], [73, 638, 192, 595], [381, 638, 176, 598], [719, 639, 107, 596], [974, 639, 177, 597]]}
 const host=document.createElement('dialog')
 host.id='nl-planteles'
 host.style.cssText='border:1px solid #355449;border-radius:20px;padding:0;color:#fff;background:#081c15;width:min(780px,96vw);max-width:96vw;margin:auto;overflow:hidden'
 document.body.append(host)
 const root=host.appendChild(document.createElement('div')).attachShadow({mode:'open'})
 root.innerHTML=`<style>
-*{box-sizing:border-box}article{display:flex;flex-direction:column;height:min(88dvh,740px);font:14px Arial,sans-serif;background:radial-gradient(ellipse at center,#245943,#081c15 72%)}nav,footer{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px}header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;font-size:16px;letter-spacing:1px}b{color:#b2ff54}button,select{font:600 13px Arial;background:#112f24;color:white;border:1px solid #537260;border-radius:20px;padding:9px;cursor:pointer;max-width:100%}button:hover,button[aria-pressed=true]{background:#bcff5b;color:#071a0f}section{flex:1;min-height:0;position:relative}canvas{display:block;touch-action:none;cursor:grab}output{text-align:center;display:block;color:#d0eadc;padding:3px 8px;font-size:12px}select{min-width:125px;max-width:46%}#close{font-size:18px;padding:4px 12px}footer{padding-top:6px}@media(max-height:460px){header{padding-top:3px}nav,footer{padding:3px}button,select{padding:5px}}
+*{box-sizing:border-box}article{display:flex;flex-direction:column;height:min(93dvh,740px);font:14px Arial,sans-serif;background:radial-gradient(ellipse at center,#245943,#081c15 72%)}nav,footer{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px}header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;font-size:16px;letter-spacing:1px}b{color:#b2ff54}button,select{font:600 13px Arial;background:#112f24;color:white;border:1px solid #537260;border-radius:20px;padding:9px;cursor:pointer;max-width:100%}button:hover,button[aria-pressed=true]{background:#bcff5b;color:#071a0f}section{flex:1;min-height:0;position:relative}canvas{display:block;touch-action:none;cursor:grab}output{text-align:center;display:block;color:#d0eadc;padding:3px 8px;font-size:12px}select{min-width:125px;max-width:46%}#close{font-size:18px;padding:4px 12px}footer{padding-top:6px}button[hidden]{display:none}@media(max-width:540px){button{padding:7px;font-size:12px}footer{gap:3px}}@media(max-height:460px){header{padding-top:3px}nav,footer{padding:3px}button,select{padding:5px}}
 </style><article><header><strong>NEXT LEVEL <b>7</b> / PLANTELES 3D</strong><button id="close" aria-label="Cerrar">×</button></header>
 <nav><select id="team" aria-label="Equipo"></select><select id="person" aria-label="Jugador"></select></nav>
-<section></section><output aria-live="polite"></output><footer><button id="full">Cuerpo</button><button id="face">Rostro</button><button id="back">Espalda</button><button id="walk">Caminar</button><button id="joy">Festejar</button></footer></article>`
+<section></section><output aria-live="polite"></output><footer><button id="full">Cuerpo</button><button id="face">Retrato</button><button id="back">Espalda</button><button id="model">Modelo 3D</button><button id="walk">Caminar</button><button id="joy">Festejar</button></footer></article>`
 const get=q=>root.querySelector(q),team=get('#team'),person=get('#person'),out=get('output'),stage=get('section')
 const names={2:'Cuervos',3:'Pumas',4:'Soldados del Amor',5:'Rivera FC',7:'Real Family',8:'USG Warriors',9:'Puebla 450',13:'Diablos',16:'Sporting'}
 for(const key of Object.keys(v.groups))team.add(new Option(names[key]||key,key))
+const photo=document.createElement('canvas')
+photo.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab'
+stage.append(photo)
+let sheet=null,spin=0,request=null
+const still=()=>['face','full','back'].includes(action)
+function showSheet(){
+ if(!sheet||!host.open||!still())return
+ const index=((Math.round(spin)%8)+8)%8
+ const [x,y,w,h,k=0]=sheet.boxes[index],im=sheet.images[k]
+ const W=stage.clientWidth,H=stage.clientHeight
+ if(!W||!H)return
+ const scale=Math.min(2,devicePixelRatio||1)
+ photo.width=Math.round(W*scale);photo.height=Math.round(H*scale)
+ const ctx=photo.getContext('2d')
+ ctx.scale(scale,scale);ctx.imageSmoothingQuality='high'
+ const portrait=action==='face'
+ const factor=portrait?Math.min(H*.93/(h*.31),W*.98/w,2.9):Math.min(H*.96/h,W*.92/w)
+ const sh=portrait?Math.min(h,H*.95/factor):h
+ ctx.drawImage(im,x,y,w,sh,(W-w*factor)/2,H*.045,w*factor,sh*factor)
+ out.textContent=['Frente','Tres cuartos','Perfil','Tres cuartos','Espalda','Tres cuartos','Perfil','Tres cuartos'][index]+' · '+(index+1)+'/8 · Arrastra para girar'
+}
+function rotate(n){spin+=n;showSheet()}
+for(const [sign,symbol,label] of [[-1,'‹','Ángulo anterior'],[1,'›','Ángulo siguiente']]){
+ const b=document.createElement('button')
+ b.className='turn';b.textContent=symbol;b.setAttribute('aria-label',label)
+ b.style.cssText='position:absolute;top:48%;font:26px/1 Arial;padding:5px 12px;'+(sign<0?'left':'right')+':4%;background:#001910bb'
+ b.onclick=()=>rotate(sign);stage.append(b)
+}
+photo.onpointerdown=e=>{drag=e.clientX;photo.setPointerCapture(e.pointerId)}
+photo.onpointermove=e=>{if(drag!==null){rotate((e.clientX-drag)/Math.max(35,stage.clientWidth*.10));drag=e.clientX}}
+photo.onlostpointercapture=photo.onpointercancel=photo.onpointerup=()=>{drag=null;spin=Math.round(spin)}
+async function getImages(id,signal){
+ const res=await fetch(paths[id],{signal})
+ if(!res.ok)throw Error(id)
+ const data=await res.json(),boxes=overrides[id]||data.boxes
+ if((id!=='A2'&&data.id!==id)||boxes?.length!==8)throw Error('Ficha incompleta')
+ const images=await Promise.all((id==='A2'?data:[data.image]).map(async src=>{
+ if(!/^data:image\/webp;base64,/.test(src))throw Error('Formato')
+ const im=new Image();im.src=src;await im.decode();return im
+ }))
+ return {boxes,images}
+}
+
 let renderer,scene,cam,av,gen=0,angle=0,drag=null,action='face',frame,elapsed=0
 function draw(){
+ if(still())return showSheet()
  if(!host.open||!av)return
- const close=action==='face',box=new T.Box3().setFromObject(av.root),center=box.getCenter(new T.Vector3())
+ const close=false,box=new T.Box3().setFromObject(av.root),center=box.getCenter(new T.Vector3())
  if(close){const mesh=av.head.children.find(o=>o.isMesh);if(mesh)new T.Box3().setFromObject(mesh).getCenter(center)}
  const dist=(close?.86:3.85)*Math.max(1,(close?.75:.52)/cam.aspect)
  cam.position.set(center.x+Math.sin(angle)*dist,center.y,center.z+Math.cos(angle)*dist)
@@ -197,28 +196,34 @@ function animate(){
  if(walk||joy)frame=requestAnimationFrame(animate)
 }
 function choose(id){
- action=id;angle=id==='back'?Math.PI:0
+ action=id;angle=0;spin=id==='back'?4:0
+ cancelAnimationFrame(frame)
+ photo.hidden=!still();photo.style.display=still()?'block':'none'
+ root.querySelectorAll('.turn').forEach(b=>b.hidden=!still())
+ renderer.domElement.style.display=still()?'none':'block'
+ out.textContent=still()?(sheet?'':'Cargando ficha…'):(av?'Modelo 3D · Arrastra para girar':'Cargando modelo 3D…')
  root.querySelectorAll('footer button').forEach(b=>b.setAttribute('aria-pressed',String(b.id===id)))
- animate()
+ if(still())showSheet();else animate()
 }
 function release(){
- cancelAnimationFrame(frame)
+ request?.abort();sheet=null;photo.width=1;cancelAnimationFrame(frame)
  if(av){scene.remove(av.root);av.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});av=null}
  if(renderer)renderer.clear()
 }
 async function load(){
  const n=++gen,profile=v.groups[team.value].find(p=>p[0]===person.value)
- release();out.textContent='Cargando ficha…'
+ release();request=new AbortController();choose('face')
+ const timeout=setTimeout(()=>{if(n===gen)request.abort()},18000)
+ getImages(profile[0],request.signal).then(result=>{
+   if(n!==gen)return
+   sheet=result;showSheet()
+ }).catch(()=>{if(n===gen&&still())out.textContent='Ficha no disponible. Puedes abrir el modelo 3D.'}).finally(()=>clearTimeout(timeout))
  try{
- const {mat,slot}=await v.loadProfile(profile)
- if(n!==gen)return
- av=v.player(slot===6,mat,slot);v.adjustNL(av,profile[0],profile[2]);scene.add(av.root)
- choose('face')
- out.textContent='Arrastra para girar · '+profile[0]
- const current=av
- try{await personalize(current,profile[0])}catch{if(n===gen)out.textContent='Se muestra el modelo original · '+profile[0]}
- if(n===gen)draw()
- }catch(e){if(n===gen)out.textContent='No se pudo abrir esta ficha. Elige otro jugador o vuelve a intentarlo.';console.warn(e)}
+  const {mat,slot}=await v.loadProfile(profile)
+  if(n!==gen)return
+  av=v.player(slot===6,mat,slot);v.adjustNL(av,profile[0],profile[2]);scene.add(av.root)
+  if(!still())choose(action)
+ }catch(e){if(n===gen&&!still())out.textContent='No se pudo abrir el modelo 3D.'}
 }
 function list(target){
  person.replaceChildren()
@@ -240,7 +245,11 @@ function open(){
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>drag=null
  new ResizeObserver(size).observe(stage)
  }
- size();list(person.value)
+ size()
+ const focus=new URLSearchParams(location.search).get('jugador')
+ const tid=Object.keys(v.groups).find(k=>v.groups[k].some(p=>p[0]===focus))
+ if(!person.value&&tid)team.value=tid
+ list(person.value||focus)
  }catch(e){out.textContent='Activa WebGL para ver los modelos 3D.';console.warn(e)}
 }
 team.onchange=()=>list();person.onchange=load
